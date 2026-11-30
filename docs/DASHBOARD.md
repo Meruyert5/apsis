@@ -80,7 +80,7 @@ stay square; the only soft element is the floating glass topbar.
   target and technique, then re-derive added and lost routes.
 - **CSV ledger** - `apsis ledger -s <fixture>` writes one row per route edge;
   Survey can download the same ledger from the browser.
-- **CI gate** - the site workflow audits all eight views at 1440 and 390, runs
+- **CI gate** - the site workflow audits all eight views at 1440, 768 and 390, runs
   Lighthouse with accessibility, best-practice and SEO assertions, and enforces
   the JS/CSS/font budget. The performance score is a warning, not an error,
   because the instruments are WebGL.
@@ -116,6 +116,9 @@ and eighteen nodes; Horizon draws the disk and the photon ring.
 
 - `console/src/lib/data.ts` — bundles, totals, techniques, coverage, routes.
 - `console/src/data/commands.json` — 114 recorded CLI runs, copied verbatim.
+- `console/src/data/fleet.json` — the combined 64-account summary, registry and hero totals.
+- `console/src/data/fleet/*.json` — one compact graph bundle per fleet account.
+- `console/src/data/index.json` — the sixteen-account regression fixture.
 - `console/src/data/scale.json` — the committed 64-account reference run.
 - `console/src/lib/scale.ts` — typed access to the scale snapshot.
 - `console/src/y2k/model.ts` — fleet rows, route groups, technique stats,
@@ -124,8 +127,9 @@ and eighteen nodes; Horizon draws the disk and the photon ring.
 - `schema/alert.schema.json`, `schema/evidence.schema.json` — the Penumbra
   evidence contract.
 
-All numbers are real fixture totals: 16 accounts, 194 identities, 144 routes,
-37 cut edges, 07 deepest hops, 0 writes.
+All numbers are the combined-fleet totals: 64 accounts, 1,024 identities, 512
+routes, 128 cut edges, 500,000 CloudTrail events, 0 writes. The sixteen-account
+fixture remains the regression boundary.
 
 The Blueprint view also carries the scale run: 64 accounts, 1,024 identities,
 512 routes, 128 cut edges and 500,000 overlay events from
@@ -144,6 +148,7 @@ above; see [SCALE.md](SCALE.md).
 - `Figure3D.tsx` - one renderer over nine variants, each with a planet scene and
   a wireframe builder. State (active hop, cut, focus body) is passed through a
   ref so scenes update without remounting.
+- `EvidenceDock.tsx` - the persistent selected-account, route and cut dock.
 - `views/*` — one file per view.
 
 ## Interaction inventory
@@ -154,7 +159,7 @@ above; see [SCALE.md](SCALE.md).
 - Path map: account/source/route selection, autoplay with loop, play/pause,
   step, reset, speed, cut/restore, clickable hop rail, clickable 3D hop nodes,
   real hop detail, clickable route ledger.
-- Atlas: 16-account constellation with raycast selection, curved directed
+- Atlas: 64-account constellation with raycast selection, curved directed
   identity edges with animated flow, shape-by-kind nodes, always-on short
   labels, kind filters, search, node inspector, route count.
 - Commands: verb/scenario/format filters, 114-run list, typewriter output,
@@ -174,7 +179,7 @@ above; see [SCALE.md](SCALE.md).
 - `prefers-reduced-motion` disables auto motion; the topbar toggle pauses CSS
   animation and passes `motion=false` to the 3D engine.
 - The local audit reports no contrast, heading, unnamed-control, small-target or
-  horizontal-overflow failures at 1440 and 390. HUD micro-labels are intentionally
+  horizontal-overflow failures at 1440, 768 and 390. HUD micro-labels are intentionally
   below 14px; body copy, lede text and primary data stay at 14px or the display
   sizes.
 - Figures pause when offscreen; DPR is capped; only the current view's figure is
@@ -190,12 +195,12 @@ python -m unittest discover -s tests -v
 
 The Vite build emits `dist/index.html`; the Pages workflow publishes `dist/`.
 
-Last verification: build pass; 5/5 logic tests; 95/95 Python tests (contracts,
+Last verification: build pass; 14/14 logic tests; 109/109 Python tests (contracts,
 conditions, import, overlay, ledger and the 64-account scale tier included);
 contracts valid against both schemas; no horizontal overflow on any of the eight
-views at 390 or 1440 (a dedicated text-overflow scan); the audit gate reports no
+views at 390, 768 or 1440 (a dedicated text-overflow scan); the audit gate reports no
 contrast, heading, unnamed-control, small-target or overflow failures across all
-views; the ship budget passes (2.6MB JS, 96KB CSS, 93KB fonts); Lighthouse
+views; the ship budget passes (3.44MB JS, 108KB CSS, 93KB fonts); Lighthouse
 accessibility, best practices and SEO pass; fullscreen (planet, wireframe and
 2D), Escape-close, portrait fit and body picking verified in the browser. The
 audit's 14px floor

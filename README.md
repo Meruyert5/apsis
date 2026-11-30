@@ -19,8 +19,8 @@ console you can inspect, step, and sever.
 ## Reviewer path
 
 1. **Overview** — read the six fleet figures and the orbit. Every number is a
-   fixture total: 16 accounts, 194 identities, 144 routes, 37 cut edges, 07 deep,
-   0 writes.
+   combined-fleet total: 64 accounts, 1,024 identities, 512 routes,
+   128 cut edges, 500,000 events, 0 writes.
 2. **Survey** — rank the accounts, replay the scan, then download the route
    ledger as CSV.
 3. **Path map** — press play, watch the hops advance, then **Apply cut**. The
@@ -88,7 +88,7 @@ The dashboard is an explanatory layer over that graph:
 - applying the cut closes the route and the guardrails keep it closed.
 
 The **Extensions coverage field** is a second view of the same export: 18
-primitives by 16 accounts. A lit cell is an edge in that account; exact counts
+primitives by 64 accounts. A lit cell is an edge in that account; exact counts
 stay in the tooltip and the ledger.
 
 ## How it works
@@ -108,10 +108,10 @@ stay in the tooltip and the ledger.
 
 ```text
 apsis/                engine: model, policy matcher, techniques, paths, cut, diff, renderers, cli
-scenarios/            sixteen curated account fixtures, plus the fleet-scale tier
+scenarios/            fleet-scale tier, plus the sixteen curated regression fixtures
 schema/               penumbra.alert/v1 and penumbra.evidence/v1 contracts
 cases/                observed-path case, validated alert, evidence, guardrails
-scripts/              export_commands.py, records CLI output for the console
+scripts/              export_fleet.py, export_commands.py, scale checks
 tests/                engine tests and contract tests, standard library only
 console/              React site: eight-view dashboard, generated data, audit tooling
 docs/                 design, research, assumptions, deployment, release, scale, screenshots
@@ -203,7 +203,7 @@ page edge.
 - **Path map** - solar system; autoplay, step, speed, cut/restore, clickable
   bodies, hop detail, route ledger. The cut turns the star into a black hole.
 - **Atlas** - account system; star, 16 account bodies, trust arcs, plus a
-  full-width identity-graph workbench with a 16-account strip, search, kind
+  full-width identity-graph workbench with a 64-account strip, search, kind
   filters, distinct node shapes, straight/curved edges and an inspector.
 - **Drift** - planet pair; route-aware diff, new and closed routes, edge
   changes, the same comparator as `apsis diff`.
@@ -275,11 +275,12 @@ not "no possible escalation in AWS".
 
 ## Scale tier
 
-The sixteen fixtures are for reading. A separate synthetic tier under
-`scenarios/fleet-scale/` answers the shape question: **64 accounts, 1,024
-identities, 1,664 graph edges, 512 routes, 128 cut edges and all 18 primitives**.
-Each account uses the same 16-identity topology, so the totals are exact rather
-than sampled. The tier is not part of the curated dashboard totals.
+The main console now opens on the **combined fleet**: 64 accounts, 1,024
+identities, 1,664 graph edges, 512 routes, 128 cut edges and all 18 primitives.
+The corpus is generated from the scale tier, exported to
+`console/src/data/fleet.json` plus one compact bundle per account, and the hero
+reads the combined totals. The sixteen-account fixture stays in `scenarios/` and
+`console/src/data/index.json` as the regression boundary, not the main story.
 
 `scenarios/fleet-scale/cloudtrail-scale.ndjson.gz` carries **500,000 synthetic
 CloudTrail events** across the 64 accounts. One account contains a known observed
@@ -304,16 +305,16 @@ python scripts/check_scale.py scale.json
 
 The `scale` job in CI runs the same fixture. Runtime is reference-hardware
 dependent; the committed metrics are a snapshot, not a promise. Shape, counts and
-the observed route are asserted in `tests/test_scale.py` and
-`scripts/check_scale.py`; the Python suite is **95 tests**, including six scale
-tests, and the dashboard logic suite is five. The full method and limits are in
+the observed route are asserted in `tests/test_combined.py`, `tests/test_scale.py`
+and `scripts/check_scale.py`; the Python suite is **109 tests**, and the dashboard
+logic suite is **14**. The full method and limits are in
 [docs/SCALE.md](docs/SCALE.md).
 
 ### Scale is not one number
 
 | Project | Scale | Unit |
 | --- | --- | --- |
-| [Penumbra](https://github.com/Meruyert5/penumbra) | 9,224 curated events + 494,004-event scale run | detection events |
+| [Penumbra](https://github.com/Meruyert5/penumbra) | 503,228 events (9,224 curated + 494,004 scale) | detection events |
 | **Apsis** | 1,024 identities / 512 routes / 500,000 CloudTrail events | graph identities, routes, raw events |
 | [Limen](https://github.com/Meruyert5/limen) | 493,620 normalized events | normalized log events |
 
@@ -362,7 +363,7 @@ Details, custom domains, and the CLI steps are in
 
 | Now | Next | Later |
 | --- | --- | --- |
-| 18 primitives, 16 curated fixtures + a 64-account scale tier, route survey, minimum cut; eight-view dashboard with CloudTrail overlay, live IAM import, condition/resource-policy evaluation, drift and CSV ledger; Penumbra/Limen integration, CI gate, Pages workflow, bundle/font budget and overflow gate | PMapper comparison on the shipped fleet (external tool); condition context from a real-account request (needs a live export) | Wider service coverage for imported accounts; network threat-hunting lab |
+| 64-account combined fleet + 500,000-event overlay, 18 primitives, route survey and minimum cut; eight-view observatory shell with a persistent evidence dock, CloudTrail overlay, live IAM import, condition/resource-policy evaluation, drift and CSV ledger; Penumbra/Limen integration, CI gate, Pages workflow, bundle/font budget and overflow gate | PMapper comparison on the shipped fleet (external tool); condition context from a real-account request (needs a live export) | Wider service coverage for imported accounts; network threat-hunting lab |
 
 Everything in the static/demo scope is delivered. The remaining next items are
 not placeholders: PMapper is a separate third-party tool and a fair comparison

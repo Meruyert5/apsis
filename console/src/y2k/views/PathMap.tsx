@@ -9,6 +9,7 @@ import {
   techniqueRows,
 } from "../model";
 import type { ViewId } from "../model";
+import type { EvidenceOverride } from "../EvidenceDock";
 import { Chip, FigurePanel, Icon, Panel } from "../ui";
 
 export function PathMap({
@@ -17,12 +18,14 @@ export function PathMap({
   motion,
   notify,
   navigate,
+  onEvidence,
 }: {
   account: string;
   setAccount: (key: string) => void;
   motion: boolean;
   notify: (message: string) => void;
   navigate: (view: ViewId) => void;
+  onEvidence: (evidence: EvidenceOverride | null) => void;
 }) {
   const bundle = byKey.get(account) ?? showcase;
   const groups = routeGroups.get(account) ?? [];
@@ -108,6 +111,19 @@ export function PathMap({
     setPlaying(false);
     setCut(false);
     setActive(index);
+    const hop = route.steps[Math.min(index, route.steps.length - 1)];
+    onEvidence({
+      kind: "route",
+      title: labels[index] ?? "Route hop",
+      subtitle: `${index + 1} / ${labels.length} · ${hop?.name ?? "hop"}`,
+      facts: [
+        { label: "Technique", value: hop?.technique ?? "—" },
+        { label: "MITRE", value: hop?.mitre ?? "—" },
+        { label: "Observed", value: hop?.observed ? "CloudTrail" : "theoretical" },
+      ],
+      route: labels,
+      note: hop?.evidence ?? "",
+    });
   };
 
   const toggleCut = () => {
@@ -115,6 +131,22 @@ export function PathMap({
     setCut(next);
     setPlaying(false);
     setActive(next ? last : 0);
+    if (next) {
+      onEvidence({
+        kind: "cut",
+        title: "Minimum cut applied",
+        subtitle: `${bundle.sever.edgeCut.edges.length} edges cut · route closed`,
+        facts: [
+          { label: "Routes before", value: String(bundle.stats.routes) },
+          { label: "Routes after", value: "0" },
+          { label: "Writes", value: "0" },
+        ],
+        route: labels,
+        note: "Re-running the survey from every identity returns no walk to an administrator.",
+      });
+    } else {
+      onEvidence(null);
+    }
     notify(next ? "Minimum cut applied · route closed" : "Route restored · read-only");
   };
 
@@ -157,60 +189,27 @@ export function PathMap({
       </section>
 
       <div className="path-layout">
-        <aside className="path-side">
-          <Panel title="Scope" meta={bundle.scenario.region}>
-            <label className="field-label" htmlFor="path-account">Account</label>
-            <div className="select-wrap">
-              <select id="path-account" value={account} onChange={(event) => setAccount(event.target.value)}>
-                {fleet.map((row) => (
-                  <option key={row.key} value={row.key}>{row.short} — {row.routes} routes</option>
-                ))}
-              </select>
-              <Icon name="chevron" size={13} />
-            </div>
-            <div className="scope-stats">
-              <div><b>{bundle.stats.identities}</b><span>identities</span></div>
-              <div><b>{bundle.stats.routes}</b><span>routes</span></div>
-              <div><b>{bundle.sever.edgeCut.edges.length}</b><span>cut</span></div>
-            </div>
-          </Panel>
-
-          <Panel title="Sources" meta={`${groups.length} with a path`}>
-            <div className="source-list">
+        <div className="path-toolbar">
+          <label>
+            <span>Account</span>
+            <select value={account} onChange={(event) => setAccount(event.target.value)} aria-label="Path account">
+              {fleet.map((row) => (
+                <option key={row.key} value={row.key}>{row.short} — {row.routes} routes</option>
+              ))}
+              <option value="ci-cd">CI/CD before the PR</option>
+              <option value="ci-cd-after">CI/CD after the PR</option>
+            </select>
+          </label>
+          <label>
+            <span>Source</span>
+            <select value={sourceId} onChange={(event) => selectSource(event.target.value)} aria-label="Route source">
               {groups.map((item) => (
-                <button
-                  key={item.sourceId}
-                  type="button"
-                  className={item.sourceId === group?.sourceId ? "is-active" : undefined}
-                  onClick={() => selectSource(item.sourceId)}
-                >
-                  <span>{item.source}</span>
-                  <em>{item.routes.length}</em>
-                </button>
+                <option key={item.sourceId} value={item.sourceId}>{item.source}</option>
               ))}
-            </div>
-          </Panel>
-
-          <Panel title="Routes" meta={`${group?.routes.length ?? 0} walks`}>
-            <div className="route-list">
-              {(group?.routes ?? []).map((item, index) => (
-                <button
-                  key={`${item.labels[0]}-${index}`}
-                  type="button"
-                  className={index === routeIndex ? "is-active" : undefined}
-                  onClick={() => selectRoute(index)}
-                >
-                  <span className="route-number">{String(index + 1).padStart(2, "0")}</span>
-                  <span className="route-copy">
-                    <b>{item.hops} hops</b>
-                    <em>{item.labels[item.labels.length - 1]}</em>
-                  </span>
-                  <Icon name="arrow" size={13} />
-                </button>
-              ))}
-            </div>
-          </Panel>
-        </aside>
+            </select>
+          </label>
+          <span className="path-toolbar-meta">{group?.routes.length ?? 0} walks / {bundle.scenario.region}</span>
+        </div>
 
         <section className="path-stage">
           <FigurePanel

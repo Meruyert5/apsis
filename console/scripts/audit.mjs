@@ -177,12 +177,12 @@ try {
   };
 
   let failed = false;
-  for (const width of [1440, 390]) {
+  for (const width of [1440, 768, 390]) {
     await send("Emulation.setDeviceMetricsOverride", {
       width,
-      height: width === 390 ? 844 : 950,
+      height: width === 390 ? 844 : width === 768 ? 1024 : 950,
       screenWidth: width,
-      screenHeight: width === 390 ? 844 : 950,
+      screenHeight: width === 390 ? 844 : width === 768 ? 1024 : 950,
       deviceScaleFactor: 1,
       mobile: false,
     });

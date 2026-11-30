@@ -14,11 +14,11 @@ import { Count, FigurePanel, Icon, Panel } from "../ui";
 import type { IconName } from "../ui";
 
 const KPIS = [
-  { label: "Accounts", value: snapshot.accounts, foot: "monitored", tone: "" },
-  { label: "Identities", value: snapshot.identities, foot: "fleet-wide", tone: "" },
+  { label: "Accounts", value: snapshot.accounts, foot: "combined fleet", tone: "" },
+  { label: "Identities", value: snapshot.identities, foot: "fleet-wide", tone: "", format: (value: number) => Math.round(value).toLocaleString("en-US") },
   { label: "Routes", value: snapshot.routes, foot: "to administrator", tone: "" },
   { label: "Edges cut", value: snapshot.cut, foot: "minimum cut", tone: "blue" },
-  { label: "Deepest", value: snapshot.deepest, foot: "hops / apogee", tone: "accent" },
+  { label: "Events", value: snapshot.events, foot: "CloudTrail overlay", tone: "accent", wide: true, format: (value: number) => Math.round(value).toLocaleString("en-US") },
   { label: "Writes", value: snapshot.writes, foot: "read-only", tone: "ink" },
 ];
 
@@ -63,9 +63,9 @@ export function Overview({
           </h1>
           <p className="hero-line">Every route reaches its <em>apsis.</em></p>
           <p className="lede">
-            Read-only. {snapshot.identities} identities resolve into {snapshot.routes} routes to
-            administrator. The minimum cut is {snapshot.cut} edges; the closest route is 01 hop,
-            the deepest {String(snapshot.deepest).padStart(2, "0")}.
+            A combined fleet of {snapshot.accounts} accounts: {snapshot.identities} identities,
+            {" "}{snapshot.routes} routes and {snapshot.cut} cut edges over{" "}
+            {snapshot.events.toLocaleString("en-US")} CloudTrail events. Read-only, no writes.
           </p>
           <div className="actions">
             <button type="button" className="btn primary" onClick={() => navigate("path")}>
@@ -87,7 +87,7 @@ export function Overview({
           index="FIG. 01"
           title="Fleet orrery"
           meta="Smooth planet / seven-node orbit"
-          tags={["16 accounts", "194 identities", "07 deep"]}
+          tags={["64 accounts", "1,024 identities", "500,000 events"]}
           note="Auto: seven bodies trace the orbit"
           foot="Read-only"
           motion={motion}
@@ -97,94 +97,38 @@ export function Overview({
 
       <section className="kpi-grid" aria-label="Fleet figures">
         {KPIS.map((item, index) => (
-          <article key={item.label} className={`kpi ${item.tone}`.trim()} style={{ "--i": index } as CSSProperties}>
+          <article key={item.label} className={`kpi ${item.tone} ${item.wide ? "is-wide" : ""}`.trim()} style={{ "--i": index } as CSSProperties}>
             <span className="kpi-label">{item.label}</span>
-            <b className="kpi-value"><Count value={item.value} motion={motion} /></b>
+            <b className="kpi-value"><Count value={item.value} motion={motion} format={item.format} /></b>
             <span className="kpi-foot">{item.foot}</span>
           </article>
         ))}
       </section>
 
-      <div className="section-head">
-        <div>
-          <p className="kicker">Modules</p>
-          <h2>The system, one jump away.</h2>
+      <Panel
+        title="Fleet matrix"
+        meta={`${snapshot.accounts} accounts / one cell each`}
+        actions={<span className="mini-note">select an account</span>}
+      >
+        <div className="fleet-matrix" role="group" aria-label="Combined fleet accounts">
+          {fleet.map((account) => (
+            <button
+              key={account.key}
+              type="button"
+              className={`fleet-cell ${account.severity} ${account.key === "acct-01" ? "is-observed" : ""}`.trim()}
+              aria-label={`${account.title}: ${account.routes} routes, ${account.cut} cut edges`}
+              title={`${account.title} — ${account.routes} routes / ${account.identities} identities / ${account.cut} cut`}
+              onClick={() => pickAccount(account.key)}
+            />
+          ))}
         </div>
-        <p>Every surface reads the same export. Pick a lens; the route and the evidence stay attached.</p>
-      </div>
-
-      <section className="module-grid">
-        {cards.map((module, index) => (
-          <button
-            key={module.id}
-            type="button"
-            className="module-card"
-            style={{ "--i": index } as CSSProperties}
-            onClick={() => navigate(module.id as ViewId)}
-          >
-            <span className="module-index">{module.index}</span>
-            <span className="module-icon"><Icon name={module.id as IconName} size={18} /></span>
-            <b>{module.label}</b>
-            <em>{module.detail}</em>
-            <span className="module-value">{MODULE_VALUE[module.id]}</span>
-            <span className="module-arrow"><Icon name="arrow" size={15} /></span>
-          </button>
-        ))}
-      </section>
-
-      <div className="overview-lower">
-        <Panel
-          title="Fleet pulse"
-          meta="routes by account"
-          actions={<span className="mini-note">click a bar</span>}
-        >
-          <div className="pulse-chart">
-            {fleet.map((account, index) => (
-              <button
-                key={account.key}
-                type="button"
-                className="pulse-bar"
-                title={`${account.title} — ${account.routes} routes / ${account.identities} identities`}
-                style={{ "--i": index } as CSSProperties}
-                onClick={() => pickAccount(account.key)}
-              >
-                <span className="pulse-track">
-                  <i style={{ height: `${Math.max(8, (account.routes / maxRoutes) * 100)}%` }} />
-                </span>
-                <em>{account.short.slice(0, 4)}</em>
-                <b>{account.routes}</b>
-              </button>
-            ))}
-          </div>
-        </Panel>
-
-        <Panel title="Recent evidence" meta="recorded run" actions={<span className="live"><i />Live</span>}>
-          <ol className="mini-timeline">
-            {EVENTS.map((event, index) => (
-              <li key={event.label} style={{ "--i": index } as CSSProperties}>
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <div><b>{event.label}</b><p>{event.detail}</p></div>
-              </li>
-            ))}
-          </ol>
-        </Panel>
-      </div>
-
-      <section className="pipeline">
-        {pipeline.map((stage, index) => (
-          <button
-            key={stage.id}
-            type="button"
-            className="pipeline-stage"
-            onClick={() => navigate("blueprint")}
-          >
-            <span>{String(index + 1).padStart(2, "0")}</span>
-            <b>{stage.label}</b>
-            <em>{stage.value} {stage.unit}</em>
-            {index < pipeline.length - 1 ? <i aria-hidden="true">→</i> : null}
-          </button>
-        ))}
-      </section>
+        <div className="fleet-matrix-foot">
+          <span><i className="is-critical" />critical</span>
+          <span><i className="is-high" />high</span>
+          <span><i className="is-medium" />medium</span>
+          <span className="is-observed"><i />observed walk</span>
+        </div>
+      </Panel>
     </>
   );
 }

@@ -91,18 +91,16 @@ export function Drift({
             <label className="field-label" htmlFor="drift-before">Before</label>
             <div className="select-wrap">
               <select id="drift-before" value={beforeKey} onChange={(event) => setBeforeKey(event.target.value)}>
-                {fleet.map((row) => (
-                  <option key={row.key} value={row.key}>{row.short} — {row.routes} routes</option>
-                ))}
+                <option value={BEFORE}>CI/CD before the PR</option>
+                <option value={AFTER}>CI/CD after the PR</option>
               </select>
               <Icon name="chevron" size={13} />
             </div>
             <label className="field-label" htmlFor="drift-after">After</label>
             <div className="select-wrap">
               <select id="drift-after" value={afterKey} onChange={(event) => setAfterKey(event.target.value)}>
-                {fleet.map((row) => (
-                  <option key={row.key} value={row.key}>{row.short} — {row.routes} routes</option>
-                ))}
+                <option value={BEFORE}>CI/CD before the PR</option>
+                <option value={AFTER}>CI/CD after the PR</option>
               </select>
               <Icon name="chevron" size={13} />
             </div>

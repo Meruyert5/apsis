@@ -144,7 +144,7 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   }
 }
 
-export function Count({ value, motion }: { value: number; motion: boolean }) {
+export function Count({ value, motion, format }: { value: number; motion: boolean; format?: (value: number) => string }) {
   const [display, setDisplay] = useState(motion ? 0 : value);
 
   useEffect(() => {
@@ -166,7 +166,7 @@ export function Count({ value, motion }: { value: number; motion: boolean }) {
   }, [value, motion]);
 
   if (value === 0) return <>0</>;
-  return <>{String(Math.round(display)).padStart(2, "0")}</>;
+  return <>{format ? format(display) : String(Math.round(display)).padStart(2, "0")}</>;
 }
 
 export function Panel({

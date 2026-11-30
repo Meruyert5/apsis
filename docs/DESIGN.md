@@ -88,32 +88,29 @@ is now one body colour among several; it never owns the whole surface.
 - **Space Grotesk** - reading copy, controls, panel titles.
 - **IBM Plex Mono** - HUD labels, figures, commands, ledgers, every number.
 
-Scale: 17.5px body, 18px lede, 48-80px view titles, 92-154px wordmark,
-13.5-16px data, 12.5-13.5px labels. The HUD floor is 12.5px; no body copy sits
-below 17px.
+Scale: 17px body, 18px lede, 38-54px view titles, 64-116px wordmark,
+12-14px data and metadata. The HUD floor is 11px; no body copy sits below 17px.
 
 ## Surface and geometry
 
-- Sharp 2px panels and controls, 0px tags. No corner variant.
-- Warm glass: `rgb(20 22 26 / .74)` over blur, 1px bone at 10%.
-- The desktop topbar floats as a glass pill; the rail stays fixed at 224px.
-- Page bodies sit at the right edge, cropped and low-contrast; the hero aura and
-  the ambient edge glow take the view accent.
-- Texture: 64px HUD grid, fine SVG grain, 4px CRT scanlines, half-seen orbits.
-  Every layer stops under `prefers-reduced-motion`.
-- View actions sit under the lede; the figure stage is 430px tall and the Atlas
-  graph is a full workbench, not a column.
+- Sharp 1-3px panels and controls, 0px tags. No glass, no blur, no card grid.
+- Matte `#0C0E12` instrument and evidence dock over `#08090B`; 1px bone at 10%.
+- The rail is fixed at 208px; the workspace is instrument + 318px evidence dock.
+- One accent per view marks selection, live state and the cut. Severity is a
+  label plus weight, not a second rainbow.
+- Texture: an 88px survey grid and two faint stratum lines. No scanlines, grain,
+  ribbon, aurora or CRT layer.
+- View actions sit under the lede; the evidence dock is sticky on desktop and
+  moves below the instrument at 1000px.
 
 ## Mark
 
-The mark is a sharp 2px deep-blue HUD tile with three glossy four-point sparkles
-in gold, cyan and violet, a faint orbit and a quiet star field. It is the Apsis
-idea at icon scale: the far point of the orbit, the spark that marks it, not a
-miniature dashboard. The wordmark itself is the Syne APSIS/APSIS display title
-from the hero, so the icon and the title share one family. The same sparkle tile
-is used for `favicon.svg`, the 512px and Apple touch PNGs, and the 34px rail
-mark. The social preview is a 1200x630 crop of the Overview dashboard, so the
-shared image matches the console instead of using the sparkle tile.
+The mark is a severed orbit: a bone ring with a deliberate gap at the apsis, a
+filled node at the break, a faint dashed shell and a broken crossbar that reads
+as an A without becoming a monogram. It replaces the sparkle. The same silhouette
+is used for `favicon.svg`, the 32/180/512 PNGs, the 34px rail mark and the OG
+card. The OG card pairs it with the Syne `APSIS` solid/outline wordmark and the
+combined-fleet metrics.
 
 ## Motion
 

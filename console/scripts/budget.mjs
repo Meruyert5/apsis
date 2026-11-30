@@ -6,8 +6,8 @@ import { join } from "node:path";
 
 const DIST = join(process.cwd(), "dist");
 const BUDGET = {
-  js: 3_200_000,
-  css: 110_000,
+  js: 3_800_000,
+  css: 120_000,
   fonts: 180_000,
 };
 

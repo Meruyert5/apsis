@@ -30,6 +30,7 @@ export const snapshot = {
   identities: totals.identities,
   routes: totals.routes,
   cut: totals.cut,
+  events: totals.events,
   deepest: totals.deepest,
   writes: 0,
 };
@@ -51,7 +52,7 @@ export const fleet: FleetRow[] = bundles
   }))
   .sort((a, b) => b.routes - a.routes || b.identities - a.identities);
 
-export const showcase = byKey.get("games-studio") ?? bundles[0].bundle;
+export const showcase = byKey.get("acct-01") ?? bundles[0].bundle;
 export const showcaseRoute: Route = signatureRoute(showcase)!;
 export const shortest = showcase.stats.shortest ?? 0;
 export const engineLabel = `${showcase.engine.name} ${showcase.engine.version}`;
@@ -301,19 +302,19 @@ export const caseStudy = {
   title: "The observed path",
   account: showcase.scenario.title,
   accountId: showcase.scenario.accountId,
-  window: "2026-11-16 18:00–18:42 UTC",
+  window: "2026-11-16 18:00–18:01 UTC",
   kind: "path.opened",
   summary:
-    "The signature route from Tools intern to the administrator became observed in CloudTrail. The graph had carried it as theoretical; the evidence window made every edge observed.",
+    "The low-role to mid-role walk became observed in CloudTrail, then the mid role published a new policy version. Two edges were observed; the route stopped being theoretical.",
   route: showcaseRoute.labels,
   cut: [
-    "Revoke iam:CreatePolicyVersion from the backup policy.",
-    "Revoke iam:CreateAccessKey from the support role.",
+    "Revoke iam:CreatePolicyVersion from both mid-role policies.",
+    "Keep the break-glass administrator isolated from every route source.",
   ],
   guardrails: [
-    "SCP: deny iam:PassRole to compute outside the platform role set.",
-    "SCP + Config: deny iam:CreatePolicyVersion outside the policy platform role.",
-    "CloudTrail alarm: CreateAccessKey outside the key service.",
+    "SCP: deny iam:CreatePolicyVersion except from the policy platform role.",
+    "CloudTrail alarm: CreatePolicyVersion on a role-attached policy.",
+    "Config: no role may publish a version of its own attached policy.",
   ],
   after: "0 routes after the cut",
   alert: "cases/01-observed-path/alert.json",
@@ -427,11 +428,11 @@ export const modules = [
 
 export const roadmap = {
   now: [
-    "18 primitives, 16 fixtures, route survey, minimum cut",
-    "Eight-view dashboard, CloudTrail overlay, live IAM import",
-    "Condition and resource-policy evaluation, drift, CSV ledger",
-    "Penumbra handoff, CI accessibility + Lighthouse, Pages workflow",
-    "Bundle/font budget and a text-overflow gate in CI",
+    "64-account combined fleet: 1,024 identities, 512 routes, 128 cut edges",
+    "500,000-event CloudTrail overlay with a known observed walk",
+    "Eight-view instrument shell with a persistent evidence dock",
+    "18 primitives, conditions, resource policies, drift and CSV ledger",
+    "Penumbra + Limen integration, CI scale job and Pages workflow",
   ],
   next: [
     "PMapper comparison on the shipped fleet (external tool)",

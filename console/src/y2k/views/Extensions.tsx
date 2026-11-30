@@ -314,7 +314,7 @@ export function Extensions({
               <li><span>18:00</span><b>Window opens</b><p>CloudTrail evidence begins for the games studio account.</p></li>
               <li><span>18:42</span><b>Path observed</b><p>Every edge in the signature route is observed.</p></li>
               <li><span>18:48</span><b>Alert emitted</b><p>path.opened with the evidence manifest.</p></li>
-              <li><span>18:48</span><b>Cut recorded</b><p>37 edges; two human-readable revocations.</p></li>
+              <li><span>18:48</span><b>Cut recorded</b><p>128 edges; two human-readable revocations.</p></li>
             </ol>
           </Panel>
         </div>

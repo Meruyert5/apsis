@@ -14,12 +14,12 @@ import { FigurePanel, Icon, Panel } from "../ui";
 
 const CHECKS = [
   { label: "Engine / 18 primitives", state: "ready" },
-  { label: "Fixtures / 16 accounts", state: "ready" },
+  { label: "Regression / 16 accounts", state: "ready" },
   { label: "Scale / 64 accounts", state: "verified" },
   { label: "Dashboard / 8 views", state: "ready" },
   { label: "Build / tsc + vite", state: "verified" },
-  { label: "Logic tests / node --test", state: "verified" },
-  { label: "Python tests / 95", state: "verified" },
+  { label: "Logic tests / 14", state: "verified" },
+  { label: "Python tests / 109", state: "verified" },
   { label: "CloudTrail overlay + import", state: "verified" },
   { label: "Conditions + resource policies", state: "verified" },
   { label: "Drift + CSV ledger", state: "verified" },
@@ -167,7 +167,7 @@ export function Blueprint({
           index="FIG. 09"
           title="Event horizon"
           meta="0 routes remain / the cut held"
-          tags={["37 edges cut", "144 routes closed", "0 writes"]}
+          tags={["128 edges cut", "512 routes closed", "0 writes"]}
           note="Auto: the disk turns / the horizon holds"
           foot="Verified"
           motion={motion}
@@ -176,8 +176,8 @@ export function Blueprint({
           <div className="horizon-copy">
             <h3>Every route closed.</h3>
             <p>
-              The minimum cut removes 37 edges. Re-running the survey from every identity
-              returns no walk to an administrator; the four clean fixtures stay clean.
+              The minimum cut removes {snapshot.cut} edges. Re-running the survey from every
+              identity returns no walk to an administrator across the combined fleet.
             </p>
           </div>
           <ul className="horizon-stats">
@@ -298,7 +298,7 @@ export function Blueprint({
         <div className="open-items">
           <div><span>01</span><b>Repository</b><p>Public at <code>github.com/Meruyert5/apsis</code>; <code>main</code> tracks origin and CI runs on every push.</p></div>
           <div><span>02</span><b>Pages</b><p>HTTPS site at <code>meruyert5.github.io/apsis</code>, rebuilt by the pages workflow from <code>console/dist</code>.</p></div>
-          <div><span>03</span><b>Live import</b><p><code>apsis import --from-aws</code> reads <code>GetAccountAuthorizationDetails</code> through the AWS CLI; this demo runs on the synthetic 16-account fleet.</p></div>
+          <div><span>03</span><b>Live import</b><p><code>apsis import --from-aws</code> reads <code>GetAccountAuthorizationDetails</code> through the AWS CLI; the console runs on the combined 64-account fleet, with the sixteen-account fixture retained for regression.</p></div>
         </div>
       </Panel>
     </>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { BackgroundFX } from "./BackgroundFX";
-import { SpaceBody } from "./SpaceBody";
 import { CommandPalette } from "./CommandPalette";
+import { EvidenceDock } from "./EvidenceDock";
+import type { EvidenceOverride } from "./EvidenceDock";
 import {
   commands,
   modules,
@@ -30,7 +30,8 @@ function readView(): ViewId {
 
 export function App() {
   const [view, setView] = useState<ViewId>(readView);
-  const [account, setAccount] = useState("games-studio");
+  const [account, setAccountKey] = useState("acct-01");
+  const [evidence, setEvidence] = useState<EvidenceOverride | null>(null);
   const [commandKey, setCommandKey] = useState(commands[0]?.key ?? "");
   const [techniqueId, setTechniqueId] = useState(techniqueRows[0]?.id ?? "");
   const [motion, setMotion] = useState(() => {
@@ -47,6 +48,61 @@ export function App() {
   const [palette, setPalette] = useState(false);
   const [note, setNote] = useState("");
   const timer = useRef<number | undefined>(undefined);
+
+  useEffect(() => {
+    if (view === "drift") {
+      setEvidence({
+        kind: "event",
+        title: "Drift sample",
+        subtitle: "CI/CD before → after",
+        facts: [
+          { label: "New routes", value: "2" },
+          { label: "New edges", value: "1" },
+          { label: "Closed", value: "0" },
+          { label: "Status", value: "worsened" },
+        ],
+        note: "The sixteen-account fixture is retained for regression and for a real before/after diff. The main fleet corpus opens on Overview and Survey.",
+      });
+    } else if (view !== "path" && view !== "atlas") {
+      setEvidence(null);
+    }
+  }, [view]);
+
+  useEffect(() => {
+    if (view === "extensions") {
+      const technique = techniqueRows.find((row) => row.id === techniqueId);
+      if (technique) {
+        setEvidence({
+          kind: "contract",
+          title: technique.name,
+          subtitle: `${technique.id} / ${technique.category}`,
+          facts: [
+            { label: "Severity", value: technique.severity },
+            { label: "MITRE", value: technique.mitre },
+            { label: "Accounts", value: String(technique.accounts) },
+            { label: "Edges", value: String(technique.edges) },
+          ],
+          note: technique.fix,
+        });
+      }
+    } else if (view === "commands") {
+      const record = commands.find((item) => item.key === commandKey) ?? commands[0];
+      if (record) {
+        setEvidence({
+          kind: "event",
+          title: record.command,
+          subtitle: `${record.verb} / ${record.format}`,
+          facts: [
+            { label: "Scenario", value: record.scenario ?? "all" },
+            { label: "Format", value: record.format },
+            { label: "Runs", value: String(commands.length) },
+            { label: "Writes", value: "0" },
+          ],
+          note: "Recorded output from the engine. Nothing executes in the browser.",
+        });
+      }
+    }
+  }, [view, techniqueId, commandKey]);
 
   useEffect(() => {
     const onHash = () => setView(readView());
@@ -105,6 +161,11 @@ export function App() {
     window.scrollTo(0, 0);
   };
 
+  const setAccount = (key: string) => {
+    setAccountKey(key);
+    setEvidence(null);
+  };
+
   const pickAccount = (key: string) => {
     setAccount(key);
     navigate("path");
@@ -114,18 +175,8 @@ export function App() {
 
   return (
     <div className={`app ${motion ? "" : "motion-off"}`} data-view={view}>
-      <BackgroundFX motion={motion} />
-      <SpaceBody view={view} motion={motion} />
       <div className="bg-grid" aria-hidden="true" />
-      <div className="bg-aurora" aria-hidden="true" />
-      <div className="bg-ribbon" aria-hidden="true" />
-      <div className="bg-scan" aria-hidden="true" />
-      <div className="bg-grain" aria-hidden="true" />
-      <div className="edge-glow" aria-hidden="true" />
-      <div className="crt" aria-hidden="true" />
-      <div className="screen-edge" aria-hidden="true">
-        <i className="corner tl" /><i className="corner tr" /><i className="corner bl" /><i className="corner br" />
-      </div>
+      <div className="bg-strata" aria-hidden="true" />
 
       <a className="skip" href="#main">Skip to dashboard</a>
 
@@ -223,44 +274,54 @@ export function App() {
           </div>
         </header>
 
-        <main id="main" key={view} className="view-wrap">
-          {view === "overview" ? <Overview navigate={navigate} pickAccount={pickAccount} motion={motion} /> : null}
-          {view === "survey" ? <Survey navigate={navigate} pickAccount={pickAccount} motion={motion} notify={notify} /> : null}
-          {view === "path" ? (
-            <PathMap
-              account={account}
-              setAccount={setAccount}
-              motion={motion}
-              notify={notify}
-              navigate={navigate}
-            />
-          ) : null}
-          {view === "atlas" ? <Atlas account={account} setAccount={setAccount} motion={motion} navigate={navigate} /> : null}
-          {view === "drift" ? <Drift motion={motion} navigate={navigate} setAccount={setAccount} /> : null}
-          {view === "commands" ? (
-            <Commands
-              commandKey={commandKey}
-              setCommandKey={setCommandKey}
-              motion={motion}
-              notify={notify}
-            />
-          ) : null}
-          {view === "extensions" ? (
-            <Extensions
-              techniqueId={techniqueId}
-              setTechniqueId={setTechniqueId}
-              motion={motion}
-              notify={notify}
-              navigate={navigate}
-              setAccount={setAccount}
-            />
-          ) : null}
-          {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
-        </main>
+        <div className="workspace">
+          <main id="main" key={view} className="view-wrap">
+            {view === "overview" ? <Overview navigate={navigate} pickAccount={pickAccount} motion={motion} /> : null}
+            {view === "survey" ? <Survey navigate={navigate} pickAccount={pickAccount} motion={motion} notify={notify} /> : null}
+            {view === "path" ? (
+              <PathMap
+                account={account}
+                setAccount={setAccount}
+                motion={motion}
+                notify={notify}
+                navigate={navigate}
+                onEvidence={setEvidence}
+              />
+            ) : null}
+            {view === "atlas" ? <Atlas account={account} setAccount={setAccount} motion={motion} navigate={navigate} /> : null}
+            {view === "drift" ? <Drift motion={motion} navigate={navigate} setAccount={setAccount} /> : null}
+            {view === "commands" ? (
+              <Commands
+                commandKey={commandKey}
+                setCommandKey={setCommandKey}
+                motion={motion}
+                notify={notify}
+              />
+            ) : null}
+            {view === "extensions" ? (
+              <Extensions
+                techniqueId={techniqueId}
+                setTechniqueId={setTechniqueId}
+                motion={motion}
+                notify={notify}
+                navigate={navigate}
+                setAccount={setAccount}
+              />
+            ) : null}
+            {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
+          </main>
+
+          <EvidenceDock
+            account={account}
+            override={evidence}
+            navigate={navigate}
+            onClear={() => setEvidence(null)}
+          />
+        </div>
 
         <footer className="app-foot">
           <span>APSIS / FLEET DASHBOARD / 2026</span>
-          <span>{snapshot.accounts} accounts · {snapshot.identities} identities · {snapshot.routes} routes · {snapshot.cut} edges</span>
+          <span>{snapshot.accounts} accounts · {snapshot.identities} identities · {snapshot.routes} routes · {snapshot.cut} edges · {snapshot.events.toLocaleString("en-US")} events</span>
           <span>Read-only / 0 writes</span>
         </footer>
       </div>

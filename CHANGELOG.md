@@ -5,19 +5,25 @@
 - Published to GitHub Pages at `https://meruyert5.github.io/apsis/`. CI and Pages
   run on Node 22 so the accessibility audit has a global `WebSocket`; the import
   fixture is tracked and the Python matrix is 3.11/3.12.
-- A synthetic fleet-scale tier: 64 accounts, 1,024 identities, 1,664 edges,
-  512 routes, 128 cut edges and all 18 primitives. A 500,000-event gzipped
-  CloudTrail stream carries one known observed walk. The overlay now streams
-  events and indexes outgoing edges per survey, so 500,000 events run in ~11s and
-  4.7MB peak instead of rescanning the graph per record.
+- The main console now opens on a combined 64-account fleet — 1,024 identities,
+  512 routes, 128 cut edges and 500,000 CloudTrail events — instead of the
+  sixteen-account demo. Compact per-account bundles, a persistent evidence dock,
+  a matte observatory shell, and a severed-orbit mark replace the card grid,
+  sparkle icon and noisy background layers. The curated sixteen-account fixture
+  remains the regression boundary.
+- The Python suite is 109 tests, including the combined-fleet corpus; the
+  dashboard logic suite is 14.
+- The fleet-scale tier: 64 accounts, 1,024 identities, 1,664 edges, 512 routes,
+  128 cut edges and all 18 primitives. A 500,000-event gzipped CloudTrail stream
+  carries one known observed walk. The overlay streams events and indexes
+  outgoing edges per survey, so 500,000 events run in ~11s and 4.7MB peak instead
+  of rescanning the graph per record.
 - Blueprint gains a Scale panel with identity/route/cut/event counts, density,
   runtime, memory, a 64-account grid and the "Scale is not one number" comparison
   against Penumbra and Limen. `docs/SCALE.md` records the method and limits.
 - Integration notes now link Penumbra and Limen, record Limen's additive v1.1
   handoff at Penumbra commit `8066029`, and state that all three Penumbra cloud
   detections fire on the 9,224-event / 34-scenario corpus. Apsis v1 stays valid.
-- The Python suite is 95 tests, including six scale tests; the dashboard logic
-  suite stays at five.
 - The observatory edition replaces the all-blue field: warm black and bone,
   Syne 700-800 display, Space Grotesk reading and IBM Plex Mono telemetry.
   Each view carries one accent (cyan, mint, amber, violet or rose) across the

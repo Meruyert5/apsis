@@ -32,7 +32,7 @@ than claiming to replace them.
   administrator and lets a reviewer step it.
 - **Minimum cut as a first-class result.** The sever view names the grants to
   revoke, not just the risky principals.
-- **A coverage view.** The specimen shows 18 primitives across 16 accounts. It is a
+- **A coverage view.** The specimen shows 18 primitives across 64 accounts. It is a
   coverage chart, not a benchmark.
 - **One static artifact.** The console is a recorded export; it does not call
   AWS, and it can be published without a backend.
@@ -49,7 +49,7 @@ condition, service control policy, or resource policy. Those boundaries are
 documented in [ASSUMPTIONS.md](ASSUMPTIONS.md). A clean result therefore means
 "no route in the modelled graph", not "no possible escalation in AWS".
 
-The 16-account, 194-identity fleet is **synthetic fixture data**, built to
+The 16-account, 194-identity regression fleet is **synthetic fixture data**, built to
 exercise composition, depth, trust rewriting, and clean-account cases. It is
 large enough for deterministic tests and a legible demo; it is not a
 representative sample of AWS accounts and must not be used as a benchmark.

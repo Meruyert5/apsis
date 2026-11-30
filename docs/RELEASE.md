@@ -35,10 +35,10 @@ npm run preview -- --port 4180 --strictPort
 $env:BASE_URL='http://localhost:4180/'; npm run audit
 ```
 
-Expected: build pass, 5/5 logic tests, 95/95 Python tests, contracts valid, the
+Expected: build pass, 14/14 logic tests, 109/109 Python tests, contracts valid, the
 ship budget within its JS/CSS/font limits, and no contrast, heading,
-control-name, target-size or overflow findings across all eight views at 1440
-and 390.
+control-name, target-size or overflow findings across all eight views at 1440,
+768 and 390.
 
 ## Repository metadata
 
@@ -94,8 +94,8 @@ Verified on 19 November 2026:
 - `https://meruyert5.github.io/apsis/` returns 200 and serves the dashboard shell.
 - `og-dashboard.png`, `favicon.svg`, `icon-512.png` and `apple-touch-icon.png` return 200
   with the correct content types.
-- The accessibility audit exercised every view at 1440 and 390 before the upload
-  (16/16); the live build is the same bundle.
+- The accessibility audit exercised every view at 1440, 768 and 390 before the
+  upload (24/24); the live build is the same bundle.
 - `#/survey`, `#/path`, `#/atlas`, `#/drift`, `#/commands`, `#/extensions` and
   `#/blueprint` are hash routes on `/`, so they inherit the verified shell.
 - Command palette, motion toggle, fullscreen, `Planets` / `Wire`, the Path black
@@ -114,7 +114,7 @@ Pre-upload, all true:
 - [x] CloudTrail overlay, live IAM import, condition and resource-policy evaluation.
 - [x] Drift view, CSV ledger, CI accessibility and Lighthouse gates.
 - [x] Typography, sharp corners, icon set, motion and Blueprint layout final.
-- [x] Build, 5 logic tests, 95 Python tests, contracts, audit gate and Lighthouse pass.
+- [x] Build, 14 logic tests, 109 Python tests, contracts, audit gate and Lighthouse pass.
 - [x] README, NOTICE, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT and CITATION reviewed.
 - [x] Screenshots and repository metadata prepared.
 

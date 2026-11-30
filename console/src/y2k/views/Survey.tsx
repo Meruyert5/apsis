@@ -98,7 +98,7 @@ export function Survey({
           <p className="eyebrow"><span>02</span> Survey / Fleet posture</p>
           <h1>Read the fleet like a <em>system.</em></h1>
           <p className="lede">
-            Sixteen synthetic accounts, one permission model. Rank the exposure, inspect the
+            Sixty-four synthetic accounts, one permission model. Rank the exposure, inspect the
             severity mix, then drop into the exact route that matters.
           </p>
           <div className="actions">
@@ -131,7 +131,7 @@ export function Survey({
           { label: "Accounts", value: snapshot.accounts, foot: "in the survey", tone: "" },
           { label: "Identities", value: snapshot.identities, foot: "across the fleet", tone: "" },
           { label: "Routes", value: snapshot.routes, foot: "to administrator", tone: "" },
-          { label: "Critical", value: criticalAccounts, foot: "of 16 accounts", tone: "blue" },
+          { label: "Critical", value: criticalAccounts, foot: "of 64 accounts", tone: "blue" },
           { label: "Average", value: averageRoutes, foot: "routes per account", tone: "" },
           { label: "Cut", value: snapshot.cut, foot: "edges / minimum", tone: "accent" },
         ].map((item, index) => (

@@ -122,8 +122,41 @@ export interface Bundle {
   edges: GraphEdge[];
   paths: Record<string, Route[]>;
   sever: SeverSummary;
-  signature: Route | null;
+  signature?: Route | null;
+  registry?: Technique[];
+}
+
+export interface FleetEntry {
+  key: string;
+  title: string;
+  accountId: string;
+  region: string;
+  severity: Severity;
+  stats: Bundle["stats"];
+  routes: number;
+  cut: number;
+  observedEdges: number;
+  observedRoutes: number;
+}
+
+export interface FleetIndex {
+  generated: string;
+  engine: { name: string; version: string };
+  label: string;
+  fixture: string;
+  totals: {
+    accounts: number;
+    identities: number;
+    edges: number;
+    routes: number;
+    cut: number;
+    events: number;
+    observedEdges: number;
+    observedRoutes: number;
+    primitives: number;
+  };
   registry: Technique[];
+  scenarios: FleetEntry[];
 }
 
 export interface IndexEntry {

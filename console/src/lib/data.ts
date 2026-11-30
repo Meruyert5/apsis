@@ -1,53 +1,90 @@
+import fleetRaw from "../data/fleet.json";
 import rawIndex from "../data/index.json";
-import type { Bundle, GraphEdge, GraphNode, Index, Route } from "./types";
+import type { Bundle, FleetIndex, GraphEdge, GraphNode, Route } from "./types";
 
-const modules = import.meta.glob<Bundle>(["../data/*.json", "!../data/commands.json", "!../data/scale.json"], {
+const fleetModules = import.meta.glob<Bundle>("../data/fleet/*.json", {
   eager: true,
   import: "default",
 });
 
-/** Account bundles only. `index.json`, `commands.json` and `scale.json` live beside them. */
-const NOT_A_BUNDLE = new Set(["index", "commands", "scale"]);
+const curatedModules = import.meta.glob<Bundle>(
+  ["../data/ci-cd.json", "../data/ci-cd-after.json"],
+  { eager: true, import: "default" },
+);
 
-export const index = rawIndex as unknown as Index;
+export const fleetIndex = fleetRaw as unknown as FleetIndex;
+export const index = rawIndex as unknown as {
+  generated: string;
+  engine: { name: string; version: string };
+  scenarios: Array<{
+    key: string;
+    title: string;
+    stats: Bundle["stats"];
+    sever: { routesBefore: number; routesAfter: number; closed: boolean };
+  }>;
+  totals: { identities: number; edges: number; routes: number; fixtures: number };
+};
 
-/** Every exported account, ordered by how exposed it is: routes first, then size. */
-export const bundles: { key: string; bundle: Bundle }[] = Object.entries(modules)
-  .filter(([path]) => {
-    const name = path.replace("../data/", "").replace(".json", "");
-    return !NOT_A_BUNDLE.has(name);
-  })
-  .map(([path, bundle]) => ({ key: path.replace("../data/", "").replace(".json", ""), bundle }))
+/** Route steps are rebuilt from the compact edge list. */
+function hydrate(bundle: Bundle): Bundle {
+  if (!bundle.paths) return bundle;
+  const edges = new Map(bundle.edges.map((edge) => [edge.id, edge]));
+  for (const group of Object.values(bundle.paths)) {
+    for (const route of group) {
+      if (!route.steps) {
+        route.steps = route.edges
+          .map((id) => edges.get(id))
+          .filter((edge): edge is GraphEdge => Boolean(edge))
+          .map((edge) => ({
+            edge: edge.id,
+            technique: edge.technique,
+            name: edge.name,
+            narration: edge.narration,
+            actions: edge.actions,
+            mitre: edge.mitre,
+            evidence: edge.evidence,
+            conditional: edge.conditional,
+            observed: edge.observed,
+            firstSeen: edge.firstSeen,
+            lastSeen: edge.lastSeen,
+          }));
+      }
+    }
+  }
+  bundle.registry = fleetIndex.registry;
+  return bundle;
+}
+
+/** Every combined-fleet account, ordered by exposure. */
+export const bundles: { key: string; bundle: Bundle }[] = Object.entries(fleetModules)
+  .map(([path, bundle]) => ({
+    key: path.replace("../data/fleet/", "").replace(".json", ""),
+    bundle: hydrate(bundle),
+  }))
   .sort((a, b) => {
     const exposure = b.bundle.stats.sourcesWithPath - a.bundle.stats.sourcesWithPath;
     if (exposure !== 0) return exposure;
     return b.bundle.stats.routes - a.bundle.stats.routes;
   });
 
-export const byKey = new Map(bundles.map((entry) => [entry.key, entry.bundle]));
+const curated = Object.entries(curatedModules).map(([path, bundle]) => ({
+  key: path.replace("../data/", "").replace(".json", ""),
+  bundle: hydrate(bundle),
+}));
+
+/** Detail lookup. The two curated drift bundles are samples, not fleet totals. */
+export const byKey = new Map(
+  [...bundles, ...curated].map((entry) => [entry.key, entry.bundle] as const),
+);
 
 export function accountTitle(key: string): string {
   return byKey.get(key)?.scenario.title ?? key;
 }
 
 /** Column-head label. Two accounts can share a title stem, so the key wins. */
-const SHORT: Record<string, string> = {
-  startup: "Series A",
-  enterprise: "Enterprise",
-  "ml-platform": "ML platform",
-  legacy: "Legacy",
-  "multi-account": "Multi-acct",
-  "ci-cd": "CI/CD",
-  "ci-cd-after": "CI/CD after",
-  fintech: "Fintech",
-  healthcare: "Health",
-  "games-studio": "Games",
-  "gov-contractor": "Gov",
-};
-
 export function accountShort(key: string): string {
-  if (SHORT[key]) return SHORT[key];
-  return accountTitle(key).split(/[,:]/)[0].split(" ").slice(0, 2).join(" ");
+  const title = accountTitle(key).split(/[,:]/)[0].split(" ").slice(0, 2).join(" ");
+  return title || key;
 }
 
 export function nodeById(bundle: Bundle): Map<string, GraphNode> {
@@ -58,10 +95,8 @@ export function edgeById(bundle: Bundle): Map<string, GraphEdge> {
   return new Map(bundle.edges.map((edge) => [edge.id, edge]));
 }
 
-/** The registry arrives per bundle and is identical in every one. */
-const registry = bundles[0]?.bundle.registry ?? [];
-
-export const techniques = [...registry].sort(
+/** The registry arrives once in fleet.json. */
+export const techniques = [...fleetIndex.registry].sort(
   (a, b) => a.category.localeCompare(b.category) || a.name.localeCompare(b.name),
 );
 
@@ -93,11 +128,14 @@ export function signatureRoute(bundle: Bundle): Route | null {
 }
 
 export const totals = {
-  accounts: bundles.length,
-  identities: bundles.reduce((sum, entry) => sum + entry.bundle.stats.identities, 0),
-  edges: bundles.reduce((sum, entry) => sum + entry.bundle.stats.edges, 0),
-  routes: bundles.reduce((sum, entry) => sum + entry.bundle.stats.routes, 0),
-  cut: bundles.reduce((sum, entry) => sum + entry.bundle.sever.edgeCut.edges.length, 0),
+  accounts: fleetIndex.totals.accounts,
+  identities: fleetIndex.totals.identities,
+  edges: fleetIndex.totals.edges,
+  routes: fleetIndex.totals.routes,
+  cut: fleetIndex.totals.cut,
+  events: fleetIndex.totals.events,
+  observedEdges: fleetIndex.totals.observedEdges,
+  observedRoutes: fleetIndex.totals.observedRoutes,
   techniques: techniques.length,
   deepest: Math.max(
     0,
@@ -106,5 +144,3 @@ export const totals = {
     ),
   ),
 };
-
-
