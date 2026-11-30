@@ -1,13 +1,13 @@
 import rawIndex from "../data/index.json";
 import type { Bundle, GraphEdge, GraphNode, Index, Route } from "./types";
 
-const modules = import.meta.glob<Bundle>(["../data/*.json", "!../data/commands.json"], {
+const modules = import.meta.glob<Bundle>(["../data/*.json", "!../data/commands.json", "!../data/scale.json"], {
   eager: true,
   import: "default",
 });
 
-/** Account bundles only. `index.json` and `commands.json` live beside them. */
-const NOT_A_BUNDLE = new Set(["index", "commands"]);
+/** Account bundles only. `index.json`, `commands.json` and `scale.json` live beside them. */
+const NOT_A_BUNDLE = new Set(["index", "commands", "scale"]);
 
 export const index = rawIndex as unknown as Index;
 

@@ -9,14 +9,17 @@ import {
   techniqueCount,
 } from "../model";
 import type { ViewId } from "../model";
+import { scale } from "../../lib/scale";
 import { FigurePanel, Icon, Panel } from "../ui";
 
 const CHECKS = [
   { label: "Engine / 18 primitives", state: "ready" },
   { label: "Fixtures / 16 accounts", state: "ready" },
+  { label: "Scale / 64 accounts", state: "verified" },
   { label: "Dashboard / 8 views", state: "ready" },
   { label: "Build / tsc + vite", state: "verified" },
   { label: "Logic tests / node --test", state: "verified" },
+  { label: "Python tests / 95", state: "verified" },
   { label: "CloudTrail overlay + import", state: "verified" },
   { label: "Conditions + resource policies", state: "verified" },
   { label: "Drift + CSV ledger", state: "verified" },
@@ -31,6 +34,8 @@ const CHECKS = [
   { label: "Pages workflow", state: "live" },
   { label: "Remote / publish", state: "published" },
 ];
+
+const num = (value: number) => value.toLocaleString("en-US");
 
 const ARCH = [
   { label: "Engine", detail: "Python / AWS CLI import", icon: "blueprint" as const },
@@ -184,6 +189,71 @@ export function Blueprint({
           <p className="detail-note">
             The horizon is the state the engine is trying to reach, not a live account. It is
             computed from the fixture export and rendered read-only.
+          </p>
+        </Panel>
+      </section>
+
+      <section className="scale-row">
+        <Panel title="Scale run" meta={`${scale.fixture.name} / ${scale.fixture.label}`}>
+          <div className="scale-metrics">
+            <div><b>{num(scale.totals.identities)}</b><span>identities</span></div>
+            <div><b>{num(scale.totals.routes)}</b><span>routes</span></div>
+            <div><b>{num(scale.totals.cut)}</b><span>cut edges</span></div>
+            <div><b>{num(scale.overlay.events)}</b><span>overlay events</span></div>
+            <div><b>{(scale.density.perAccount * 100).toFixed(2)}%</b><span>density / account</span></div>
+            <div><b>{(scale.density.fleet * 100).toFixed(2)}%</b><span>density / fleet</span></div>
+            <div><b>{scale.runtime.seconds.toFixed(1)}s</b><span>runtime</span></div>
+            <div><b>{scale.runtime.peakMemoryMb.toFixed(1)} MB</b><span>peak memory</span></div>
+          </div>
+          <div
+            className="scale-grid"
+            role="img"
+            aria-label={`${scale.totals.accounts} synthetic accounts, ${scale.totals.routes} routes and ${scale.overlay.observedRoutes} observed routes`}
+          >
+            {scale.accounts.map((account) => (
+              <span
+                key={account.key}
+                className={account.observedRoutes > 0 ? "scale-cell observed" : "scale-cell"}
+                title={`${account.key} / ${account.routes} routes / ${account.cut} cut`}
+              />
+            ))}
+          </div>
+          <p className="scale-note">
+            {num(scale.totals.accounts)} accounts · {num(scale.totals.edges)} edges · {num(scale.overlay.observedEdges)} observed edges ·{" "}
+            {num(scale.overlay.observedRoutes)} observed routes · {Math.round(scale.overlay.throughput ?? 0).toLocaleString("en-US")} events/s
+          </p>
+          <p className="detail-note">
+            Synthetic reference run on {scale.generated.slice(0, 10)}. The grid is one cell per account; the
+            highlighted cell carries the known observed walk. Metrics and limits are in <code>docs/SCALE.md</code>.
+          </p>
+        </Panel>
+
+        <Panel title="Scale is not one number" meta="different units">
+          <table className="scale-table">
+            <thead>
+              <tr><th>Project</th><th>Scale</th><th>Unit</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>Penumbra</b></td>
+                <td>9,224 curated + 494,004 scale</td>
+                <td>events</td>
+              </tr>
+              <tr>
+                <td><b>Apsis</b></td>
+                <td>1,024 / 512 / 500,000</td>
+                <td>identities / routes / events</td>
+              </tr>
+              <tr>
+                <td><b>Limen</b></td>
+                <td>493,620</td>
+                <td>normalized events</td>
+              </tr>
+            </tbody>
+          </table>
+          <p className="detail-note">
+            A Penumbra event is a detection record, an Apsis route is a graph walk, and a Limen event is a
+            normalized log record. These are different units, not a ranking.
           </p>
         </Panel>
       </section>

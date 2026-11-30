@@ -31,9 +31,9 @@ console you can inspect, step, and sever.
    and one new edge are called out.
 6. **Extensions** — open the 288-cell coverage field, the alert/evidence
    contracts and the observed-path case.
-7. **Blueprint** — read the pipeline, architecture, roadmap and the release
-   state, then the event-horizon plate. The only open items are approval and the
-   GitHub push.
+7. **Blueprint** — read the pipeline, architecture, roadmap, release state and
+   scale run, then the event-horizon plate. The repository is published at
+   [github.com/Meruyert5/apsis](https://github.com/Meruyert5/apsis).
 
 The full architecture and interaction inventory are in
 [docs/DASHBOARD.md](docs/DASHBOARD.md). The release gate is
@@ -108,13 +108,13 @@ stay in the tooltip and the ledger.
 
 ```text
 apsis/                engine: model, policy matcher, techniques, paths, cut, diff, renderers, cli
-scenarios/            sixteen account fixtures
+scenarios/            sixteen curated account fixtures, plus the fleet-scale tier
 schema/               penumbra.alert/v1 and penumbra.evidence/v1 contracts
 cases/                observed-path case, validated alert, evidence, guardrails
 scripts/              export_commands.py, records CLI output for the console
 tests/                engine tests and contract tests, standard library only
 console/              React site: eight-view dashboard, generated data, audit tooling
-docs/                 design, research, assumptions, deployment, release, screenshots
+docs/                 design, research, assumptions, deployment, release, scale, screenshots
 ```
 
 ## Quick start
@@ -150,6 +150,7 @@ python -m apsis scan -s enterprise \
 | `apsis import --from-aws -o account.json` | Convert a live IAM authorization dump |
 | `apsis import --input dump.json -o account.json` | Convert a saved dump |
 | `apsis export -s <fixture> -o bundle.json` | Write the JSON bundle for the console |
+| `apsis scale --out scale.json` | Run the 64-account fleet and the 500,000-event overlay |
 | `apsis techniques` | List the 18 modelled techniques |
 
 `scan` and `export` also accept `--cloudtrail` to carry observation fields into
@@ -234,16 +235,19 @@ interaction inventory are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ![Blueprint: orbital planes, pipeline, architecture and release state](docs/img/dashboard-blueprint.png)
 
+![Scale: 64 accounts, 1,024 identities and 500,000 overlay events](docs/img/dashboard-scale.png)
+
 ![Event horizon: the black-hole plate on the Blueprint page](docs/img/dashboard-horizon.png)
 
 The dashboard replaces every earlier console and design-lab iteration.
 
 ## Data and scope
 
-**This is a demonstration fleet, not a benchmark.** The 16 fixtures contain 194
-identities, 163 escalation edges, and 144 routes. They are deliberately small
-enough to read and varied enough to exercise composition, depth, trust rewriting,
-and clean-account cases. They are synthetic.
+**The curated fleet is a reading fixture, not a benchmark.** The 16 fixtures
+contain 194 identities, 163 escalation edges, and 144 routes. They are
+deliberately small enough to read and varied enough to exercise composition,
+depth, trust rewriting, and clean-account cases. A separate scale tier covers
+shape at 64 accounts. Both are synthetic.
 
 | Fixture | Account | What it exercises |
 | --- | --- | --- |
@@ -268,6 +272,56 @@ The console models **18 escalation primitives**. Public IAM research documents
 more (Rhino Security Labs lists 21; PMapper's rule set is broader). The 18 are a
 curated, tested subset. A clean result means "no route in the modelled graph",
 not "no possible escalation in AWS".
+
+## Scale tier
+
+The sixteen fixtures are for reading. A separate synthetic tier under
+`scenarios/fleet-scale/` answers the shape question: **64 accounts, 1,024
+identities, 1,664 graph edges, 512 routes, 128 cut edges and all 18 primitives**.
+Each account uses the same 16-identity topology, so the totals are exact rather
+than sampled. The tier is not part of the curated dashboard totals.
+
+`scenarios/fleet-scale/cloudtrail-scale.ndjson.gz` carries **500,000 synthetic
+CloudTrail events** across the 64 accounts. One account contains a known observed
+walk (low role → mid role → administrator); the overlay streams the file, groups
+events by account and marks the route without loading the whole event list into
+memory.
+
+| Reference run | Value |
+| --- | --- |
+| Accounts / identities | 64 / 1,024 |
+| Edges / routes / cut | 1,664 / 512 / 128 |
+| Overlay events | 500,000 |
+| Graph density | 9.56% per account · 0.14% fleet-wide |
+| Runtime | 16.2 s (5.2 s survey / 11.0 s overlay) |
+| Peak memory | 4.7 MB (tracemalloc) |
+| Overlay throughput | ~45,300 events/s |
+
+```bash
+python -m apsis scale --out scale.json
+python scripts/check_scale.py scale.json
+```
+
+The `scale` job in CI runs the same fixture. Runtime is reference-hardware
+dependent; the committed metrics are a snapshot, not a promise. Shape, counts and
+the observed route are asserted in `tests/test_scale.py` and
+`scripts/check_scale.py`; the Python suite is **95 tests**, including six scale
+tests, and the dashboard logic suite is five. The full method and limits are in
+[docs/SCALE.md](docs/SCALE.md).
+
+### Scale is not one number
+
+| Project | Scale | Unit |
+| --- | --- | --- |
+| [Penumbra](https://github.com/Meruyert5/penumbra) | 9,224 curated events + 494,004-event scale run | detection events |
+| **Apsis** | 1,024 identities / 512 routes / 500,000 CloudTrail events | graph identities, routes, raw events |
+| [Limen](https://github.com/Meruyert5/limen) | 493,620 normalized events | normalized log events |
+
+A Penumbra event is a detection record, an Apsis route is a graph walk, and a
+Limen event is a normalized log record. **These are different units, not a
+ranking.** The public sites are
+[meruyert5.github.io/penumbra](https://meruyert5.github.io/penumbra/) and
+[meruyert5.github.io/limen](https://meruyert5.github.io/limen/).
 
 The engine does not evaluate every IAM condition, service control policy, or
 resource policy. The full boundary list is in
@@ -308,7 +362,7 @@ Details, custom domains, and the CLI steps are in
 
 | Now | Next | Later |
 | --- | --- | --- |
-| 18 primitives, 16 fixtures, route survey, minimum cut; eight-view dashboard with CloudTrail overlay, live IAM import, condition/resource-policy evaluation, drift and CSV ledger; Penumbra handoff, CI gate, Pages workflow, bundle/font budget and overflow gate | PMapper comparison on the shipped fleet (external tool); condition context from a real-account request (needs a live export) | Wider service coverage for imported accounts; network threat-hunting lab |
+| 18 primitives, 16 curated fixtures + a 64-account scale tier, route survey, minimum cut; eight-view dashboard with CloudTrail overlay, live IAM import, condition/resource-policy evaluation, drift and CSV ledger; Penumbra/Limen integration, CI gate, Pages workflow, bundle/font budget and overflow gate | PMapper comparison on the shipped fleet (external tool); condition context from a real-account request (needs a live export) | Wider service coverage for imported accounts; network threat-hunting lab |
 
 Everything in the static/demo scope is delivered. The remaining next items are
 not placeholders: PMapper is a separate third-party tool and a fair comparison

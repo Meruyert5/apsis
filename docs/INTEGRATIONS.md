@@ -1,8 +1,13 @@
-# Integrations — Apsis and Penumbra
+# Integrations — Apsis, Penumbra and Limen
 
 Three flagships, no connector repository. **Apsis** owns cloud identity;
-**Penumbra** owns detection and response; the third project owns network
-evidence. They meet through an evidence contract, not shared code.
+**[Penumbra](https://github.com/Meruyert5/penumbra)** owns detection and
+response; **[Limen](https://github.com/Meruyert5/limen)** owns normalized network
+and log evidence. They meet through versioned evidence contracts, not shared
+code.
+
+- Penumbra: https://github.com/Meruyert5/penumbra · https://meruyert5.github.io/penumbra/
+- Limen: https://github.com/Meruyert5/limen · https://meruyert5.github.io/limen/
 
 ## The contract
 
@@ -47,18 +52,24 @@ Penumbra does not push cases back. It may reference the Apsis alert id in its
 own case file and cite the evidence manifest. That keeps the ownership clean:
 Apsis proves the route, Penumbra proves the response.
 
-## The third project
+## Limen → Penumbra
 
-The network project reuses `case.md` and `evidence.schema.json` for PCAP and
-Zeek findings. It does not reuse Apsis’s graph or Penumbra’s detections. The
-shared contract is the only coupling.
+Limen emits an additive v1.1 handoff. Penumbra ingested it at commit `8066029`,
+alongside the Apsis v1 contract. The two handoffs are additive: adding Limen's
+normalized events does not change the Apsis alert/evidence shape, and **Apsis v1
+remains valid**.
 
-## What not to build
+## Detections
 
-- No connector API.
-- No shared database.
-- No cross-repository imports.
-- No Apsis SIEM, no Penumbra graph engine.
+Penumbra's cloud corpus is now **9,224 events across 34 scenarios**. All three
+cloud detections fire, including CLOUD-003 (CloudTrail tampering via
+`StopLogging`, `DeleteTrail` or `UpdateTrail`). The earlier observation that
+CLOUD-003 was `not_exercised` no longer applies.
+
+The Apsis observed-path case remains the reference instance of the alert and
+evidence contracts. The alert is a validated contract instance generated from
+the shipped case; the same payload shape is produced when `apsis overlay` marks
+edges from a CloudTrail export.
 
 ## Delivered handoff
 
@@ -81,18 +92,17 @@ Both payloads validate against the schemas above. Penumbra reads the alert and
 the evidence manifest; it does not import Apsis code, and Apsis never writes to
 the account.
 
-The alert is a validated contract instance generated from the shipped case. The
-same payload shape is produced when `apsis overlay` marks edges from a
-CloudTrail export; the schema, the case and the handoff stay fixed.
+## Scale
 
-Penumbra received the handoff in its own commit `5903b79` (local, pending
-push), with the same payloads and a roadmap entry that marks the case, the
-guardrail contract and the alert/evidence delivery as done.
+The three projects measure scale in different units. Penumbra now has a
+494,004-event scale run beside the 9,224-event curated corpus; Apsis has a
+1,024-identity / 512-route fleet with a 500,000-event CloudTrail stream; Limen
+has 493,620 normalized events. These are not a ranking. Apsis's method and limits
+are in [SCALE.md](SCALE.md), and the comparison table is repeated in the README.
 
-Penumbra's cloud pack reports **CLOUD-003 as no match** in this case. That is a
-coverage status, not a missing Apsis field: the pack has three rules, two of
-which fire on the case window, and CLOUD-003 (CloudTrail tampering via
-`StopLogging`, `DeleteTrail` or `UpdateTrail`) is `not_exercised` because the
-window contains no such event. The alert and evidence contracts are complete.
-To exercise CLOUD-003, add a trail-tampering event to a Penumbra test window; it
-does not require a change to the handoff.
+## What not to build
+
+- No connector API.
+- No shared database.
+- No cross-repository imports.
+- No Apsis SIEM, no Penumbra graph engine.

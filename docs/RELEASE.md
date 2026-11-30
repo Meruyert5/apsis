@@ -35,7 +35,7 @@ npm run preview -- --port 4180 --strictPort
 $env:BASE_URL='http://localhost:4180/'; npm run audit
 ```
 
-Expected: build pass, 5/5 logic tests, 89/89 Python tests, contracts valid, the
+Expected: build pass, 5/5 logic tests, 95/95 Python tests, contracts valid, the
 ship budget within its JS/CSS/font limits, and no contrast, heading,
 control-name, target-size or overflow findings across all eight views at 1440
 and 390.
@@ -85,7 +85,7 @@ needed. `ci`, `pages` and CodeQL runs for `main` are green, and the site serves
 - `.cdp-*` browser profiles, `.lighthouseci/`, `*.tsbuildinfo`, `*.log`
 - `.env`, keys, authorization exports, SARIF and report files
 
-The six screenshots in `docs/img/` are committed because the README uses them.
+The seven screenshots in `docs/img/` are committed because the README uses them.
 
 ## Post-deploy checks
 
@@ -100,6 +100,8 @@ Verified on 19 November 2026:
   `#/blueprint` are hash routes on `/`, so they inherit the verified shell.
 - Command palette, motion toggle, fullscreen, `Planets` / `Wire`, the Path black
   hole and the Blueprint event horizon were checked locally at release time.
+- Blueprint's Scale panel shows 64 accounts, 1,024 identities, 512 routes,
+  128 cut edges and 500,000 overlay events from `console/src/data/scale.json`.
 - Reduced motion stops CSS animation and the 3D clock.
 - The Penumbra handoff is present at `detection-lab/integrations/apsis/` in the
   Penumbra repository.
@@ -112,7 +114,7 @@ Pre-upload, all true:
 - [x] CloudTrail overlay, live IAM import, condition and resource-policy evaluation.
 - [x] Drift view, CSV ledger, CI accessibility and Lighthouse gates.
 - [x] Typography, sharp corners, icon set, motion and Blueprint layout final.
-- [x] Build, 5 logic tests, 89 Python tests, contracts, audit gate and Lighthouse pass.
+- [x] Build, 5 logic tests, 95 Python tests, contracts, audit gate and Lighthouse pass.
 - [x] README, NOTICE, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT and CITATION reviewed.
 - [x] Screenshots and repository metadata prepared.
 

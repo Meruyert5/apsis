@@ -1,0 +1,335 @@
+{
+  "name": "fleet-scale",
+  "label": "synthetic",
+  "description": "Synthetic 64-account scale tier; the curated sixteen-account fleet is unchanged.",
+  "seed": 20261130,
+  "generated": "2026-11-30T15:41:03+00:00",
+  "accounts": 64,
+  "identities": 1024,
+  "routes": 512,
+  "cut": 128,
+  "primitives": 18,
+  "events": 500000,
+  "accountFiles": [
+    {
+      "key": "acct-01",
+      "accountId": "710000000001",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-02",
+      "accountId": "710000000002",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-03",
+      "accountId": "710000000003",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-04",
+      "accountId": "710000000004",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-05",
+      "accountId": "710000000005",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-06",
+      "accountId": "710000000006",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-07",
+      "accountId": "710000000007",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-08",
+      "accountId": "710000000008",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-09",
+      "accountId": "710000000009",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-10",
+      "accountId": "710000000010",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-11",
+      "accountId": "710000000011",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-12",
+      "accountId": "710000000012",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-13",
+      "accountId": "710000000013",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-14",
+      "accountId": "710000000014",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-15",
+      "accountId": "710000000015",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-16",
+      "accountId": "710000000016",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-17",
+      "accountId": "710000000017",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-18",
+      "accountId": "710000000018",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-19",
+      "accountId": "710000000019",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-20",
+      "accountId": "710000000020",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-21",
+      "accountId": "710000000021",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-22",
+      "accountId": "710000000022",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-23",
+      "accountId": "710000000023",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-24",
+      "accountId": "710000000024",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-25",
+      "accountId": "710000000025",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-26",
+      "accountId": "710000000026",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-27",
+      "accountId": "710000000027",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-28",
+      "accountId": "710000000028",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-29",
+      "accountId": "710000000029",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-30",
+      "accountId": "710000000030",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-31",
+      "accountId": "710000000031",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-32",
+      "accountId": "710000000032",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-33",
+      "accountId": "710000000033",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-34",
+      "accountId": "710000000034",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-35",
+      "accountId": "710000000035",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-36",
+      "accountId": "710000000036",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-37",
+      "accountId": "710000000037",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-38",
+      "accountId": "710000000038",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-39",
+      "accountId": "710000000039",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-40",
+      "accountId": "710000000040",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-41",
+      "accountId": "710000000041",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-42",
+      "accountId": "710000000042",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-43",
+      "accountId": "710000000043",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-44",
+      "accountId": "710000000044",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-45",
+      "accountId": "710000000045",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-46",
+      "accountId": "710000000046",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-47",
+      "accountId": "710000000047",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-48",
+      "accountId": "710000000048",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-49",
+      "accountId": "710000000049",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-50",
+      "accountId": "710000000050",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-51",
+      "accountId": "710000000051",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-52",
+      "accountId": "710000000052",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-53",
+      "accountId": "710000000053",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-54",
+      "accountId": "710000000054",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-55",
+      "accountId": "710000000055",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-56",
+      "accountId": "710000000056",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-57",
+      "accountId": "710000000057",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-58",
+      "accountId": "710000000058",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-59",
+      "accountId": "710000000059",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-60",
+      "accountId": "710000000060",
+      "region": "ap-southeast-2"
+    },
+    {
+      "key": "acct-61",
+      "accountId": "710000000061",
+      "region": "us-east-1"
+    },
+    {
+      "key": "acct-62",
+      "accountId": "710000000062",
+      "region": "us-west-2"
+    },
+    {
+      "key": "acct-63",
+      "accountId": "710000000063",
+      "region": "eu-west-1"
+    },
+    {
+      "key": "acct-64",
+      "accountId": "710000000064",
+      "region": "ap-southeast-2"
+    }
+  ]
+}

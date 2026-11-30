@@ -17,7 +17,7 @@ import os
 import sys
 from typing import List, Optional
 
-from . import __version__, aws_import, diff as diff_mod, observed as observed_mod, report, techniques as technique_mod
+from . import __version__, aws_import, diff as diff_mod, observed as observed_mod, report, scale as scale_mod, techniques as technique_mod
 from .graph import build, Survey
 from .sever import sever as compute_sever
 from . import paths as pathmod
@@ -173,6 +173,23 @@ def cmd_overlay(args: argparse.Namespace) -> int:
             index, edge.technique, survey.label(edge.source), survey.label(edge.target)))
         if edge.first_seen:
             print("       %s -> %s" % (edge.first_seen, edge.last_seen))
+    return 0
+
+
+def cmd_scale(args: argparse.Namespace) -> int:
+    root = scale_mod.resolve_fleet(args.fleet)
+    cloudtrail = args.cloudtrail
+    if cloudtrail is None:
+        candidate = os.path.join(root, "cloudtrail-scale.ndjson.gz")
+        cloudtrail = candidate if os.path.exists(candidate) else None
+    payload = scale_mod.run(root, cloudtrail, limit=args.limit)
+    if args.out:
+        _write(args.out, report.to_json(payload))
+        print("wrote %s" % args.out)
+    if args.json:
+        print(report.to_json(payload))
+    else:
+        print(scale_mod.text(payload))
     return 0
 
 
@@ -349,6 +366,14 @@ def build_parser() -> argparse.ArgumentParser:
     ledger.add_argument("--cloudtrail")
     _add_filters(ledger)
     ledger.set_defaults(func=cmd_ledger)
+
+    scale = sub.add_parser("scale", help="survey the 64-account fleet-scale tier")
+    scale.add_argument("--fleet", default="scenarios/fleet-scale")
+    scale.add_argument("--cloudtrail", help="CloudTrail event file; defaults to the fleet stream")
+    scale.add_argument("--limit", type=int, default=4)
+    scale.add_argument("--json", action="store_true")
+    scale.add_argument("--out", "-o", help="write the metrics JSON")
+    scale.set_defaults(func=cmd_scale)
 
     imp = sub.add_parser("import", help="import an IAM authorization dump")
     imp.add_argument("--from-aws", action="store_true", help="call the AWS CLI for a live dump")

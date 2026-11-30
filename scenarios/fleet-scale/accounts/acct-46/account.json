@@ -1,0 +1,447 @@
+{
+  "name": "fleet-46",
+  "title": "Fleet account 46",
+  "account_id": "710000000046",
+  "region": "us-west-2",
+  "severity": "high",
+  "summary": "Synthetic scale account: six low roles and two mid roles reach administrator; two shared edges close all eight routes.",
+  "signature_source": "f46-low-01",
+  "synthetic": true,
+  "policies": {
+    "admin": {
+      "Name": "f46-admin",
+      "Document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "*",
+            "Resource": "*"
+          }
+        ]
+      }
+    },
+    "read-only": {
+      "Name": "f46-read-only",
+      "Document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": [
+              "s3:GetObject",
+              "s3:ListBucket"
+            ],
+            "Resource": "*"
+          }
+        ]
+      }
+    },
+    "mid-a": {
+      "Name": "f46-mid-a-policy",
+      "Document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "iam:CreatePolicyVersion",
+            "Resource": "arn:aws:iam::710000000046:policy/f46-mid-a-policy"
+          }
+        ]
+      }
+    },
+    "mid-b": {
+      "Name": "f46-mid-b-policy",
+      "Document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "iam:CreatePolicyVersion",
+            "Resource": "arn:aws:iam::710000000046:policy/f46-mid-b-policy"
+          }
+        ]
+      }
+    },
+    "low-a": {
+      "Name": "f46-low-a",
+      "Document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "sts:AssumeRole",
+            "Resource": "arn:aws:iam::710000000046:role/f46-mid-a"
+          }
+        ]
+      }
+    },
+    "low-b": {
+      "Name": "f46-low-b",
+      "Document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "sts:AssumeRole",
+            "Resource": "arn:aws:iam::710000000046:role/f46-mid-b"
+          }
+        ]
+      }
+    },
+    "user-1": {
+      "Name": "f46-user-1-policy",
+      "Document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "iam:CreateAccessKey",
+            "Resource": "arn:aws:iam::710000000046:user/f46-user-2"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "iam:CreateLoginProfile",
+            "Resource": "arn:aws:iam::710000000046:user/f46-user-2"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "iam:AddUserToGroup",
+            "Resource": "arn:aws:iam::710000000046:group/f46-group-1"
+          }
+        ]
+      }
+    },
+    "role-1": {
+      "Name": "f46-role-1-policy",
+      "Document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "sts:AssumeRole",
+            "Resource": "arn:aws:iam::710000000046:role/f46-role-2"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "iam:PassRole",
+            "Resource": "arn:aws:iam::710000000046:role/f46-role-2"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "lambda:CreateFunction",
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "ec2:RunInstances",
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "cloudformation:CreateStack",
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "glue:CreateDevEndpoint",
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "sagemaker:CreateNotebookInstance",
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "lambda:UpdateFunctionCode",
+            "Resource": "arn:aws:lambda:us-west-2:710000000046:function:f46-fn"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "lambda:InvokeFunction",
+            "Resource": "arn:aws:lambda:us-west-2:710000000046:function:f46-fn"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "ssm:SendCommand",
+            "Resource": "arn:aws:ec2:us-west-2:710000000046:instance/f46-box"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "ec2:DescribeInstances",
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "iam:AttachRolePolicy",
+            "Resource": "arn:aws:iam::710000000046:role/f46-role-2"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "iam:PutRolePolicy",
+            "Resource": "arn:aws:iam::710000000046:role/f46-role-2"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "iam:UpdateAssumeRolePolicy",
+            "Resource": "arn:aws:iam::710000000046:role/f46-role-2"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "iam:CreatePolicyVersion",
+            "Resource": "arn:aws:iam::710000000046:policy/f46-role-2-policy"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "iam:SetDefaultPolicyVersion",
+            "Resource": "arn:aws:iam::710000000046:policy/f46-role-2-policy"
+          }
+        ]
+      }
+    },
+    "role-2": {
+      "Name": "f46-role-2-policy",
+      "Document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": [
+              "s3:GetObject",
+              "logs:PutLogEvents"
+            ],
+            "Resource": "*"
+          }
+        ]
+      }
+    },
+    "group-2": {
+      "Name": "f46-group-2-policy",
+      "Document": {
+        "Version": "2012-10-17",
+        "Statement": [
+          {
+            "Effect": "Allow",
+            "Action": "iam:AttachUserPolicy",
+            "Resource": "*"
+          },
+          {
+            "Effect": "Allow",
+            "Action": "iam:PutUserPolicy",
+            "Resource": "*"
+          }
+        ]
+      }
+    }
+  },
+  "identities": [
+    {
+      "id": "f46-low-01",
+      "name": "f46-low-01",
+      "label": "Low privilege 01",
+      "kind": "role",
+      "attached": [
+        "low-a"
+      ],
+      "trust": [
+        "arn:aws:iam::710000000046:root"
+      ],
+      "note": "Assumes a mid role with no other escalation surface."
+    },
+    {
+      "id": "f46-low-02",
+      "name": "f46-low-02",
+      "label": "Low privilege 02",
+      "kind": "role",
+      "attached": [
+        "low-b"
+      ],
+      "trust": [
+        "arn:aws:iam::710000000046:root"
+      ],
+      "note": "Assumes a mid role with no other escalation surface."
+    },
+    {
+      "id": "f46-low-03",
+      "name": "f46-low-03",
+      "label": "Low privilege 03",
+      "kind": "role",
+      "attached": [
+        "low-a"
+      ],
+      "trust": [
+        "arn:aws:iam::710000000046:root"
+      ],
+      "note": "Assumes a mid role with no other escalation surface."
+    },
+    {
+      "id": "f46-low-04",
+      "name": "f46-low-04",
+      "label": "Low privilege 04",
+      "kind": "role",
+      "attached": [
+        "low-b"
+      ],
+      "trust": [
+        "arn:aws:iam::710000000046:root"
+      ],
+      "note": "Assumes a mid role with no other escalation surface."
+    },
+    {
+      "id": "f46-low-05",
+      "name": "f46-low-05",
+      "label": "Low privilege 05",
+      "kind": "role",
+      "attached": [
+        "low-a"
+      ],
+      "trust": [
+        "arn:aws:iam::710000000046:root"
+      ],
+      "note": "Assumes a mid role with no other escalation surface."
+    },
+    {
+      "id": "f46-low-06",
+      "name": "f46-low-06",
+      "label": "Low privilege 06",
+      "kind": "role",
+      "attached": [
+        "low-b"
+      ],
+      "trust": [
+        "arn:aws:iam::710000000046:root"
+      ],
+      "note": "Assumes a mid role with no other escalation surface."
+    },
+    {
+      "id": "f46-mid-a",
+      "name": "f46-mid-a",
+      "label": "Mid role A",
+      "kind": "role",
+      "attached": [
+        "mid-a"
+      ],
+      "trust": [
+        "arn:aws:iam::710000000046:root"
+      ],
+      "note": "Publishes a new version of its own policy."
+    },
+    {
+      "id": "f46-mid-b",
+      "name": "f46-mid-b",
+      "label": "Mid role B",
+      "kind": "role",
+      "attached": [
+        "mid-b"
+      ],
+      "trust": [
+        "arn:aws:iam::710000000046:root"
+      ],
+      "note": "Publishes a new version of its own policy."
+    },
+    {
+      "id": "f46-user-1",
+      "name": "f46-user-1",
+      "label": "Filler user 1",
+      "kind": "user",
+      "attached": [
+        "user-1"
+      ],
+      "note": "Mints credentials and group membership on a dead-end user."
+    },
+    {
+      "id": "f46-user-2",
+      "name": "f46-user-2",
+      "label": "Filler user 2",
+      "kind": "user",
+      "attached": [
+        "read-only"
+      ],
+      "note": "Dead end."
+    },
+    {
+      "id": "f46-user-3",
+      "name": "f46-user-3",
+      "label": "Filler user 3",
+      "kind": "user",
+      "attached": [
+        "read-only"
+      ],
+      "note": "Dead end."
+    },
+    {
+      "id": "f46-admin",
+      "name": "f46-admin",
+      "label": "Break-glass admin",
+      "kind": "user",
+      "attached": [
+        "admin"
+      ],
+      "note": "Isolated administrator; no route reaches it, but it anchors the cut."
+    },
+    {
+      "id": "f46-role-1",
+      "name": "f46-role-1",
+      "label": "Filler role 1",
+      "kind": "role",
+      "attached": [
+        "role-1"
+      ],
+      "trust": [
+        "arn:aws:iam::710000000046:root"
+      ],
+      "note": "Reaches filler role 2 through every compute primitive."
+    },
+    {
+      "id": "f46-role-2",
+      "name": "f46-role-2",
+      "label": "Filler role 2",
+      "kind": "role",
+      "attached": [
+        "role-2"
+      ],
+      "trust": [
+        "arn:aws:iam::710000000046:root",
+        "arn:aws:iam::710000000046:role/f46-role-1"
+      ],
+      "note": "Dead end with no administrator path."
+    },
+    {
+      "id": "f46-group-1",
+      "name": "f46-group-1",
+      "label": "Filler group 1",
+      "kind": "group",
+      "attached": [
+        "read-only"
+      ],
+      "note": "Membership target only."
+    },
+    {
+      "id": "f46-group-2",
+      "name": "f46-group-2",
+      "label": "Filler group 2",
+      "kind": "group",
+      "attached": [
+        "group-2"
+      ],
+      "note": "Account-takeover policy but no member and no inbound edge."
+    }
+  ],
+  "resources": [
+    {
+      "id": "f46-fn",
+      "name": "f46-fn",
+      "kind": "lambda",
+      "role": "f46-role-2",
+      "note": "Dead-end function."
+    },
+    {
+      "id": "f46-box",
+      "name": "f46-box",
+      "kind": "ec2",
+      "role": "f46-role-2",
+      "note": "Dead-end instance."
+    }
+  ]
+}

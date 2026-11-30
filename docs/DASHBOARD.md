@@ -116,6 +116,8 @@ and eighteen nodes; Horizon draws the disk and the photon ring.
 
 - `console/src/lib/data.ts` — bundles, totals, techniques, coverage, routes.
 - `console/src/data/commands.json` — 114 recorded CLI runs, copied verbatim.
+- `console/src/data/scale.json` — the committed 64-account reference run.
+- `console/src/lib/scale.ts` — typed access to the scale snapshot.
 - `console/src/y2k/model.ts` — fleet rows, route groups, technique stats,
   coverage cells, case study, contracts, pipeline and roadmap.
 - `cases/01-observed-path` — the observed-path narrative and guardrails.
@@ -124,6 +126,11 @@ and eighteen nodes; Horizon draws the disk and the photon ring.
 
 All numbers are real fixture totals: 16 accounts, 194 identities, 144 routes,
 37 cut edges, 07 deepest hops, 0 writes.
+
+The Blueprint view also carries the scale run: 64 accounts, 1,024 identities,
+512 routes, 128 cut edges and 500,000 overlay events from
+`console/src/data/scale.json`. That tier is separate from the curated totals
+above; see [SCALE.md](SCALE.md).
 
 ## Shell
 
@@ -183,14 +190,15 @@ python -m unittest discover -s tests -v
 
 The Vite build emits `dist/index.html`; the Pages workflow publishes `dist/`.
 
-Last verification: build pass; 5/5 logic tests; 89/89 Python tests (contracts,
-conditions, import, overlay and ledger included); contracts valid against both
-schemas; no horizontal overflow on any of the eight views at 390 or 1440 (a
-dedicated text-overflow scan); the audit gate reports no contrast, heading,
-unnamed-control, small-target or overflow failures across all views; the ship
-budget passes (2.6MB JS, 96KB CSS, 93KB fonts); Lighthouse accessibility, best
-practices and SEO pass; fullscreen (planet, wireframe and 2D), Escape-close,
-portrait fit and body picking verified in the browser. The audit's 14px floor
+Last verification: build pass; 5/5 logic tests; 95/95 Python tests (contracts,
+conditions, import, overlay, ledger and the 64-account scale tier included);
+contracts valid against both schemas; no horizontal overflow on any of the eight
+views at 390 or 1440 (a dedicated text-overflow scan); the audit gate reports no
+contrast, heading, unnamed-control, small-target or overflow failures across all
+views; the ship budget passes (2.6MB JS, 96KB CSS, 93KB fonts); Lighthouse
+accessibility, best practices and SEO pass; fullscreen (planet, wireframe and
+2D), Escape-close, portrait fit and body picking verified in the browser. The
+audit's 14px floor
 still flags intentional HUD micro-labels.
 
 ## Boundaries

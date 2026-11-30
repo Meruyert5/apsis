@@ -45,6 +45,27 @@ jobs:
             apsis.sarif
             apsis.mmd
 
+  scale:
+    name: scale
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run the 64-account scale tier
+        run: |
+          python -m apsis scale --json --out scale-run.json
+          python scripts/check_scale.py scale-run.json
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scale-run
+          path: scale-run.json
+
   site:
     name: site
     runs-on: ubuntu-latest
