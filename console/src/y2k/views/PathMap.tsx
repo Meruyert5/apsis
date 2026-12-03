@@ -12,6 +12,11 @@ import type { ViewId } from "../model";
 import type { EvidenceOverride } from "../EvidenceDock";
 import { Chip, FigurePanel, Icon, Panel } from "../ui";
 
+function readPathParam(name: string): string | null {
+  const query = window.location.hash.split("?")[1] ?? "";
+  return new URLSearchParams(query).get(name);
+}
+
 export function PathMap({
   account,
   setAccount,
@@ -34,9 +39,15 @@ export function PathMap({
     groups.find((item) => item.sourceId === signatureSourceId)?.sourceId ??
     groups[0]?.sourceId ??
     "";
-  const [sourceId, setSourceId] = useState(initialSource);
+  const [sourceId, setSourceId] = useState(() => {
+    const requested = readPathParam("source");
+    return groups.some((item) => item.sourceId === requested) ? (requested as string) : initialSource;
+  });
   const [routeIndex, setRouteIndex] = useState(0);
-  const [active, setActive] = useState(0);
+  const [active, setActive] = useState(() => {
+    const hop = Number(readPathParam("hop") ?? 0);
+    return Number.isFinite(hop) && hop > 0 ? hop : 0;
+  });
   const [playing, setPlaying] = useState(motion);
   const [speed, setSpeed] = useState(1);
   const [cut, setCut] = useState(false);
@@ -91,6 +102,19 @@ export function PathMap({
     return () => window.clearTimeout(timer);
   }, [playing, active, last, cut, route, speed, motion]);
 
+  const syncPath = (nextSource: string, nextHop: number) => {
+    const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
+    query.set("account", account);
+    query.set("source", nextSource);
+    query.set("hop", String(nextHop));
+    window.history.replaceState(null, "", `#/path?${query.toString()}`);
+  };
+
+  useEffect(() => {
+    const hop = Number(readPathParam("hop") ?? 0);
+    if (Number.isFinite(hop) && hop > 0) setActive(Math.min(hop, last));
+  }, [last]);
+
   const togglePlay = () => {
     if (cut) {
       setCut(false);
@@ -111,6 +135,7 @@ export function PathMap({
     setPlaying(false);
     setCut(false);
     setActive(index);
+    syncPath(sourceId, index);
     const hop = route.steps[Math.min(index, route.steps.length - 1)];
     onEvidence({
       kind: "route",
@@ -155,11 +180,13 @@ export function PathMap({
     setActive(0);
     setCut(false);
     setPlaying(motion);
+    syncPath(sourceId, 0);
   };
 
   const selectSource = (id: string) => {
     setSourceId(id);
     setRouteIndex(0);
+    syncPath(id, 0);
   };
 
   const openRoute = (nextSource: string, nextIndex: number) => {
@@ -168,6 +195,7 @@ export function PathMap({
     setActive(0);
     setCut(false);
     setPlaying(motion);
+    syncPath(nextSource, 0);
   };
 
   return (

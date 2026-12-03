@@ -187,3 +187,12 @@ test("the report pack matches the fleet totals", () => {
   assert.equal(reports.totals.cut, fleet.totals.cut);
   assert.equal(reports.totals.events, fleet.totals.events);
 });
+
+test("the report timeline is sampled across accounts and the run history is present", () => {
+  assert.equal(new Set(reports.timeline.map((event: { account: string }) => event.account)).size, 4);
+  assert.ok(reports.history.length >= 3);
+  assert.deepEqual(
+    new Set(reports.history.map((entry: { event: string }) => entry.event)),
+    new Set(["Fleet export", "Reports generated", "Scale run"]),
+  );
+});

@@ -25,6 +25,11 @@ const SEVERITY_COLOR: Record<Severity, string> = {
   low: "#5f6b7a",
 };
 
+function surveyParam(name: string): string | null {
+  const query = window.location.hash.split("?")[1] ?? "";
+  return new URLSearchParams(query).get(name);
+}
+
 export function Survey({
   navigate,
   pickAccount,
@@ -36,9 +41,22 @@ export function Survey({
   motion: boolean;
   notify: (message: string) => void;
 }) {
-  const [severity, setSeverity] = useState<SeverityFilter>("all");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>({ key: "routes", dir: -1 });
+  const [severity, setSeverity] = useState<SeverityFilter>(() => {
+    const value = surveyParam("severity");
+    return ["critical", "high", "medium"].includes(value ?? "") ? (value as SeverityFilter) : "all";
+  });
+  const [query, setQuery] = useState(() => surveyParam("q") ?? "");
+  const [sort, setSort] = useState<{ key: SortKey; dir: 1 | -1 }>(() => {
+    const key = surveyParam("sort");
+    return { key: key === "identities" || key === "cut" ? key : "routes", dir: surveyParam("dir") === "1" ? 1 : -1 };
+  });
+  const [savedFilters, setSavedFilters] = useState<Array<{ id: string; query: string; severity: SeverityFilter; sort: { key: SortKey; dir: 1 | -1 } }>>(() => {
+    try {
+      return JSON.parse(window.localStorage.getItem("apsis-saved-filters") ?? "[]");
+    } catch {
+      return [];
+    }
+  });
   const [scanning, setScanning] = useState(false);
   const scanTimer = useRef<number | undefined>(undefined);
 
@@ -85,8 +103,26 @@ export function Survey({
     scanTimer.current = window.setTimeout(() => setScanning(false), 2300);
   };
 
-  const sortBy = (key: SortKey) => {
-    setSort((current) =>
+  const saveFilter = () => {
+    const entry = { id: `${Date.now()}`, query, severity, sort };
+    setSavedFilters((current) => [entry, ...current].slice(0, 6));
+  };
+
+  useEffect(() => {
+    window.localStorage.setItem("apsis-saved-filters", JSON.stringify(savedFilters));
+  }, [savedFilters]);
+
+  useEffect(() => {
+    const params = new URLSearchParams();
+    if (query) params.set("q", query);
+    if (severity !== "all") params.set("severity", severity);
+    if (sort.key !== "routes") params.set("sort", sort.key);
+    if (sort.dir === 1) params.set("dir", "1");
+    const suffix = params.toString();
+    window.history.replaceState(null, "", `#/survey${suffix ? `?${suffix}` : ""}`);
+  }, [query, severity, sort]);
+
+  const sortBy = (key: SortKey) => {    setSort((current) =>
       current.key === key ? { key, dir: current.dir === -1 ? 1 : -1 } : { key, dir: -1 },
     );
   };
@@ -226,6 +262,24 @@ export function Survey({
               <Chip key={item} active={severity === item} onClick={() => setSeverity(item)}>
                 {item}
               </Chip>
+            ))}
+          </div>
+          <div className="saved-filters">
+            <button type="button" className="btn small" onClick={saveFilter}>Save filter</button>
+            {savedFilters.map((entry) => (
+              <button
+                key={entry.id}
+                type="button"
+                className="chip"
+                onClick={() => {
+                  setQuery(entry.query);
+                  setSeverity(entry.severity);
+                  setSort(entry.sort);
+                }}
+                title={`${entry.query || "all"} / ${entry.severity}`}
+              >
+                {entry.query || entry.severity}
+              </button>
             ))}
           </div>
         </div>

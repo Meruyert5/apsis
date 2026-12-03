@@ -85,10 +85,17 @@ class ReportPackTest(unittest.TestCase):
     def test_timeline_is_a_review_sample_with_two_observed_events(self):
         timeline = self.pack["timeline"]
         self.assertGreaterEqual(len(timeline), 100)
+        self.assertEqual(len({event["account"] for event in timeline}), 4)
         observed = [event for event in timeline if event["observed"]]
         self.assertEqual(len(observed), 2)
         self.assertEqual({event["action"] for event in observed}, {"AssumeRole", "CreatePolicyVersion"})
         self.assertTrue(all(event["time"] for event in timeline))
+
+    def test_history_records_the_fleet_reports_and_scale_run(self):
+        history = self.pack["history"]
+        self.assertGreaterEqual(len(history), 3)
+        self.assertEqual({entry["event"] for entry in history}, {"Fleet export", "Reports generated", "Scale run"})
+        self.assertTrue(all(entry["detail"] for entry in history))
 
     def test_source_hash_matches_the_bundle_corpus(self):
         self.assertEqual(len(self.pack["fixture"]["sourceHash"]), 16)

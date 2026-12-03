@@ -35,7 +35,7 @@ npm run preview -- --port 4180 --strictPort
 $env:BASE_URL='http://localhost:4180/'; npm run audit
 ```
 
-Expected: build pass, 18/18 logic tests, 117/117 Python tests, contracts valid, the
+Expected: build pass, 19/19 logic tests, 118/118 Python tests, contracts valid, the
 ship budget within its JS/CSS/font limits, and no contrast, heading,
 control-name, target-size or overflow findings across all nine views at 1440,
 768 and 390.
@@ -116,7 +116,7 @@ Pre-upload, all true:
 - [x] CloudTrail overlay, live IAM import, condition and resource-policy evaluation.
 - [x] Drift view, CSV ledger, CI accessibility and Lighthouse gates.
 - [x] Typography, sharp corners, icon set, motion and Blueprint layout final.
-- [x] Build, 18 logic tests, 117 Python tests, contracts, audit gate and Lighthouse pass.
+- [x] Build, 19 logic tests, 118 Python tests, contracts, audit gate and Lighthouse pass.
 - [x] README, NOTICE, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT and CITATION reviewed.
 - [x] Screenshots and repository metadata prepared.
 

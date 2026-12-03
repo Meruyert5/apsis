@@ -1,15 +1,16 @@
-import { useEffect, useMemo, useState } from "react";
-import { byKey } from "../../lib/data";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { accountShort, byKey } from "../../lib/data";
 import { reportPack } from "../../lib/reports";
 import type { AnalystReport, ReportCitation } from "../../lib/types";
 import type { EvidenceOverride } from "../EvidenceDock";
-import type { ViewId } from "../model";
+import { fleet, type ViewId } from "../model";
 import { Icon, Panel } from "../ui";
 
 const TRIAGE_KEY = "apsis-report-triage";
 const SAVED_KEY = "apsis-investigations";
 
 type Triage = "open" | "triaged" | "accepted" | "fixed";
+type Template = "analyst" | "reviewer" | "executive" | "regression";
 
 interface SavedView {
   id: string;
@@ -53,22 +54,36 @@ function loadSaved(): SavedView[] {
 export function Reports({
   navigate,
   onEvidence,
+  account,
+  setAccount,
 }: {
   navigate: (view: ViewId) => void;
   onEvidence: (evidence: EvidenceOverride | null) => void;
+  account: string;
+  setAccount: (key: string) => void;
 }) {
   const [reportId, setReportId] = useState(readHashReport);
+  const [template, setTemplate] = useState<Template>("analyst");
   const [triageMap, setTriageMap] = useState(loadTriage);
   const [saved, setSaved] = useState<SavedView[]>(loadSaved);
   const [timelineIndex, setTimelineIndex] = useState(0);
-  const bundle = byKey.get("acct-01");
+  const [timelineAccount, setTimelineAccount] = useState("all");
+  const [timelineAction, setTimelineAction] = useState("all");
+  const [timelineObservedOnly, setTimelineObservedOnly] = useState(false);
+  const [removedActions, setRemovedActions] = useState<Set<string>>(new Set());
+  const [copied, setCopied] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const bundle = byKey.get(account.startsWith("acct-") ? account : "acct-01") ?? byKey.get("acct-01");
   const [removed, setRemoved] = useState<Set<string>>(
-    () => new Set(bundle?.sever.edgeCut.edges ?? []),
+    () => new Set(byKey.get("acct-01")?.sever.edgeCut.edges ?? []),
   );
   const report = reportPack.reports.find((item) => item.id === reportId) ?? reportPack.reports[0];
   const state = triageMap[report.id] ?? { triage: "open" as Triage, note: "" };
   const routes = bundle ? Object.values(bundle.paths).flat() : [];
   const cutEdges = bundle?.sever.edgeCut.edges ?? [];
+  const fresh = new Date(reportPack.generated) >= new Date(reportPack.fleetGenerated);
+  const displayTitle = report.id === "account-deep-dive" ? `${accountShort(account)} — account deep dive` : report.title;
+  const displayKicker = report.id === "account-deep-dive" ? `Account report / ${account}` : report.kicker;
 
   useEffect(() => {
     window.localStorage.setItem(TRIAGE_KEY, JSON.stringify(triageMap));
@@ -82,6 +97,57 @@ export function Reports({
     () => routes.filter((route) => !route.edges.some((edge) => removed.has(edge))).length,
     [routes, removed],
   );
+
+  const blockedEdges = useMemo(() => {
+    const blocked = new Set(removed);
+    if (bundle) {
+      for (const edge of bundle.edges) {
+        if (edge.actions.some((action) => removedActions.has(action))) blocked.add(edge.id);
+      }
+    }
+    return blocked;
+  }, [bundle, removed, removedActions]);
+
+  const remainingWithActions = useMemo(
+    () => routes.filter((route) => !route.edges.some((edge) => blockedEdges.has(edge))).length,
+    [routes, blockedEdges],
+  );
+
+  const timeline = useMemo(
+    () => reportPack.timeline.filter((event) =>
+      (timelineAccount === "all" || event.account === timelineAccount) &&
+      (timelineAction === "all" || event.action === timelineAction) &&
+      (!timelineObservedOnly || event.observed)
+    ),
+    [timelineAccount, timelineAction, timelineObservedOnly],
+  );
+
+  const timelineAccounts = [...new Set(reportPack.timeline.map((event) => event.account))].sort();
+  const timelineActions = [...new Set(reportPack.timeline.map((event) => event.action))].sort();
+
+  useEffect(() => {
+    setTimelineIndex(0);
+  }, [timelineAccount, timelineAction, timelineObservedOnly]);
+
+  const visibleSections = useMemo(() => {
+    if (template === "executive") return [];
+    if (template === "reviewer") {
+      return report.sections.filter((section) => !/method|benign/i.test(section.heading));
+    }
+    if (template === "regression") {
+      return report.sections.filter((section) => /cut|observed|timeline|verdict|route/i.test(section.heading));
+    }
+    return report.sections;
+  }, [report, template]);
+
+  const displayFacts = useMemo(() => {
+    if (!bundle) return report.facts;
+    return report.facts.map((fact) => {
+      if (fact.label === "Account") return { ...fact, value: bundle.scenario.accountId };
+      if (fact.label === "Region") return { ...fact, value: bundle.scenario.region };
+      return fact;
+    });
+  }, [bundle, report]);
 
   const selectReport = (id: string) => {
     setReportId(id);
@@ -116,17 +182,18 @@ export function Reports({
   };
 
   const citation = (item: ReportCitation) => {
+    const edge = bundle?.edges.find((candidate) => candidate.id === item.edge);
     onEvidence({
       kind: "event",
-      title: `${item.edge} / ${item.technique}`,
-      subtitle: `${item.source} → ${item.target}`,
+      title: `${item.edge} / ${edge?.technique ?? item.technique}`,
+      subtitle: `${edge?.source ?? item.source} → ${edge?.target ?? item.target}`,
       facts: [
-        { label: "Account", value: item.account },
+        { label: "Account", value: bundle?.scenario.accountId ?? item.account },
         { label: "Edge", value: item.edge },
-        { label: "Technique", value: item.technique },
+        { label: "Technique", value: edge?.technique ?? item.technique },
         { label: "Report", value: report.title },
       ],
-      note: item.evidence,
+      note: edge?.evidence ?? item.evidence,
     });
   };
 
@@ -138,7 +205,7 @@ export function Reports({
       triage: state,
       account: bundle
         ? {
-            key: "acct-01",
+            key: account,
             scenario: bundle.scenario,
             stats: bundle.stats,
             routes: bundle.paths,
@@ -151,7 +218,40 @@ export function Reports({
     download(`apsis-case-${report.id}.json`, JSON.stringify(payload, null, 2), "application/json");
   };
 
-  const event = reportPack.timeline[timelineIndex] ?? reportPack.timeline[0];
+  const importCase = async (file: File) => {
+    try {
+      const payload = JSON.parse(await file.text());
+      const nextReport = payload.report?.id ?? payload.reportId;
+      if (nextReport && reportPack.reports.some((item) => item.id === nextReport)) {
+        setReportId(nextReport);
+      }
+      if (payload.triage) {
+        const key = nextReport ?? report.id;
+        setTriageMap((current) => ({
+          ...current,
+          [key]: {
+            triage: payload.triage.triage ?? "open",
+            note: payload.triage.note ?? "",
+          },
+        }));
+      }
+      if (payload.account?.key) setAccount(payload.account.key);
+    } catch {
+      // Ignore a malformed case pack; the file input remains available.
+    }
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#/reports?report=${report.id}&account=${account}`);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const event = timeline[timelineIndex] ?? timeline[0];
 
   return (
     <>
@@ -164,16 +264,41 @@ export function Reports({
             edge exists in the bundle, and the reports are checked against the source hash.
           </p>
         </div>
-        <div className="actions">
+        <div className="actions report-actions">
+          <div className="select-wrap report-account">
+            <select value={account.startsWith("acct-") ? account : "acct-01"} onChange={(event) => setAccount(event.target.value)} aria-label="Report account">
+              {fleet.map((row) => (
+                <option key={row.key} value={row.key}>{row.short}</option>
+              ))}
+            </select>
+            <Icon name="chevron" size={13} />
+          </div>
           <button type="button" className="btn" onClick={() => download(`apsis-${report.id}.md`, report.markdown ?? "")}>
             <Icon name="download" size={14} />Markdown
           </button>
           <button type="button" className="btn primary" onClick={casePack}>
             <Icon name="download" size={14} />Case pack
           </button>
+          <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
+            <Icon name="reports" size={14} />Import
+          </button>
+          <button type="button" className="btn" onClick={copyLink}>
+            <Icon name="link" size={14} />{copied ? "Copied" : "Link"}
+          </button>
           <button type="button" className="btn" onClick={() => window.print()}>
             <Icon name="extensions" size={14} />Print
           </button>
+          <input
+            ref={fileRef}
+            type="file"
+            accept="application/json,.json"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              if (file) void importCase(file);
+              event.target.value = "";
+            }}
+          />
         </div>
       </section>
 
@@ -182,7 +307,7 @@ export function Reports({
         <div><b>{reportPack.totals.citations}</b><span>cited edges</span></div>
         <div><b>{reportPack.totals.events.toLocaleString("en-US")}</b><span>events</span></div>
         <div><b>{reportPack.fixture.sourceHash}</b><span>source hash</span></div>
-        <div className="is-fresh"><b>fresh</b><span>generated {reportPack.generated.slice(0, 10)}</span></div>
+        <div className={fresh ? "is-fresh" : "is-stale"}><b>{fresh ? "fresh" : "stale"}</b><span>generated {reportPack.generated.slice(0, 10)}</span></div>
       </div>
 
       <div className="reports-layout">
@@ -242,32 +367,64 @@ export function Reports({
             </Panel>
           ) : null}
 
-          <Panel title="Run history" meta="generated">
+          <Panel title="Run history" meta={fresh ? "fresh" : "stale"}>
+            <ol className="report-history-list">
+              {reportPack.history.map((entry) => (
+                <li key={`${entry.event}-${entry.at}`}>
+                  <span>{entry.at?.slice(0, 16).replace("T", " ")}</span>
+                  <b>{entry.event}</b>
+                  <em>{entry.detail}</em>
+                </li>
+              ))}
+            </ol>
             <dl className="report-history">
-              <div><dt>Fleet</dt><dd>{reportPack.fleetGenerated?.slice(0, 19).replace("T", " ")}</dd></div>
-              <div><dt>Reports</dt><dd>{reportPack.generated.slice(0, 19).replace("T", " ")}</dd></div>
               <div><dt>Engine</dt><dd>{reportPack.engine.name} {reportPack.engine.version}</dd></div>
               <div><dt>Source</dt><dd>{reportPack.fixture.sourceHash}</dd></div>
             </dl>
+            <a className="report-ci-link" href="https://github.com/Meruyert5/apsis/actions" target="_blank" rel="noreferrer">
+              CI / GitHub Actions ↗
+            </a>
           </Panel>
         </aside>
 
         <article className="report-article">
           <header className="report-title">
-            <span className="dock-kicker">{report.kicker}</span>
-            <h2>{report.title}</h2>
-            <p className="report-question"><b>Question.</b> {report.question}</p>
-            <p className="report-verdict"><b>Verdict.</b> {report.verdict}</p>
+            <span className="dock-kicker">{displayKicker}</span>
+            <h2>{displayTitle}</h2>
+            <p className="report-question" id="report-question"><b>Question.</b> {report.question}</p>
+            <p className="report-verdict" id="report-verdict"><b>Verdict.</b> {report.verdict}</p>
             <p className="report-summary">{report.summary}</p>
           </header>
 
           <section className="report-facts">
-            {report.facts.map((fact) => (
+            {displayFacts.map((fact) => (
               <div key={fact.label}><span>{fact.label}</span><b>{fact.value}</b></div>
             ))}
           </section>
 
-          {report.sections.map((section) => (
+          <div className="report-template-bar">
+            <span className="dock-label">Template</span>
+            {(["analyst", "reviewer", "executive", "regression"] as Template[]).map((item) => (
+              <button key={item} type="button" className={template === item ? "is-active" : undefined} onClick={() => setTemplate(item)}>{item}</button>
+            ))}
+          </div>
+
+          <nav className="report-spine" aria-label="Report stages">
+            {["Question", "Evidence", "Verdict", "Limits"].map((stage, index) => (
+              <button
+                key={stage}
+                type="button"
+                onClick={() => {
+                  const target = index === 0 ? "report-question" : index === 1 ? "report-citations" : index === 2 ? "report-verdict" : "report-limits";
+                  document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                <span>0{index + 1}</span>{stage}
+              </button>
+            ))}
+          </nav>
+
+          {visibleSections.map((section) => (
             <section key={section.heading} className="report-section">
               <h3>{section.heading}</h3>
               {(section.body ?? []).map((paragraph) => (
@@ -291,25 +448,47 @@ export function Reports({
           {report.id === "observed-path" ? (
             <section className="report-section report-timeline">
               <h3>Timeline scrubber</h3>
-              <p>Review sample from the 500,000-event stream. Observed events are marked; the rest are read-only noise.</p>
+              <p>Review sample across four accounts. Observed events are marked; the rest are read-only noise.</p>
+              <div className="timeline-filters">
+                <label>
+                  <span>Account</span>
+                  <select value={timelineAccount} onChange={(event) => setTimelineAccount(event.target.value)}>
+                    <option value="all">All sampled</option>
+                    {timelineAccounts.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </label>
+                <label>
+                  <span>Action</span>
+                  <select value={timelineAction} onChange={(event) => setTimelineAction(event.target.value)}>
+                    <option value="all">All actions</option>
+                    {timelineActions.map((item) => <option key={item} value={item}>{item}</option>)}
+                  </select>
+                </label>
+                <label className="timeline-toggle">
+                  <input type="checkbox" checked={timelineObservedOnly} onChange={(event) => setTimelineObservedOnly(event.target.checked)} />
+                  <span>Observed only</span>
+                </label>
+              </div>
               <input
                 type="range"
                 min={0}
-                max={reportPack.timeline.length - 1}
-                value={timelineIndex}
+                max={Math.max(0, timeline.length - 1)}
+                value={Math.min(timelineIndex, Math.max(0, timeline.length - 1))}
                 onChange={(event) => setTimelineIndex(Number(event.target.value))}
                 aria-label="Timeline position"
               />
-              <div className="timeline-event">
-                <div><span>{event?.time.replace("T", " ").replace("Z", " UTC")}</span><b>{event?.action}</b></div>
-                <div><span>Actor</span><b>{event?.actor}</b></div>
-                <div><span>Target</span><b>{event?.target || "—"}</b></div>
-                <span className={`chip ${event?.observed ? "is-active" : ""}`.trim()}>{event?.observed ? "observed" : "noise"}</span>
-              </div>
+              {event ? (
+                <div className="timeline-event">
+                  <div><span>{event.account} / {event.time.replace("T", " ").replace("Z", " UTC")}</span><b>{event.action}</b></div>
+                  <div><span>Actor</span><b>{event.actor}</b></div>
+                  <div><span>Target</span><b>{event.target || "—"}</b></div>
+                  <span className={`chip ${event.observed ? "is-active" : ""}`.trim()}>{event.observed ? "observed" : "noise"}</span>
+                </div>
+              ) : <p className="detail-note">No event matches this filter.</p>}
               <div className="timeline-controls">
                 <button type="button" className="btn small" onClick={() => setTimelineIndex((value) => Math.max(0, value - 1))}>Previous</button>
-                <span>{String(timelineIndex + 1).padStart(3, "0")} / {reportPack.timeline.length}</span>
-                <button type="button" className="btn small" onClick={() => setTimelineIndex((value) => Math.min(reportPack.timeline.length - 1, value + 1))}>Next</button>
+                <span>{timeline.length ? String(Math.min(timelineIndex + 1, timeline.length)).padStart(3, "0") : "000"} / {timeline.length}</span>
+                <button type="button" className="btn small" onClick={() => setTimelineIndex((value) => Math.min(Math.max(0, timeline.length - 1), value + 1))}>Next</button>
               </div>
             </section>
           ) : null}
@@ -342,15 +521,38 @@ export function Reports({
                   );
                 })}
               </div>
+              <div className="permission-grid">
+                {bundle?.sever.permissionSteps.map((step) => {
+                  const active = removedActions.has(step.action);
+                  return (
+                    <label key={step.action} className={active ? "is-cut" : undefined}>
+                      <input
+                        type="checkbox"
+                        checked={active}
+                        onChange={() => {
+                          setRemovedActions((current) => {
+                            const next = new Set(current);
+                            if (next.has(step.action)) next.delete(step.action); else next.add(step.action);
+                            return next;
+                          });
+                        }}
+                      />
+                      <code>{step.action}</code>
+                      <span>{step.edgesRemoved} edges / {step.routesKilled} routes</span>
+                      <b>{active ? "revoked" : "granted"}</b>
+                    </label>
+                  );
+                })}
+              </div>
               <div className="cut-sim-result">
-                <b>{remaining}</b>
+                <b>{remainingWithActions}</b>
                 <span>routes remain</span>
-                <button type="button" className="btn small" onClick={() => setRemoved(new Set(cutEdges))}>Restore cut</button>
+                <button type="button" className="btn small" onClick={() => { setRemoved(new Set(cutEdges)); setRemovedActions(new Set()); }}>Restore cut</button>
               </div>
             </section>
           ) : null}
 
-          <section className="report-section">
+          <section className="report-section" id="report-citations">
             <h3>Citations</h3>
             <div className="citation-grid">
               {report.citations.map((item) => (
@@ -363,7 +565,7 @@ export function Reports({
             </div>
           </section>
 
-          <section className="report-section report-limits">
+          <section className="report-section report-limits" id="report-limits">
             <h3>Limits</h3>
             <ul>{report.limits.map((limit) => <li key={limit}>{limit}</li>)}</ul>
           </section>

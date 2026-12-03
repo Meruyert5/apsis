@@ -18,8 +18,8 @@ const CHECKS = [
   { label: "Scale / 64 accounts", state: "verified" },
   { label: "Dashboard / 9 views", state: "ready" },
   { label: "Build / tsc + vite", state: "verified" },
-  { label: "Logic tests / 18", state: "verified" },
-  { label: "Python tests / 117", state: "verified" },
+  { label: "Logic tests / 19", state: "verified" },
+  { label: "Python tests / 118", state: "verified" },
   { label: "CloudTrail overlay + import", state: "verified" },
   { label: "Conditions + resource policies", state: "verified" },
   { label: "Drift + CSV ledger", state: "verified" },
@@ -285,11 +285,10 @@ export function Blueprint({
           </div>
         </Panel>
 
-        <Panel title="Roadmap" meta="now / next / later">
+        <Panel title="Scope" meta="delivered / boundaries">
           <div className="roadmap">
-            <div><span>Now</span>{roadmap.now.map((item) => <p key={item}>{item}</p>)}</div>
-            <div><span>Next</span>{roadmap.next.map((item) => <p key={item}>{item}</p>)}</div>
-            <div><span>Later</span>{roadmap.later.map((item) => <p key={item}>{item}</p>)}</div>
+            <div><span>Delivered</span>{roadmap.now.map((item) => <p key={item}>{item}</p>)}</div>
+            <div><span>Out of scope</span>{roadmap.boundaries.map((item) => <p key={item}>{item}</p>)}</div>
           </div>
         </Panel>
       </div>

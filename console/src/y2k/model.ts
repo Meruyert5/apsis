@@ -423,7 +423,7 @@ export const modules = [
   { id: "drift", index: "05", label: "Drift", detail: "Compare two snapshots, route aware" },
   { id: "commands", index: "06", label: "Commands", detail: "Recorded CLI runs, replayable" },
   { id: "extensions", index: "07", label: "Extensions", detail: "18 primitives, coverage, contracts, case" },
-  { id: "blueprint", index: "08", label: "Blueprint", detail: "Architecture, roadmap and release state" },
+  { id: "blueprint", index: "08", label: "Blueprint", detail: "Architecture, scope and release state" },
   { id: "reports", index: "09", label: "Reports", detail: "Question, evidence, verdict and the report map" },
 ];
 
@@ -431,17 +431,15 @@ export const roadmap = {
   now: [
     "64-account combined fleet: 1,024 identities, 512 routes, 128 cut edges",
     "500,000-event CloudTrail overlay with a known observed walk",
-    "Eight-view instrument shell with a persistent evidence dock",
-    "18 primitives, conditions, resource policies, drift and CSV ledger",
-    "Penumbra + Limen integration, CI scale job and Pages workflow",
+    "Eight instrument views plus the Reports argument surface",
+    "Triage, notes, saved filters, timeline sample and cut simulator",
+    "18 primitives, drift, CSV, report freshness and CI scale gates",
   ],
-  next: [
-    "PMapper comparison on the shipped fleet (external tool)",
-    "Condition context from a real-account request (needs a live export)",
-  ],
-  later: [
-    "Wider service coverage for imported accounts",
-    "Network threat-hunting lab",
+  boundaries: [
+    "PMapper comparison is an external tool; not shipped in this repository.",
+    "Real-account condition context requires an authorized export.",
+    "Network threat-hunting lab belongs to Limen, not Apsis.",
+    "Multi-user review and assignment need a backend; the static console exports case packs instead.",
   ],
 };
 

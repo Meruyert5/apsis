@@ -125,7 +125,7 @@ and eighteen nodes; Horizon draws the disk and the photon ring.
 - `console/src/lib/reports.ts` — typed access to the report pack.
 - `console/src/lib/scale.ts` — typed access to the scale snapshot.
 - `console/src/y2k/model.ts` — fleet rows, route groups, technique stats,
-  coverage cells, case study, contracts, pipeline and roadmap.
+  coverage cells, case study, contracts, pipeline and scope.
 - `cases/01-observed-path` — the observed-path narrative and guardrails.
 - `schema/alert.schema.json`, `schema/evidence.schema.json` — the Penumbra
   evidence contract.
@@ -173,7 +173,7 @@ above; see [SCALE.md](SCALE.md).
   coverage matrix (18 × 16 = 288 cells), gaps toggle, contracts, alert sample,
   case study.
 - Blueprint: pipeline stage selection, release checklist, architecture flow,
-  module map, roadmap, open items.
+  module map, scope and open items.
 - Reports: report map, question/verdict reading pane, citation drawer, triage and
   analyst note, saved investigations, timeline scrubber, cut simulator, Markdown
   / JSON case-pack export and print.
@@ -203,12 +203,12 @@ python -m unittest discover -s tests -v
 
 The Vite build emits `dist/index.html`; the Pages workflow publishes `dist/`.
 
-Last verification: build pass; 18/18 logic tests; 117/117 Python tests (contracts,
+Last verification: build pass; 19/19 logic tests; 118/118 Python tests (contracts,
 conditions, import, overlay, ledger, the 64-account scale tier and the report pack included);
 contracts valid against both schemas; no horizontal overflow on any of the nine
 views at 390, 768 or 1440 (a dedicated text-overflow scan); the audit gate reports no
 contrast, heading, unnamed-control, small-target or overflow failures across all
-views; the ship budget passes (3.49MB JS, 115KB CSS, 93KB fonts); Lighthouse
+views; the ship budget passes (3.5MB JS, 118KB CSS, 93KB fonts); Lighthouse
 accessibility, best practices and SEO pass; fullscreen (planet, wireframe and
 2D), Escape-close, portrait fit and body picking verified in the browser. The
 audit's 14px floor

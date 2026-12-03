@@ -189,11 +189,18 @@ export interface AnalystReport {
 }
 
 export interface ReportTimelineEvent {
+  account: string;
   time: string;
   action: string;
   actor: string;
   target: string;
   observed: boolean;
+}
+
+export interface ReportHistoryEntry {
+  at: string;
+  event: string;
+  detail: string;
 }
 
 export interface ReportPack {
@@ -216,6 +223,7 @@ export interface ReportPack {
   };
   reports: AnalystReport[];
   timeline: ReportTimelineEvent[];
+  history: ReportHistoryEntry[];
 }
 
 export interface IndexEntry {

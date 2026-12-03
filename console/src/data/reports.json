@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T12:53:25+00:00",
+  "generated": "2026-12-03T14:44:20+00:00",
   "engine": {
     "name": "apsis",
     "version": "0.2.0"
@@ -543,6 +543,7 @@
   ],
   "timeline": [
     {
+      "account": "acct-01",
       "time": "2026-11-16T18:00:00Z",
       "action": "AssumeRole",
       "actor": "f01-low-01",
@@ -550,6 +551,7 @@
       "observed": true
     },
     {
+      "account": "acct-01",
       "time": "2026-11-16T18:01:30Z",
       "action": "CreatePolicyVersion",
       "actor": "f01-mid-a",
@@ -557,1033 +559,1445 @@
       "observed": true
     },
     {
-      "time": "2026-11-16T18:51:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-03",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-16T19:44:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-08",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-16T20:37:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-13",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-16T21:30:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-02",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-16T22:23:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-07",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-16T23:16:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-12",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T00:09:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-01",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T01:02:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-06",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T01:55:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-11",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T02:48:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-16",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T03:41:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-05",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T04:34:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-10",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T05:27:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-15",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T06:20:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-04",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T07:13:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-09",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T08:06:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-14",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T08:59:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-03",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T09:52:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-08",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T10:45:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-13",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T11:38:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-02",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T12:31:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-07",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T13:24:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-12",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T14:17:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-01",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T15:10:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-06",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T16:03:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-11",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T16:56:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-16",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T17:49:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-05",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T18:42:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-10",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T19:35:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-15",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T20:28:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-04",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T21:21:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-09",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T22:14:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-14",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-17T23:07:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-03",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T00:00:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-08",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T00:53:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-13",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T01:46:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-02",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T02:39:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-07",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T03:32:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-12",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T04:25:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-01",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T05:18:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-06",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T06:11:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-11",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T07:04:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-16",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T07:57:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-05",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T08:50:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-10",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T09:43:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-15",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T10:36:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-04",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T11:29:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-09",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T12:22:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-14",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T13:15:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-03",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T14:08:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-08",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T15:01:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-13",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T15:54:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-02",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T16:47:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-07",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T17:40:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-12",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T18:33:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-01",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T19:26:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-06",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T20:19:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-11",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T21:12:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-16",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T22:05:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-05",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T22:58:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-10",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-18T23:51:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-15",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T00:44:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-04",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T01:37:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-09",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T02:30:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-14",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T03:23:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-03",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T04:16:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-08",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T05:09:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-13",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T06:02:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-02",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T06:55:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-07",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T07:48:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-12",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T08:41:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-01",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T09:34:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-06",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T10:27:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-11",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T11:20:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-16",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T12:13:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-05",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T13:06:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-10",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T13:59:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-15",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T14:52:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-04",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T15:45:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-09",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T16:38:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-14",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T17:31:00Z",
+      "account": "acct-01",
+      "time": "2026-11-16T20:27:00Z",
       "action": "DescribeInstances",
       "actor": "fleet-noise-03",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-19T18:24:00Z",
-      "action": "ListRoles",
+      "account": "acct-01",
+      "time": "2026-11-16T22:56:00Z",
+      "action": "GetObject",
       "actor": "fleet-noise-08",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-19T19:17:00Z",
-      "action": "ListBuckets",
+      "account": "acct-01",
+      "time": "2026-11-17T01:25:00Z",
+      "action": "ListRoles",
       "actor": "fleet-noise-13",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-19T20:10:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-02",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T21:03:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-07",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T21:56:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-12",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T22:49:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-01",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-19T23:42:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-06",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T00:35:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-11",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T01:28:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-16",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T02:21:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-05",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T03:14:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-10",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T04:07:00Z",
-      "action": "GetCallerIdentity",
-      "actor": "fleet-noise-15",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T05:00:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-04",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T05:53:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-09",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T06:46:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-14",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T07:39:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-03",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T08:32:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-08",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T09:25:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-13",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-20T10:18:00Z",
+      "account": "acct-01",
+      "time": "2026-11-17T03:54:00Z",
       "action": "GetCallerIdentity",
       "actor": "fleet-noise-02",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T11:11:00Z",
-      "action": "DescribeVolumes",
+      "account": "acct-01",
+      "time": "2026-11-17T06:23:00Z",
+      "action": "ListBuckets",
       "actor": "fleet-noise-07",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T12:04:00Z",
-      "action": "DescribeInstances",
+      "account": "acct-01",
+      "time": "2026-11-17T08:52:00Z",
+      "action": "DescribeVolumes",
       "actor": "fleet-noise-12",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T12:57:00Z",
-      "action": "ListRoles",
+      "account": "acct-01",
+      "time": "2026-11-17T11:21:00Z",
+      "action": "DescribeSecurityGroups",
       "actor": "fleet-noise-01",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T13:50:00Z",
-      "action": "ListBuckets",
+      "account": "acct-01",
+      "time": "2026-11-17T13:50:00Z",
+      "action": "DescribeInstances",
       "actor": "fleet-noise-06",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T14:43:00Z",
-      "action": "DescribeSecurityGroups",
+      "account": "acct-01",
+      "time": "2026-11-17T16:19:00Z",
+      "action": "GetObject",
       "actor": "fleet-noise-11",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T15:36:00Z",
-      "action": "GetObject",
+      "account": "acct-01",
+      "time": "2026-11-17T18:48:00Z",
+      "action": "ListRoles",
       "actor": "fleet-noise-16",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T16:29:00Z",
+      "account": "acct-01",
+      "time": "2026-11-17T21:17:00Z",
       "action": "GetCallerIdentity",
       "actor": "fleet-noise-05",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T17:22:00Z",
-      "action": "DescribeVolumes",
+      "account": "acct-01",
+      "time": "2026-11-17T23:46:00Z",
+      "action": "ListBuckets",
       "actor": "fleet-noise-10",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T18:15:00Z",
-      "action": "DescribeInstances",
+      "account": "acct-01",
+      "time": "2026-11-18T02:15:00Z",
+      "action": "DescribeVolumes",
       "actor": "fleet-noise-15",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T19:08:00Z",
-      "action": "ListRoles",
+      "account": "acct-01",
+      "time": "2026-11-18T04:44:00Z",
+      "action": "DescribeSecurityGroups",
       "actor": "fleet-noise-04",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T20:01:00Z",
-      "action": "ListBuckets",
+      "account": "acct-01",
+      "time": "2026-11-18T07:13:00Z",
+      "action": "DescribeInstances",
       "actor": "fleet-noise-09",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T20:54:00Z",
-      "action": "DescribeSecurityGroups",
+      "account": "acct-01",
+      "time": "2026-11-18T09:42:00Z",
+      "action": "GetObject",
       "actor": "fleet-noise-14",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T21:47:00Z",
-      "action": "GetObject",
+      "account": "acct-01",
+      "time": "2026-11-18T12:11:00Z",
+      "action": "ListRoles",
       "actor": "fleet-noise-03",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T22:40:00Z",
+      "account": "acct-01",
+      "time": "2026-11-18T14:40:00Z",
       "action": "GetCallerIdentity",
       "actor": "fleet-noise-08",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-20T23:33:00Z",
-      "action": "DescribeVolumes",
+      "account": "acct-01",
+      "time": "2026-11-18T17:09:00Z",
+      "action": "ListBuckets",
       "actor": "fleet-noise-13",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T00:26:00Z",
+      "account": "acct-01",
+      "time": "2026-11-18T19:38:00Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-02",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-18T22:07:00Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-07",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-19T00:36:00Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-12",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-19T03:05:00Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-01",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-19T05:34:00Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-06",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-19T08:03:00Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-11",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-19T10:32:00Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-16",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-19T13:01:00Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-05",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-19T15:30:00Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-10",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-19T17:59:00Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-15",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-19T20:28:00Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-04",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-19T22:57:00Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-09",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-20T01:26:00Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-14",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-20T03:55:00Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-03",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-20T06:24:00Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-08",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-20T08:53:00Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-13",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-01",
+      "time": "2026-11-20T11:22:00Z",
       "action": "DescribeInstances",
       "actor": "fleet-noise-02",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T01:19:00Z",
-      "action": "ListRoles",
+      "account": "acct-01",
+      "time": "2026-11-20T13:51:00Z",
+      "action": "GetObject",
       "actor": "fleet-noise-07",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T02:12:00Z",
-      "action": "ListBuckets",
+      "account": "acct-01",
+      "time": "2026-11-20T16:20:00Z",
+      "action": "ListRoles",
       "actor": "fleet-noise-12",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T03:05:00Z",
-      "action": "DescribeSecurityGroups",
+      "account": "acct-01",
+      "time": "2026-11-20T18:49:00Z",
+      "action": "GetCallerIdentity",
       "actor": "fleet-noise-01",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T03:58:00Z",
-      "action": "GetObject",
+      "account": "acct-01",
+      "time": "2026-11-20T21:18:00Z",
+      "action": "ListBuckets",
       "actor": "fleet-noise-06",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T04:51:00Z",
-      "action": "GetCallerIdentity",
+      "account": "acct-01",
+      "time": "2026-11-20T23:47:00Z",
+      "action": "DescribeVolumes",
       "actor": "fleet-noise-11",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T05:44:00Z",
-      "action": "DescribeVolumes",
+      "account": "acct-01",
+      "time": "2026-11-21T02:16:00Z",
+      "action": "DescribeSecurityGroups",
       "actor": "fleet-noise-16",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T06:37:00Z",
+      "account": "acct-01",
+      "time": "2026-11-21T04:45:00Z",
       "action": "DescribeInstances",
       "actor": "fleet-noise-05",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T07:30:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-10",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-21T08:23:00Z",
-      "action": "ListBuckets",
-      "actor": "fleet-noise-15",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-21T09:16:00Z",
-      "action": "DescribeSecurityGroups",
-      "actor": "fleet-noise-04",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-21T10:09:00Z",
-      "action": "GetObject",
-      "actor": "fleet-noise-09",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-21T11:02:00Z",
+      "account": "acct-02",
+      "time": "2026-11-16T19:22:01Z",
       "action": "GetCallerIdentity",
-      "actor": "fleet-noise-14",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-21T11:55:00Z",
-      "action": "DescribeVolumes",
-      "actor": "fleet-noise-03",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-21T12:48:00Z",
-      "action": "DescribeInstances",
-      "actor": "fleet-noise-08",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-21T13:41:00Z",
-      "action": "ListRoles",
-      "actor": "fleet-noise-13",
-      "target": "",
-      "observed": false
-    },
-    {
-      "time": "2026-11-21T14:34:00Z",
-      "action": "ListBuckets",
       "actor": "fleet-noise-02",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T15:27:00Z",
-      "action": "DescribeSecurityGroups",
+      "account": "acct-02",
+      "time": "2026-11-16T21:51:01Z",
+      "action": "ListBuckets",
       "actor": "fleet-noise-07",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T16:20:00Z",
-      "action": "GetObject",
+      "account": "acct-02",
+      "time": "2026-11-17T00:20:01Z",
+      "action": "DescribeVolumes",
       "actor": "fleet-noise-12",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T17:13:00Z",
-      "action": "GetCallerIdentity",
+      "account": "acct-02",
+      "time": "2026-11-17T02:49:01Z",
+      "action": "DescribeSecurityGroups",
       "actor": "fleet-noise-01",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T18:06:00Z",
-      "action": "DescribeVolumes",
+      "account": "acct-02",
+      "time": "2026-11-17T05:18:01Z",
+      "action": "DescribeInstances",
       "actor": "fleet-noise-06",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T18:59:00Z",
-      "action": "DescribeInstances",
+      "account": "acct-02",
+      "time": "2026-11-17T07:47:01Z",
+      "action": "GetObject",
       "actor": "fleet-noise-11",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T19:52:00Z",
+      "account": "acct-02",
+      "time": "2026-11-17T10:16:01Z",
       "action": "ListRoles",
       "actor": "fleet-noise-16",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T20:45:00Z",
-      "action": "ListBuckets",
+      "account": "acct-02",
+      "time": "2026-11-17T12:45:01Z",
+      "action": "GetCallerIdentity",
       "actor": "fleet-noise-05",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T21:38:00Z",
-      "action": "DescribeSecurityGroups",
+      "account": "acct-02",
+      "time": "2026-11-17T15:14:01Z",
+      "action": "ListBuckets",
       "actor": "fleet-noise-10",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T22:31:00Z",
-      "action": "GetObject",
+      "account": "acct-02",
+      "time": "2026-11-17T17:43:01Z",
+      "action": "DescribeVolumes",
       "actor": "fleet-noise-15",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-21T23:24:00Z",
-      "action": "GetCallerIdentity",
+      "account": "acct-02",
+      "time": "2026-11-17T20:12:01Z",
+      "action": "DescribeSecurityGroups",
       "actor": "fleet-noise-04",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-22T00:17:00Z",
-      "action": "DescribeVolumes",
+      "account": "acct-02",
+      "time": "2026-11-17T22:41:01Z",
+      "action": "DescribeInstances",
       "actor": "fleet-noise-09",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-22T01:10:00Z",
-      "action": "DescribeInstances",
+      "account": "acct-02",
+      "time": "2026-11-18T01:10:01Z",
+      "action": "GetObject",
       "actor": "fleet-noise-14",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-22T02:03:00Z",
+      "account": "acct-02",
+      "time": "2026-11-18T03:39:01Z",
       "action": "ListRoles",
       "actor": "fleet-noise-03",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-22T02:56:00Z",
-      "action": "ListBuckets",
+      "account": "acct-02",
+      "time": "2026-11-18T06:08:01Z",
+      "action": "GetCallerIdentity",
       "actor": "fleet-noise-08",
       "target": "",
       "observed": false
     },
     {
-      "time": "2026-11-22T03:49:00Z",
+      "account": "acct-02",
+      "time": "2026-11-18T08:37:01Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-13",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-18T11:06:01Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-02",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-18T13:35:01Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-07",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-18T16:04:01Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-12",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-18T18:33:01Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-01",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-18T21:02:01Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-06",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-18T23:31:01Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-11",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-19T02:00:01Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-16",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-19T04:29:01Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-05",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-19T06:58:01Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-10",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-19T09:27:01Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-15",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-19T11:56:01Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-04",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-19T14:25:01Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-09",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-19T16:54:01Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-14",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-19T19:23:01Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-03",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-19T21:52:01Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-08",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-20T00:21:01Z",
       "action": "DescribeSecurityGroups",
       "actor": "fleet-noise-13",
       "target": "",
       "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-20T02:50:01Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-02",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-20T05:19:01Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-07",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-20T07:48:01Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-12",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-20T10:17:01Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-01",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-20T12:46:01Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-06",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-20T15:15:01Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-11",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-20T17:44:01Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-16",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-20T20:13:01Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-05",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-20T22:42:01Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-10",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-21T01:11:01Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-15",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-21T03:40:01Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-04",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-21T06:09:01Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-09",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-02",
+      "time": "2026-11-21T08:38:01Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-14",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-16T18:17:02Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-01",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-16T20:46:02Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-06",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-16T23:15:02Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-11",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-17T01:44:02Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-16",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-17T04:13:02Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-05",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-17T06:42:02Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-10",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-17T09:11:02Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-15",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-17T11:40:02Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-04",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-17T14:09:02Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-09",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-17T16:38:02Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-14",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-17T19:07:02Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-03",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-17T21:36:02Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-08",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-18T00:05:02Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-13",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-18T02:34:02Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-02",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-18T05:03:02Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-07",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-18T07:32:02Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-12",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-18T10:01:02Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-01",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-18T12:30:02Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-06",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-18T14:59:02Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-11",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-18T17:28:02Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-16",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-18T19:57:02Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-05",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-18T22:26:02Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-10",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-19T00:55:02Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-15",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-19T03:24:02Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-04",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-19T05:53:02Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-09",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-19T08:22:02Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-14",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-19T10:51:02Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-03",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-19T13:20:02Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-08",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-19T15:49:02Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-13",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-19T18:18:02Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-02",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-19T20:47:02Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-07",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-19T23:16:02Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-12",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-20T01:45:02Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-01",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-20T04:14:02Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-06",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-20T06:43:02Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-11",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-20T09:12:02Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-16",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-20T11:41:02Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-05",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-20T14:10:02Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-10",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-20T16:39:02Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-15",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-20T19:08:02Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-04",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-20T21:37:02Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-09",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-21T00:06:02Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-14",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-21T02:35:02Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-03",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-21T05:04:02Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-08",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-03",
+      "time": "2026-11-21T07:33:02Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-13",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-16T19:41:03Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-05",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-16T22:10:03Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-10",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-17T00:39:03Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-15",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-17T03:08:03Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-04",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-17T05:37:03Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-09",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-17T08:06:03Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-14",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-17T10:35:03Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-03",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-17T13:04:03Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-08",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-17T15:33:03Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-13",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-17T18:02:03Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-02",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-17T20:31:03Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-07",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-17T23:00:03Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-12",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-18T01:29:03Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-01",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-18T03:58:03Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-06",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-18T06:27:03Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-11",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-18T08:56:03Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-16",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-18T11:25:03Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-05",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-18T13:54:03Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-10",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-18T16:23:03Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-15",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-18T18:52:03Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-04",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-18T21:21:03Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-09",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-18T23:50:03Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-14",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-19T02:19:03Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-03",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-19T04:48:03Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-08",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-19T07:17:03Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-13",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-19T09:46:03Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-02",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-19T12:15:03Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-07",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-19T14:44:03Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-12",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-19T17:13:03Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-01",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-19T19:42:03Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-06",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-19T22:11:03Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-11",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-20T00:40:03Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-16",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-20T03:09:03Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-05",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-20T05:38:03Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-10",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-20T08:07:03Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-15",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-20T10:36:03Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-04",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-20T13:05:03Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-09",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-20T15:34:03Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-14",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-20T18:03:03Z",
+      "action": "DescribeSecurityGroups",
+      "actor": "fleet-noise-03",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-20T20:32:03Z",
+      "action": "DescribeInstances",
+      "actor": "fleet-noise-08",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-20T23:01:03Z",
+      "action": "GetObject",
+      "actor": "fleet-noise-13",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-21T01:30:03Z",
+      "action": "ListRoles",
+      "actor": "fleet-noise-02",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-21T03:59:03Z",
+      "action": "GetCallerIdentity",
+      "actor": "fleet-noise-07",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-21T06:28:03Z",
+      "action": "ListBuckets",
+      "actor": "fleet-noise-12",
+      "target": "",
+      "observed": false
+    },
+    {
+      "account": "acct-04",
+      "time": "2026-11-21T08:57:03Z",
+      "action": "DescribeVolumes",
+      "actor": "fleet-noise-01",
+      "target": "",
+      "observed": false
+    }
+  ],
+  "history": [
+    {
+      "at": "2026-11-30T17:52:33+00:00",
+      "event": "Fleet export",
+      "detail": "64 accounts / 1,024 identities / 500,000 events"
+    },
+    {
+      "at": "2026-12-03T14:44:20+00:00",
+      "event": "Reports generated",
+      "detail": "4 reports / 15 cited edges"
+    },
+    {
+      "at": "2026-11-30T15:50:34+00:00",
+      "event": "Scale run",
+      "detail": "16.2s / 4.7 MB / 512 routes"
     }
   ]
 }

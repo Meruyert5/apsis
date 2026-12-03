@@ -23,7 +23,7 @@ each carry two instruments: a glossy planet scene and a wireframe schematic.
 | Drift | Two planets + edge stream | Split | Before and after, route aware |
 | Commands | Dark core + data ring | Prism | Recorded CLI runs |
 | Extensions | Ringed planet + 18 moons | Bloom | Primitives, coverage, contracts, case |
-| Blueprint | Orbital planes + event horizon | Stack | Architecture, roadmap and release |
+| Blueprint | Orbital planes + event horizon | Stack | Architecture, scope and release |
 
 Reports is a ninth, figure-free reading surface: report map on the left, generated
 argument in the centre, evidence dock on the right.

@@ -31,7 +31,7 @@ console you can inspect, step, and sever.
    and one new edge are called out.
 6. **Extensions** — open the 288-cell coverage field, the alert/evidence
    contracts and the observed-path case.
-7. **Blueprint** — read the pipeline, architecture, roadmap, release state and
+7. **Blueprint** — read the pipeline, architecture, scope, release state and
    scale run, then the event-horizon plate. The repository is published at
    [github.com/Meruyert5/apsis](https://github.com/Meruyert5/apsis).
 8. **Reports** — read the argument, click a citation, triage it, scrub the
@@ -216,7 +216,7 @@ page edge.
 - **Extensions** - ringed system; 18 primitives, 288-cell coverage matrix, seven
   contracts including the handoff, alert sample and the observed-path case.
 - **Blueprint** - orbital planes plus the event-horizon plate; pipeline,
-  architecture, modules, roadmap, verification and release state.
+  architecture, modules, scope, verification and release state.
 
 Global: `Cmd/Ctrl+K` command palette, motion toggle, fullscreen on every figure,
 a `Planets` / `Wire` switch on every instrument, sharp 2px panel geometry,
@@ -313,8 +313,8 @@ python scripts/check_scale.py scale.json
 The `scale` job in CI runs the same fixture. Runtime is reference-hardware
 dependent; the committed metrics are a snapshot, not a promise. Shape, counts and
 the observed route are asserted in `tests/test_combined.py`, `tests/test_scale.py`
-and `scripts/check_scale.py`; the Python suite is **117 tests**, and the dashboard
-logic suite is **18**. The full method and limits are in
+and `scripts/check_scale.py`; the Python suite is **118 tests**, and the dashboard
+logic suite is **19**. The full method and limits are in
 [docs/SCALE.md](docs/SCALE.md).
 
 ### Reports
@@ -383,17 +383,23 @@ variables.
 Details, custom domains, and the CLI steps are in
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## Roadmap
+## Scope
 
-| Now | Next | Later |
-| --- | --- | --- |
-| 64-account combined fleet + 500,000-event overlay, 18 primitives, route survey and minimum cut; nine-view observatory shell with a persistent evidence dock, CloudTrail overlay, live IAM import, condition/resource-policy evaluation, drift and CSV ledger; Penumbra/Limen integration, CI gate, Pages workflow, bundle/font budget and overflow gate | PMapper comparison on the shipped fleet (external tool); condition context from a real-account request (needs a live export) | Wider service coverage for imported accounts; network threat-hunting lab |
+The static/demo scope is delivered: combined fleet, 500,000-event overlay, 18
+primitives, survey and minimum cut, nine views, evidence dock, Reports, drift,
+CSV, Penumbra/Limen integration, CI scale/report gates and Pages.
 
-Everything in the static/demo scope is delivered. The remaining next items are
-not placeholders: PMapper is a separate third-party tool and a fair comparison
-needs its own graph import, and real-account condition context needs an
-authorized export rather than another fixture. The performance budget and the
-overflow gate are now enforced in CI.
+There is no open “next / later” promise in this repository. The boundaries are
+explicit:
+
+- **PMapper comparison** is an external third-party tool and is not shipped here.
+- **Real-account condition context** requires an authorized export; it is not
+  fabricated from a fixture.
+- **Wider service coverage** is outside the 18 modelled primitives and is listed
+  in [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md).
+- **Network threat-hunting** belongs to [Limen](https://github.com/Meruyert5/limen), not Apsis.
+- **Multi-user review** needs a backend; the static console exports case packs
+  and keeps review state locally.
 
 - **[docs/RELEASE.md](docs/RELEASE.md)** - preflight, GitHub Pages setup, upload
   gate and post-deploy checks.

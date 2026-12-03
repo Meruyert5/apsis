@@ -321,7 +321,7 @@ export function App() {
               />
             ) : null}
             {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
-            {view === "reports" ? <Reports navigate={navigate} onEvidence={setEvidence} /> : null}
+            {view === "reports" ? <Reports navigate={navigate} onEvidence={setEvidence} account={account} setAccount={setAccount} /> : null}
           </main>
 
           <EvidenceDock
@@ -335,7 +335,7 @@ export function App() {
         <footer className="app-foot">
           <span>APSIS / FLEET DASHBOARD / 2026</span>
           <span>{snapshot.accounts} accounts · {snapshot.identities} identities · {snapshot.routes} routes · {snapshot.cut} edges · {snapshot.events.toLocaleString("en-US")} events</span>
-          <span>Read-only / 0 writes</span>
+          <span>Synthetic fleet · 18 primitives · no production precision claim · 0 writes</span>
         </footer>
       </div>
 

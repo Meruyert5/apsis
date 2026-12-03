@@ -13,6 +13,7 @@ export type IconName =
   | "blueprint"
   | "reports"
   | "download"
+  | "link"
   | "search"
   | "menu"
   | "close"
@@ -150,6 +151,8 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
       );
     case "download":
       return <svg {...common}><path d="M8 2v8M5 7l3 3 3-3M2.5 13.5h11" /></svg>;
+    case "link":
+      return <svg {...common}><path d="M6.5 9.5 9.5 6.5M5 11l-1 1a2.8 2.8 0 0 0 4 4l1-1M11 5l1-1a2.8 2.8 0 0 0-4-4l-1 1" /></svg>;
     default:
       return <svg {...common}><path d="m5 3 5 5-5 5" /></svg>;
   }

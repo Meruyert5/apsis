@@ -67,25 +67,32 @@ def _target(event: Dict[str, Any]) -> str:
     return ""
 
 
-def _timeline(survey: Survey, limit: int = 180) -> List[Dict[str, Any]]:
-    """A deterministic review sample from acct-01, with both observed edges."""
-    observed_names = {"AssumeRole", "CreatePolicyVersion"}
+def _timeline(surveys: List[Any], limit: int = 180) -> List[Dict[str, Any]]:
+    """A deterministic review sample across four accounts plus both observed edges."""
+    wanted = {key: survey for key, survey in surveys if key in {"acct-01", "acct-02", "acct-03", "acct-04"}}
+    by_account = {survey.scenario.account_id: key for key, survey in wanted.items()}
     events: List[Dict[str, Any]] = []
+    counts = {key: 0 for key in wanted}
     seen = 0
     for event in observed_mod.iter_events(EVENTS):
-        if observed_mod.account_of(event) != survey.scenario.account_id:
+        account_id = observed_mod.account_of(event)
+        key = by_account.get(account_id)
+        if key is None:
             continue
         seen += 1
         name = _event_name(event)
-        if name not in observed_names and seen % 53 != 0:
+        observed = key == "acct-01" and name in {"AssumeRole", "CreatePolicyVersion"}
+        if not observed and (seen % 149 != 0 or counts[key] >= 45):
             continue
         events.append({
+            "account": key,
             "time": str(event.get("eventTime") or ""),
             "action": name,
             "actor": _actor(event),
             "target": _target(event),
-            "observed": name in observed_names,
+            "observed": observed,
         })
+        counts[key] += 1
         if len(events) >= limit:
             break
     return events
@@ -202,7 +209,7 @@ def generate() -> Dict[str, Any]:
     primary_routes = pathmod.all_paths(primary_survey, limit=4)
     primary_cut = minimum_edge_cut(primary_survey)
     primary_result = trackers[primary_survey.scenario.account_id].finish()
-    timeline = _timeline(primary_survey)
+    timeline = _timeline(surveys)
 
     top_rows = [
         [key, str(survey.scenario.region), str(len(survey.world.identities)), str(routes), str(cut.size)]
@@ -303,13 +310,23 @@ def generate() -> Dict[str, Any]:
     for report in reports:
         report["markdown"] = _markdown({}, report)
 
+    fleet_generated = _load(os.path.join(DATA, "fleet.json")).get("generated")
+    scale_metrics = _load(os.path.join(DATA, "scale.json"))
+    history = [
+        {"at": fleet_generated, "event": "Fleet export", "detail": "64 accounts / 1,024 identities / 500,000 events"},
+        {"at": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "event": "Reports generated", "detail": "%d reports / %d cited edges" % (len(reports), sum(len(r["citations"]) for r in reports))},
+        {"at": scale_metrics.get("generated"), "event": "Scale run", "detail": "%.1fs / %.1f MB / %d routes" % (scale_metrics["runtime"]["seconds"], scale_metrics["runtime"]["peakMemoryMb"], scale_metrics["totals"]["routes"])},
+    ]
+
     pack = {
-        "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),        "engine": {"name": "apsis", "version": __version__},
+        "generated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "engine": {"name": "apsis", "version": __version__},
         "fixture": {"name": "fleet-combined", "label": "synthetic", "sourceHash": _hash()},
-        "fleetGenerated": _load(os.path.join(DATA, "fleet.json")).get("generated"),
+        "fleetGenerated": fleet_generated,
         "totals": {**totals, "primitives": len(TECHNIQUES), "reports": len(reports), "citations": sum(len(r["citations"]) for r in reports)},
         "reports": reports,
         "timeline": timeline,
+        "history": history,
     }
     return pack
 
