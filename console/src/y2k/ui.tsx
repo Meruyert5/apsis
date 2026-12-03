@@ -337,12 +337,12 @@ export function CircularBadge({ id = "badge" }: { id?: string }) {
         </defs>
         <text>
           <textPath href={`#${id}-${pathId}`} startOffset="0">
-            EVERY ROUTE REACHES ITS APSIS / READ-ONLY / 16 ACCOUNTS / 07 HOPS /
+            EVERY ROUTE REACHES ITS APSIS / READ-ONLY / 64 ACCOUNTS / 07 HOPS /
           </textPath>
         </text>
       </g>
       <path className="badge-star" d="M100 46 L104 96 L154 100 L104 104 L100 154 L96 104 L46 100 L96 96 Z" />
-      <text className="badge-word" x="100" y="105" textAnchor="middle">APSIS</text>
+      <text className="badge-word" x="100" y="105" textAnchor="middle">Apsis</text>
     </svg>
   );
 }

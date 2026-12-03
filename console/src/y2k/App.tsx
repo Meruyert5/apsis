@@ -74,7 +74,7 @@ export function App() {
 
   useEffect(() => {
     const current = modules.find((module) => module.id === view);
-    document.title = `Apsis — ${current?.label ?? "Console"}`;
+    document.title = `Apsis - ${current?.label ?? "Cloud Identity Workbench"}`;
   }, [view]);
 
   useEffect(() => {
@@ -156,7 +156,7 @@ export function App() {
       <div className="bg-grid" aria-hidden="true" />
       <div className="bg-strata" aria-hidden="true" />
 
-      <a className="skip" href="#main">Skip to dashboard</a>
+      <a className="skip" href="#main">Skip to workbench</a>
 
       <aside className={`rail ${rail ? "is-open" : ""}`} aria-label="Primary">
         <div className="rail-head">
@@ -165,8 +165,8 @@ export function App() {
               <img src="./favicon.svg" alt="" width={34} height={34} />
             </span>
             <div>
-              <b>APSIS</b>
-              <span>Control surface</span>
+              <b>Apsis</b>
+              <span>Cloud identity workbench</span>
             </div>
           </div>
           <button type="button" className="rail-close" onClick={() => setRail(false)} aria-label="Close navigation">
@@ -194,7 +194,7 @@ export function App() {
           <span>Snapshot</span>
           <b>{generatedLabel.split(" / ")[0]}</b>
           <em>{generatedLabel.split(" / ")[1]}</em>
-          <p>Read-only. The console never writes to an account.</p>
+          <p>Read-only. The workbench never writes to an account.</p>
           <div className="rail-status"><i />Read-only <em>0 writes</em></div>
         </div>
 
@@ -221,7 +221,7 @@ export function App() {
             <button type="button" className="rail-toggle" onClick={() => setRail(true)} aria-label="Open navigation">
               <Icon name="menu" />
             </button>
-            <b>APSIS</b>
+            <b>Apsis</b>
             <span>/</span>
             <span>{current.label}</span>
           </div>
@@ -295,7 +295,7 @@ export function App() {
         </div>
 
         <footer className="app-foot">
-          <span>APSIS / FLEET DASHBOARD / 2026</span>
+          <span>Apsis / Cloud identity workbench / 2026</span>
           <span>{snapshot.accounts} accounts · {snapshot.identities} identities · {snapshot.routes} routes · {snapshot.cut} edges · {snapshot.events.toLocaleString("en-US")} events</span>
           <span>Synthetic fleet · 18 primitives · no production precision claim · 0 writes</span>
         </footer>

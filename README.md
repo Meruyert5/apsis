@@ -2,45 +2,66 @@
 
 **Every route reaches its apsis.**
 
-Apsis reads an AWS account as a permission system, finds every route from a
-low-privilege principal to administrator, and computes the smallest set of grants
-to revoke so that no route remains. Apsis turns that output into an orbital
-console you can inspect, step, and sever.
-
 [![CI](https://github.com/Meruyert5/apsis/actions/workflows/ci.yml/badge.svg)](https://github.com/Meruyert5/apsis/actions/workflows/ci.yml)
 [![Pages](https://github.com/Meruyert5/apsis/actions/workflows/pages.yml/badge.svg)](https://github.com/Meruyert5/apsis/actions/workflows/pages.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-6f9cff)](LICENSE)
-[![Engine: Python 3.9+](https://img.shields.io/badge/engine-Python%203.9%2B-8f7bf2)](pyproject.toml)
-[![Console: React + Vite](https://img.shields.io/badge/console-React%20%2B%20Vite-d9b36a)](console/package.json)
-[![Data: synthetic](https://img.shields.io/badge/data-synthetic%20fixtures-e0799a)](docs/RESEARCH.md)
+[![License: MIT](https://img.shields.io/badge/license-MIT-2ea043)](LICENSE)
+[![Engine: Python 3.9+](https://img.shields.io/badge/engine-Python%203.9%2B-1f6feb)](pyproject.toml)
+[![Workbench: React + Vite](https://img.shields.io/badge/workbench-React%20%2B%20Vite-1f6feb)](console/package.json)
+[![Data: synthetic](https://img.shields.io/badge/data-synthetic%20fixtures-6f42c1)](docs/RESEARCH.md)
+[![Tests 118 + 19](https://img.shields.io/badge/tests-118%20Python%20%2B%2019%20logic-2ea043)](tests)
 
-![Apsis fleet dashboard: the APSIS display, KPI strip and Fleet orb](docs/img/dashboard.png)
+![Apsis workbench: the fleet display, KPI strip and Fleet orb](docs/img/dashboard.png)
+
+Apsis is a cloud identity workbench that reads an AWS account as a permission system,
+finds every route from a low-privilege principal to administrator, and computes the
+smallest set of grants to revoke so that no route remains. The workbench lets you
+inspect every hop, step the route, apply the cut, and open the full-screen case file.
+
+> **Project status: portfolio workbench, not a production cloud-security product.** The fleet
+> is synthetic. No customer data, credentials, or live account exports are in this
+> repository. The evidence boundary is documented in [SCALE.md](docs/SCALE.md).
 
 ## Reviewer path
 
-1. **Overview** — read the six fleet figures and the orbit. Every number is a
-   combined-fleet total: 64 accounts, 1,024 identities, 512 routes,
-   128 cut edges, 500,000 events, 0 writes.
-2. **Survey** — rank the accounts, replay the scan, then download the route
-   ledger as CSV.
-3. **Path map** — press play, watch the hops advance, then **Apply cut**. The
-   route closes and the star collapses into a black hole.
-4. **Atlas** — switch account from the list, click a node in the 3D
-   constellation, then inspect its trust and routes in the graph.
-5. **Drift** — compare the CI/CD baseline with the after snapshot; two new routes
-   and one new edge are called out.
-6. **Extensions** — open the 288-cell coverage field, the alert/evidence
-   contracts and the observed-path case.
-7. **Blueprint** — read the pipeline, architecture, scope, release state and
-   scale run, then the event-horizon plate. The repository is published at
-   [github.com/Meruyert5/apsis](https://github.com/Meruyert5/apsis).
-8. **Case file** - open the full-screen case workspace from the topbar on any
-   view: read the argument, click a citation, triage it, scrub the timeline,
-   remove cut edges and export the case pack.
+| Time | Open | Why it matters |
+| --- | --- | --- |
+| 2 minutes | [Overview](https://meruyert5.github.io/apsis/#/overview) | Read the six fleet figures and the orbit: 64 accounts, 1,024 identities, 512 routes, 128 cut edges, 500,000 events, 0 writes |
+| 2 minutes | [Survey](https://meruyert5.github.io/apsis/#/survey) | Rank the accounts, replay the scan, then download the route ledger as CSV |
+| 3 minutes | [Path map](https://meruyert5.github.io/apsis/#/path) | Press play, watch the hops advance, then **Apply cut**; the route closes and the star collapses |
+| 3 minutes | [Atlas](https://meruyert5.github.io/apsis/#/atlas) | Switch account, click a node in the 3D constellation, then inspect its trust and routes |
+| 2 minutes | [Drift](https://meruyert5.github.io/apsis/#/drift) | Compare the CI/CD baseline with the after snapshot; two new routes and one new edge are called out |
+| 3 minutes | [Extensions](https://meruyert5.github.io/apsis/#/extensions) | Open the 288-cell coverage field, the alert/evidence contracts and the observed-path case |
+| 5 minutes | [Blueprint](https://meruyert5.github.io/apsis/#/blueprint) | Read the pipeline, architecture, scope, release state and scale run |
+| 5 minutes | [Case file](https://meruyert5.github.io/apsis/) | Open the full-screen case workspace from the topbar: read the argument, click a citation, triage it, scrub the timeline, remove cut edges and export the case pack |
 
 The full architecture and interaction inventory are in
 [docs/DASHBOARD.md](docs/DASHBOARD.md). The release gate is
 [docs/RELEASE.md](docs/RELEASE.md).
+
+## At a glance
+
+| | |
+| --- | --- |
+| **Fleet** | 64 accounts, 1,024 identities, 1,664 graph edges |
+| **Routes** | 512 routes, 128 cut edges, 18 escalation primitives |
+| **Telemetry** | 500,000 CloudTrail events |
+| **Coverage** | 288-cell coverage field across the primitives and the fleet |
+| **Reports** | Eight-view workbench, full-screen case file, observed-path case and case pack |
+| **Tests** | 118 Python + 19 logic tests |
+| **Frontend** | React + Vite, eight-view workbench, 2D fallback for the 3D scenes |
+| **Writes** | 0; read-only by construction |
+| **Lighthouse** | Accessibility, best-practice and SEO gates pass on every view |
+
+## Portfolio scale
+
+The three deliveries lead with different units. They are not ranked by raw event
+count.
+
+| Project | Primary scale | Depth |
+| --- | --- | --- |
+| [Penumbra](https://meruyert5.github.io/penumbra/) | 494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases, 80 tests |
+| **Apsis** | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, eight-view workbench, full-screen case file, 118 + 19 tests |
+| [Limen](https://meruyert5.github.io/limen/) | 35 captures / 493,620 normalized events / 12 rules / 188 tests | 5 hunts, 29 findings, nine views, capture provenance |
 
 ## What this is
 
@@ -51,7 +72,7 @@ asks a different question: **what do all those statements add up to?**
   keeps the statement that allowed it.
 - **Minimum cut.** A max-flow pass identifies the exact edges to remove; a
   second pass groups them into IAM actions a human can approve.
-- **Recorded evidence.** The console is a static export. The commands you see are
+- **Recorded evidence.** The workbench is a static export. The commands you see are
   the engine's recorded output for the included fixtures.
 - **Read-only by construction.** The engine has no AWS SDK and never writes. It
   parses an export and prints a report. The optional import shells out to the
@@ -62,7 +83,7 @@ asks a different question: **what do all those statements add up to?**
 
 ## Live demo
 
-GitHub Pages serves the console from this repository:
+GitHub Pages serves the workbench from this repository:
 
 **https://meruyert5.github.io/apsis/**
 
@@ -70,7 +91,7 @@ The `pages` workflow rebuilds the site from `console/dist` on every push to
 `main`. The build uses relative paths, so it also works from a project subpath or a
 custom domain. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-The dashboard is served at `/`. The architecture and interaction inventory are
+The workbench is served at `/`. The architecture and interaction inventory are
 in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ## Why routes
@@ -80,7 +101,7 @@ with `iam:PassRole` and `lambda:CreateFunction` is not obviously dangerous until
 you see that it can hand a role to a function and invoke it. Apsis composes
 those steps into edges and searches for the shortest walk to an administrator.
 
-The dashboard is an explanatory layer over that graph:
+The workbench is an explanatory layer over that graph:
 
 - the **Overview orb** carries the fleet totals, the seven-hop orbit and the live
   evidence feed;
@@ -116,11 +137,11 @@ schema/               penumbra.alert/v1 and penumbra.evidence/v1 contracts
 cases/                observed-path case, validated alert, evidence, guardrails
 scripts/              export_fleet.py, export_commands.py, scale checks
 tests/                engine tests and contract tests, standard library only
-console/              React site: eight-view dashboard, generated data, audit tooling
+console/              React site: eight-view workbench, generated data, audit tooling
 docs/                 design, research, assumptions, deployment, release, scale, screenshots
 ```
 
-## Quick start
+## Quickstart
 
 ### Engine
 
@@ -152,7 +173,7 @@ python -m apsis scan -s enterprise \
 | `apsis ledger -s <fixture> -o ledger.csv` | One CSV row per route edge |
 | `apsis import --from-aws -o account.json` | Convert a live IAM authorization dump |
 | `apsis import --input dump.json -o account.json` | Convert a saved dump |
-| `apsis export -s <fixture> -o bundle.json` | Write the JSON bundle for the console |
+| `apsis export -s <fixture> -o bundle.json` | Write the JSON bundle for the workbench |
 | `apsis scale --out scale.json` | Run the 64-account fleet and the 500,000-event overlay |
 | `apsis reports --write` | Generate the four analyst reports and `reports.json` |
 | `apsis reports --check` | Fail when a report or citation is stale |
@@ -195,21 +216,21 @@ npm run budget      # JS/CSS/font size ceilings
 `audit` drives a local Chrome over the DevTools protocol; set
 `CHROME_PATH` if Chrome is not in the default Windows location.
 
-## Dashboard
+## The workbench
 
-`/` is the dashboard: eight views over the same static export. Each view has a
+`/` is the workbench: eight views over the same static export. Each view has a
 glossy planet scene and a wireframe mode. The **case file** opens full-screen
-over any view and pairs the argument with selected evidence. One Vite entry, one shell, no
-legacy console. Every figure carries a `Planets` / `Wire` switch. The register is
-an observatory ledger: warm black and bone, Syne display, Space Grotesk reading,
-IBM Plex Mono telemetry, one accent per view and a cropped celestial body at the
-page edge.
+over any view and pairs the argument with selected evidence. One Vite entry, one
+shell, no legacy console. Every figure carries a `Planets` / `Wire` switch. The
+register is an instrument ledger: warm black and bone, Syne display, Space Grotesk
+reading, IBM Plex Mono telemetry, one accent per view and a cropped celestial body
+at the page edge.
 
 - **Overview** - orrery; fleet figures, module map, fleet pulse, evidence.
 - **Survey** - ringed orbit; severity, ranking, coverage, searchable ledger.
 - **Path map** - solar system; autoplay, step, speed, cut/restore, clickable
   bodies, hop detail, route ledger. The cut turns the star into a black hole.
-- **Atlas** - account system; star, 16 account bodies, trust arcs, plus a
+- **Atlas** - account system; star, 64 account bodies, trust arcs, plus a
   full-width identity-graph workbench with a 64-account strip, search, kind
   filters, distinct node shapes, straight/curved edges and an inspector.
 - **Drift** - planet pair; route-aware diff, new and closed routes, edge
@@ -230,7 +251,7 @@ constellation background, bloom-lit glass panels, neon focus states, automatic
 Drift and Extensions, and the same read-only export. The architecture and
 interaction inventory are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
-### Dashboard screenshots
+### Workbench screenshots
 
 ![Overview: the fleet orrery, graphite planet and seven bodies](docs/img/dashboard.png)
 
@@ -248,7 +269,7 @@ interaction inventory are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ![Event horizon: the black-hole plate on the Blueprint page](docs/img/dashboard-horizon.png)
 
-The dashboard replaces every earlier console and design-lab iteration.
+The workbench replaces every earlier console and design-lab iteration.
 
 ## Data and scope
 
@@ -315,7 +336,7 @@ python scripts/check_scale.py scale.json
 The `scale` job in CI runs the same fixture. Runtime is reference-hardware
 dependent; the committed metrics are a snapshot, not a promise. Shape, counts and
 the observed route are asserted in `tests/test_combined.py`, `tests/test_scale.py`
-and `scripts/check_scale.py`; the Python suite is **118 tests**, and the dashboard
+and `scripts/check_scale.py`; the Python suite is **118 tests**, and the workbench
 logic suite is **19**. The full method and limits are in
 [docs/SCALE.md](docs/SCALE.md).
 
@@ -360,6 +381,14 @@ To use it against a real account: export the account's authorization details,
 convert them to a scenario, and run the engine with no credentials. Do not commit
 the export; `.gitignore` excludes authorization dumps.
 
+## Tests and CI
+
+The engine suite is standard-library only: `python -m unittest discover -s tests`
+(118 tests). The workbench logic suite is `npm --prefix console run test:logic`
+(19 tests). CI also runs the console build, the accessibility audit on every view,
+Lighthouse, the contract checks, and the scale gate. See
+[docs/RELEASE.md](docs/RELEASE.md).
+
 ## Security
 
 - Read-only: the engine has no AWS SDK and never calls a mutating API. The only
@@ -386,7 +415,7 @@ variables.
 Details, custom domains, and the CLI steps are in
 [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## Scope
+## Evidence and limits
 
 The static/demo scope is delivered: combined fleet, 500,000-event overlay, 18
 primitives, survey and minimum cut, eight views, the full-screen case workspace,
@@ -413,23 +442,20 @@ Read [CONTRIBUTING.md](CONTRIBUTING.md). Keep new behaviour test-first, keep
 fixtures synthetic, never commit an authorization export, and run `npm run
 test:logic` / `npm run audit` before a UI change.
 
-## Credits
-
-Syne, Space Grotesk and IBM Plex Mono are licensed under the SIL Open Font
-License. Three.js, React and Vite retain their upstream licences. The full
-attribution is in [NOTICE.md](NOTICE.md).
-
-## License
-
-The engine and functional source code are released under the [MIT License](LICENSE).
-The **Apsis name, wordmark, visual design, and screenshots are © 2026 Meruyert
-Oshayeva; all rights reserved.** The MIT grant does not grant permission to
-reproduce the distinctive visual identity as a product. Third-party assets keep
-their own licences. See [NOTICE.md](NOTICE.md).
-
 ## Author
 
 Designed and built by **Meruyert Oshayeva**.
 
 This is an independent security research project. It is not affiliated with,
 endorsed by, or sponsored by Amazon Web Services.
+
+## License and credits
+
+The engine and functional source code are released under the [MIT License](LICENSE).
+The **Apsis name, wordmark, visual design, and screenshots are © 2026 Meruyert
+Oshayeva; all rights reserved.** The MIT grant does not grant permission to
+reproduce the distinctive visual identity as a product.
+
+Syne, Space Grotesk and IBM Plex Mono are licensed under the SIL Open Font
+License. Three.js, React and Vite retain their upstream licences. The full
+attribution is in [NOTICE.md](NOTICE.md).

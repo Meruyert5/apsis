@@ -58,8 +58,8 @@ export function Overview({
         <div className="hero-copy">
           <p className="eyebrow"><span>01</span> Overview / Fleet</p>
           <h1 className="display" aria-label="Apsis">
-            <span className="solid">APSIS</span>
-            <span className="outline" aria-hidden="true">APSIS</span>
+            <span className="solid">Apsis</span>
+            <span className="outline" aria-hidden="true">Apsis</span>
           </h1>
           <p className="hero-line">Every route reaches its <em>apsis.</em></p>
           <p className="lede">
