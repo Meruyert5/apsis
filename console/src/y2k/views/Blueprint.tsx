@@ -16,7 +16,7 @@ const CHECKS = [
   { label: "Engine / 18 primitives", state: "ready" },
   { label: "Regression / 16 accounts", state: "ready" },
   { label: "Scale / 64 accounts", state: "verified" },
-  { label: "Dashboard / 9 views", state: "ready" },
+  { label: "Dashboard / 8 views", state: "ready" },
   { label: "Build / tsc + vite", state: "verified" },
   { label: "Logic tests / 19", state: "verified" },
   { label: "Python tests / 118", state: "verified" },
@@ -83,7 +83,7 @@ export function Blueprint({
           index="FIG. 08"
           title="System stack"
           meta="Five layers / one export"
-          tags={["5 stages", "9 views", "read-only"]}
+          tags={["5 stages", "8 views", "case file"]}
           note="Auto: layers breathe and the beam rises"
           foot="Published / live"
           motion={motion}
@@ -139,7 +139,7 @@ export function Blueprint({
               <li><b>Condition evaluation</b><span>String, ARN, Bool, IP, date and numeric operators; unknown guards stay conditional.</span></li>
               <li><b>Resource policies</b><span>Principal, Allow and Deny evaluation for resource-based policies.</span></li>
               <li><b>Drift + CSV</b><span>Route-aware snapshot comparison and a per-edge CSV ledger.</span></li>
-              <li><b>CI gate</b><span>All nine views at 1440/768/390 plus Lighthouse accessibility, best practices and SEO.</span></li>
+              <li><b>CI gate</b><span>All eight views and the case drawer at 1440/768/390 plus Lighthouse accessibility, best practices and SEO.</span></li>
             </ul>
           </Panel>
         </div>
@@ -147,7 +147,7 @@ export function Blueprint({
         <Panel title="Release state" meta={generatedLabel}>
           <div className="release-state">
             <span className="release-mark"><Icon name="check" size={20} /></span>
-            <div><b>Live — published to GitHub Pages</b><p>The repository is public, <code>main</code> is pushed, and the pages workflow deploys the console on every push. The engine, nine views and the Penumbra handoff are complete.</p></div>
+            <div><b>Live — published to GitHub Pages</b><p>The repository is public, <code>main</code> is pushed, and the pages workflow deploys the console on every push. The engine, eight views, the case-file drawer and the Penumbra handoff are complete.</p></div>
           </div>
           <ul className="check-list">
             {CHECKS.map((check) => (
@@ -258,7 +258,7 @@ export function Blueprint({
         </Panel>
       </section>
 
-      <Panel title="Modules" meta="nine views">
+      <Panel title="Modules" meta="eight views">
         <div className="module-table">
           {modules.map((module) => (
             <button key={module.id} type="button" onClick={() => navigate(module.id as ViewId)}>

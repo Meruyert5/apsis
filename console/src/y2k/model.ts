@@ -424,7 +424,6 @@ export const modules = [
   { id: "commands", index: "06", label: "Commands", detail: "Recorded CLI runs, replayable" },
   { id: "extensions", index: "07", label: "Extensions", detail: "18 primitives, coverage, contracts, case" },
   { id: "blueprint", index: "08", label: "Blueprint", detail: "Architecture, scope and release state" },
-  { id: "reports", index: "09", label: "Reports", detail: "Question, evidence, verdict and the report map" },
 ];
 
 export const roadmap = {
@@ -451,5 +450,4 @@ export type ViewId =
   | "drift"
   | "commands"
   | "extensions"
-  | "blueprint"
-  | "reports";
+  | "blueprint";

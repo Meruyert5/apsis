@@ -17,7 +17,7 @@ import { Drift } from "./views/Drift";
 import { Extensions } from "./views/Extensions";
 import { Overview } from "./views/Overview";
 import { PathMap } from "./views/PathMap";
-import { Reports } from "./views/Reports";
+import { CaseDrawer } from "./views/CaseDrawer";
 import { Survey } from "./views/Survey";
 import { Barcode, Icon } from "./ui";
 import type { IconName } from "./ui";
@@ -34,10 +34,16 @@ function readAccountParam(): string | null {
   return new URLSearchParams(query).get("account");
 }
 
+function readCaseParam(): boolean {
+  const query = window.location.hash.split("?")[1] ?? "";
+  return new URLSearchParams(query).get("case") === "1";
+}
+
 export function App() {
   const [view, setView] = useState<ViewId>(readView);
   const [account, setAccountKey] = useState(() => readAccountParam() ?? "acct-01");
   const [evidence, setEvidence] = useState<EvidenceOverride | null>(null);
+  const [caseOpen, setCaseOpen] = useState(readCaseParam);
   const [commandKey, setCommandKey] = useState(commands[0]?.key ?? "");
   const [techniqueId, setTechniqueId] = useState(techniqueRows[0]?.id ?? "");
   const [motion, setMotion] = useState(() => {
@@ -115,6 +121,7 @@ export function App() {
       setView(readView());
       const nextAccount = readAccountParam();
       if (nextAccount) setAccountKey(nextAccount);
+      setCaseOpen(readCaseParam());
     };
     window.addEventListener("hashchange", onHash);    window.addEventListener("popstate", onHash);
     return () => {
@@ -145,6 +152,7 @@ export function App() {
       if (event.key === "Escape") {
         setPalette(false);
         setRail(false);
+        setCaseOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -164,10 +172,27 @@ export function App() {
   const navigate = (next: ViewId) => {
     setView(next);
     setRail(false);
+    setCaseOpen(false);
     if (window.location.hash !== `#/${next}`) {
       window.history.pushState(null, "", `#/${next}`);
     }
     window.scrollTo(0, 0);
+  };
+
+  const openCase = () => {
+    setCaseOpen(true);
+    const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
+    query.set("case", "1");
+    window.history.replaceState(null, "", `#/${view}?${query.toString()}`);
+  };
+
+  const closeCase = () => {
+    setCaseOpen(false);
+    const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
+    query.delete("case");
+    query.delete("report");
+    const suffix = query.toString();
+    window.history.replaceState(null, "", `#/${view}${suffix ? `?${suffix}` : ""}`);
   };
 
   const setAccount = (key: string) => {
@@ -267,6 +292,10 @@ export function App() {
           </button>
 
           <div className="top-actions">
+            <button type="button" className="case-launch" onClick={openCase} aria-label="Open case file reports">
+              <Icon name="reports" size={15} />
+              <span>Case file</span>
+            </button>
             <button
               type="button"
               className={`motion-toggle ${motion ? "is-on" : ""}`}
@@ -321,7 +350,6 @@ export function App() {
               />
             ) : null}
             {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
-            {view === "reports" ? <Reports navigate={navigate} onEvidence={setEvidence} account={account} setAccount={setAccount} /> : null}
           </main>
 
           <EvidenceDock
@@ -339,6 +367,15 @@ export function App() {
         </footer>
       </div>
 
+      <CaseDrawer
+        open={caseOpen}
+        onClose={closeCase}
+        navigate={navigate}
+        onEvidence={setEvidence}
+        account={account}
+        setAccount={setAccount}
+      />
+
       <CommandPalette
         open={palette}
         onClose={() => setPalette(false)}
@@ -346,6 +383,7 @@ export function App() {
         setAccount={setAccount}
         setCommandKey={setCommandKey}
         setTechniqueId={setTechniqueId}
+        openCase={openCase}
       />
 
       <div className={`toast ${note ? "show" : ""}`} role="status" aria-live="polite">{note}</div>

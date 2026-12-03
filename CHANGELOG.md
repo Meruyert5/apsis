@@ -13,7 +13,7 @@
   remains the regression boundary.
 - The Python suite is 118 tests, including the combined-fleet and report corpora;
   the dashboard logic suite is 19.
-- Add the ninth view, Reports: four generated reports (fleet posture, account
+- Add the case file drawer, Reports: four generated reports (fleet posture, account
   deep-dive, observed path, cut verification), a report map and reading pane,
   edge citations in the evidence dock, triage and analyst notes, saved
   investigations, a CloudTrail timeline scrubber, a cut simulator, Markdown/JSON

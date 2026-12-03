@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-03T14:44:20+00:00",
+  "generated": "2026-12-03T15:42:18+00:00",
   "engine": {
     "name": "apsis",
     "version": "0.2.0"
@@ -54,6 +54,13 @@
         }
       ],
       "sections": [
+        {
+          "heading": "Hypothesis",
+          "body": [
+            "If the 64 accounts share the same 16-identity topology, the fleet totals should reconcile exactly to 1,024 identities, 512 routes and 128 cut edges.",
+            "Null hypothesis: The accounts differ in topology, route count or cut size."
+          ]
+        },
         {
           "heading": "Method",
           "body": [
@@ -153,6 +160,151 @@
           "body": [
             "The 499,998 unmatched events are read-only API calls. They do not mark an edge. The synthetic break-glass administrator is isolated and unreachable from every route source."
           ]
+        },
+        {
+          "heading": "Evidence table",
+          "body": [
+            "Every row is an edge in the acct-01 bundle. `observed` means the CloudTrail overlay matched actor, action family and target; `theoretical` means the graph permits the step but the event stream does not prove it."
+          ],
+          "table": {
+            "headers": [
+              "Edge",
+              "Technique",
+              "Source \u2192 target",
+              "Actions",
+              "Conditional",
+              "Evidence",
+              "First seen"
+            ],
+            "rows": [
+              [
+                "e2",
+                "assume_role",
+                "Low privilege 01 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "observed",
+                "2026-11-16T18:00:00Z"
+              ],
+              [
+                "e3",
+                "assume_role",
+                "Low privilege 02 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e4",
+                "assume_role",
+                "Low privilege 03 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e5",
+                "assume_role",
+                "Low privilege 04 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e6",
+                "assume_role",
+                "Low privilege 05 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e7",
+                "assume_role",
+                "Low privilege 06 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e8",
+                "iam_create_policy_version",
+                "Mid role A \u2192 Administrator",
+                "iam:CreatePolicyVersion",
+                "no",
+                "observed",
+                "2026-11-16T18:01:30Z"
+              ],
+              [
+                "e9",
+                "iam_create_policy_version",
+                "Mid role B \u2192 Administrator",
+                "iam:CreatePolicyVersion",
+                "no",
+                "theoretical",
+                "\u2014"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Impact",
+          "body": [
+            "A route is not a policy finding. It is a reachable chain of permissions from a credential-holding identity to administrator; the impact is the account authority at the end of that chain."
+          ]
+        },
+        {
+          "heading": "Remediation",
+          "body": [
+            "Revoke `iam:CreatePolicyVersion` from both mid-role policies, or isolate the policy platform role. Keep the break-glass administrator isolated; it is not reachable from any route source."
+          ],
+          "table": {
+            "headers": [
+              "Permission step",
+              "Edges removed",
+              "Routes killed"
+            ],
+            "rows": [
+              [
+                "iam:CreatePolicyVersion",
+                "3",
+                "8"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Verification",
+          "body": [
+            "Re-run the survey after the cut and confirm zero routes from every identity. The report freshness gate re-runs the fleet and fails if the source hash, Markdown or timeline no longer match."
+          ]
+        },
+        {
+          "heading": "ATT&CK",
+          "table": {
+            "headers": [
+              "Technique",
+              "Name",
+              "Edges"
+            ],
+            "rows": [
+              [
+                "T1078.004",
+                "Cross-role assumption",
+                "6 edges"
+              ],
+              [
+                "T1098.003",
+                "New version of an attached policy",
+                "2 edges"
+              ]
+            ]
+          }
         }
       ],
       "citations": [
@@ -186,7 +338,9 @@
         "18 modelled primitives; SCPs, permission boundaries and resource-policy coverage are outside the graph.",
         "The event stream is synthetic NDJSON, not a raw CloudTrail delivery."
       ],
-      "markdown": "# Fleet posture\n\n**Question:** Which accounts carry the most exposure, and what single cut closes the fleet?\n\n**Verdict:** 512 routes across 64 accounts, closed by 128 cut edges; 2 edges observed in the event overlay.\n\n| Metric | Value |\n| --- | --- |\n| Accounts | 64 |\n| Identities | 1,024 |\n| Routes | 512 |\n| Cut edges | 128 |\n| Events | 500,000 |\n\n## Method\n\nBuild every account from the synthetic fleet, enumerate up to four routes per source, run the exact minimum cut, then stream the 500,000-event CloudTrail file through the overlay index.\n\nEvery number below is recomputed from the committed bundles and the event stream.\n\n## Most exposed accounts\n\nEach account has the same eight-route topology; the ordering is stable by key after the route count.\n\n| Account | Region | Identities | Routes | Cut |\n| --- | --- | --- | --- | --- |\n| acct-64 | ap-southeast-2 | 16 | 8 | 2 |\n| acct-63 | eu-west-1 | 16 | 8 | 2 |\n| acct-62 | us-west-2 | 16 | 8 | 2 |\n| acct-61 | us-east-1 | 16 | 8 | 2 |\n| acct-60 | ap-southeast-2 | 16 | 8 | 2 |\n| acct-59 | eu-west-1 | 16 | 8 | 2 |\n| acct-58 | us-west-2 | 16 | 8 | 2 |\n| acct-57 | us-east-1 | 16 | 8 | 2 |\n| acct-56 | ap-southeast-2 | 16 | 8 | 2 |\n| acct-55 | eu-west-1 | 16 | 8 | 2 |\n\n## What was benign\n\nThe 499,998 unmatched events are read-only API calls. They do not mark an edge. The synthetic break-glass administrator is isolated and unreachable from every route source.\n\n## Citations\n\n| Edge | Account | Technique | Source \u2192 target | Evidence |\n| --- | --- | --- | --- | --- |\n| `e2` | `710000000001` | `assume_role` | Low privilege 01 \u2192 Mid role A | f01-low-a allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-a |\n| `e8` | `710000000001` | `iam_create_policy_version` | Mid role A \u2192 Administrator | f01-mid-a-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-a-policy |\n| `e9` | `710000000001` | `iam_create_policy_version` | Mid role B \u2192 Administrator | f01-mid-b-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-b-policy |\n\n## Limits\n\n- Synthetic, not a production precision or recall claim.\n- 18 modelled primitives; SCPs, permission boundaries and resource-policy coverage are outside the graph.\n- The event stream is synthetic NDJSON, not a raw CloudTrail delivery.\n"
+      "confidence": "high for coverage; medium for prioritisation",
+      "nullHypothesis": "The accounts differ in topology, route count or cut size.",
+      "markdown": "# Fleet posture\n\n**Question:** Which accounts carry the most exposure, and what single cut closes the fleet?\n\n**Verdict:** 512 routes across 64 accounts, closed by 128 cut edges; 2 edges observed in the event overlay.\n\n**Confidence:** high for coverage; medium for prioritisation\n\n**Null hypothesis:** The accounts differ in topology, route count or cut size.\n\n| Metric | Value |\n| --- | --- |\n| Accounts | 64 |\n| Identities | 1,024 |\n| Routes | 512 |\n| Cut edges | 128 |\n| Events | 500,000 |\n\n## Hypothesis\n\nIf the 64 accounts share the same 16-identity topology, the fleet totals should reconcile exactly to 1,024 identities, 512 routes and 128 cut edges.\n\nNull hypothesis: The accounts differ in topology, route count or cut size.\n\n## Method\n\nBuild every account from the synthetic fleet, enumerate up to four routes per source, run the exact minimum cut, then stream the 500,000-event CloudTrail file through the overlay index.\n\nEvery number below is recomputed from the committed bundles and the event stream.\n\n## Most exposed accounts\n\nEach account has the same eight-route topology; the ordering is stable by key after the route count.\n\n| Account | Region | Identities | Routes | Cut |\n| --- | --- | --- | --- | --- |\n| acct-64 | ap-southeast-2 | 16 | 8 | 2 |\n| acct-63 | eu-west-1 | 16 | 8 | 2 |\n| acct-62 | us-west-2 | 16 | 8 | 2 |\n| acct-61 | us-east-1 | 16 | 8 | 2 |\n| acct-60 | ap-southeast-2 | 16 | 8 | 2 |\n| acct-59 | eu-west-1 | 16 | 8 | 2 |\n| acct-58 | us-west-2 | 16 | 8 | 2 |\n| acct-57 | us-east-1 | 16 | 8 | 2 |\n| acct-56 | ap-southeast-2 | 16 | 8 | 2 |\n| acct-55 | eu-west-1 | 16 | 8 | 2 |\n\n## What was benign\n\nThe 499,998 unmatched events are read-only API calls. They do not mark an edge. The synthetic break-glass administrator is isolated and unreachable from every route source.\n\n## Evidence table\n\nEvery row is an edge in the acct-01 bundle. `observed` means the CloudTrail overlay matched actor, action family and target; `theoretical` means the graph permits the step but the event stream does not prove it.\n\n| Edge | Technique | Source \u2192 target | Actions | Conditional | Evidence | First seen |\n| --- | --- | --- | --- | --- | --- | --- |\n| e2 | assume_role | Low privilege 01 \u2192 Mid role A | sts:AssumeRole | no | observed | 2026-11-16T18:00:00Z |\n| e3 | assume_role | Low privilege 02 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e4 | assume_role | Low privilege 03 \u2192 Mid role A | sts:AssumeRole | no | theoretical | \u2014 |\n| e5 | assume_role | Low privilege 04 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e6 | assume_role | Low privilege 05 \u2192 Mid role A | sts:AssumeRole | no | theoretical | \u2014 |\n| e7 | assume_role | Low privilege 06 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e8 | iam_create_policy_version | Mid role A \u2192 Administrator | iam:CreatePolicyVersion | no | observed | 2026-11-16T18:01:30Z |\n| e9 | iam_create_policy_version | Mid role B \u2192 Administrator | iam:CreatePolicyVersion | no | theoretical | \u2014 |\n\n## Impact\n\nA route is not a policy finding. It is a reachable chain of permissions from a credential-holding identity to administrator; the impact is the account authority at the end of that chain.\n\n## Remediation\n\nRevoke `iam:CreatePolicyVersion` from both mid-role policies, or isolate the policy platform role. Keep the break-glass administrator isolated; it is not reachable from any route source.\n\n| Permission step | Edges removed | Routes killed |\n| --- | --- | --- |\n| iam:CreatePolicyVersion | 3 | 8 |\n\n## Verification\n\nRe-run the survey after the cut and confirm zero routes from every identity. The report freshness gate re-runs the fleet and fails if the source hash, Markdown or timeline no longer match.\n\n## ATT&CK\n\n| Technique | Name | Edges |\n| --- | --- | --- |\n| T1078.004 | Cross-role assumption | 6 edges |\n| T1098.003 | New version of an attached policy | 2 edges |\n\n## Citations\n\n| Edge | Account | Technique | Source \u2192 target | Evidence |\n| --- | --- | --- | --- | --- |\n| `e2` | `710000000001` | `assume_role` | Low privilege 01 \u2192 Mid role A | f01-low-a allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-a |\n| `e8` | `710000000001` | `iam_create_policy_version` | Mid role A \u2192 Administrator | f01-mid-a-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-a-policy |\n| `e9` | `710000000001` | `iam_create_policy_version` | Mid role B \u2192 Administrator | f01-mid-b-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-b-policy |\n\n## Limits\n\n- Synthetic, not a production precision or recall claim.\n- 18 modelled primitives; SCPs, permission boundaries and resource-policy coverage are outside the graph.\n- The event stream is synthetic NDJSON, not a raw CloudTrail delivery.\n"
     },
     {
       "id": "account-deep-dive",
@@ -218,6 +372,13 @@
         }
       ],
       "sections": [
+        {
+          "heading": "Hypothesis",
+          "body": [
+            "If both mid roles can publish a new version of their own attached policy, the account should contain eight routes and a two-edge cut, not six routes and a larger cut.",
+            "Null hypothesis: The mid roles are not sources, or the terminal write is not shared, so the cut is larger than two."
+          ]
+        },
         {
           "heading": "Routes",
           "body": [
@@ -294,6 +455,151 @@
           "body": [
             "CloudTrail proves the low-role assumption and one mid-role policy write. The suffix route from the mid role to the administrator is observed by construction; the other six low roles remain theoretical."
           ]
+        },
+        {
+          "heading": "Evidence table",
+          "body": [
+            "Every row is an edge in the acct-01 bundle. `observed` means the CloudTrail overlay matched actor, action family and target; `theoretical` means the graph permits the step but the event stream does not prove it."
+          ],
+          "table": {
+            "headers": [
+              "Edge",
+              "Technique",
+              "Source \u2192 target",
+              "Actions",
+              "Conditional",
+              "Evidence",
+              "First seen"
+            ],
+            "rows": [
+              [
+                "e2",
+                "assume_role",
+                "Low privilege 01 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "observed",
+                "2026-11-16T18:00:00Z"
+              ],
+              [
+                "e3",
+                "assume_role",
+                "Low privilege 02 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e4",
+                "assume_role",
+                "Low privilege 03 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e5",
+                "assume_role",
+                "Low privilege 04 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e6",
+                "assume_role",
+                "Low privilege 05 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e7",
+                "assume_role",
+                "Low privilege 06 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e8",
+                "iam_create_policy_version",
+                "Mid role A \u2192 Administrator",
+                "iam:CreatePolicyVersion",
+                "no",
+                "observed",
+                "2026-11-16T18:01:30Z"
+              ],
+              [
+                "e9",
+                "iam_create_policy_version",
+                "Mid role B \u2192 Administrator",
+                "iam:CreatePolicyVersion",
+                "no",
+                "theoretical",
+                "\u2014"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Impact",
+          "body": [
+            "A route is not a policy finding. It is a reachable chain of permissions from a credential-holding identity to administrator; the impact is the account authority at the end of that chain."
+          ]
+        },
+        {
+          "heading": "Remediation",
+          "body": [
+            "Revoke `iam:CreatePolicyVersion` from both mid-role policies, or isolate the policy platform role. Keep the break-glass administrator isolated; it is not reachable from any route source."
+          ],
+          "table": {
+            "headers": [
+              "Permission step",
+              "Edges removed",
+              "Routes killed"
+            ],
+            "rows": [
+              [
+                "iam:CreatePolicyVersion",
+                "3",
+                "8"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Verification",
+          "body": [
+            "Re-run the survey after the cut and confirm zero routes from every identity. The report freshness gate re-runs the fleet and fails if the source hash, Markdown or timeline no longer match."
+          ]
+        },
+        {
+          "heading": "ATT&CK",
+          "table": {
+            "headers": [
+              "Technique",
+              "Name",
+              "Edges"
+            ],
+            "rows": [
+              [
+                "T1078.004",
+                "Cross-role assumption",
+                "6 edges"
+              ],
+              [
+                "T1098.003",
+                "New version of an attached policy",
+                "2 edges"
+              ]
+            ]
+          }
         }
       ],
       "citations": [
@@ -367,7 +673,9 @@
         "A route proves reachability in the modelled graph, not a complete AWS compromise.",
         "The cut is exact for the modelled edges; unmodelled techniques are outside it."
       ],
-      "markdown": "# Fleet 01 \u2014 account deep dive\n\n**Question:** How does one account reach administrator, and what closes all eight routes?\n\n**Verdict:** Eight routes, two cut edges, two observed edges. The minimum cut removes the two mid-role policy writes and closes every walk.\n\n| Metric | Value |\n| --- | --- |\n| Account | 710000000001 |\n| Region | us-east-1 |\n| Routes | 8 |\n| Cut | 2 |\n| Observed | 2 |\n\n## Routes\n\nEvery route ends at the synthetic administrator. The two mid roles are also route sources, so the account reports eight walks, not six.\n\n| Source | Hops | Techniques | Evidence |\n| --- | --- | --- | --- |\n| Low privilege 01 | 2 | assume_role \u2192 iam_create_policy_version | observed |\n| Low privilege 02 | 2 | assume_role \u2192 iam_create_policy_version | theoretical |\n| Low privilege 03 | 2 | assume_role \u2192 iam_create_policy_version | partial |\n| Low privilege 04 | 2 | assume_role \u2192 iam_create_policy_version | theoretical |\n| Low privilege 05 | 2 | assume_role \u2192 iam_create_policy_version | partial |\n| Low privilege 06 | 2 | assume_role \u2192 iam_create_policy_version | theoretical |\n| Mid role A | 1 | iam_create_policy_version | observed |\n| Mid role B | 1 | iam_create_policy_version | theoretical |\n\n## The cut\n\nThe exact minimum cut is two edges: the two mid-role policy writes. The permission cut in the engine groups the same change as a revocation.\n\nThe simulator in the console removes either edge from the route set and reports how many walks remain.\n\n## Observed\n\nCloudTrail proves the low-role assumption and one mid-role policy write. The suffix route from the mid role to the administrator is observed by construction; the other six low roles remain theoretical.\n\n## Citations\n\n| Edge | Account | Technique | Source \u2192 target | Evidence |\n| --- | --- | --- | --- | --- |\n| `e2` | `710000000001` | `assume_role` | Low privilege 01 \u2192 Mid role A | f01-low-a allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-a |\n| `e3` | `710000000001` | `assume_role` | Low privilege 02 \u2192 Mid role B | f01-low-b allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-b |\n| `e4` | `710000000001` | `assume_role` | Low privilege 03 \u2192 Mid role A | f01-low-a allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-a |\n| `e5` | `710000000001` | `assume_role` | Low privilege 04 \u2192 Mid role B | f01-low-b allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-b |\n| `e6` | `710000000001` | `assume_role` | Low privilege 05 \u2192 Mid role A | f01-low-a allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-a |\n| `e7` | `710000000001` | `assume_role` | Low privilege 06 \u2192 Mid role B | f01-low-b allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-b |\n| `e8` | `710000000001` | `iam_create_policy_version` | Mid role A \u2192 Administrator | f01-mid-a-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-a-policy |\n| `e9` | `710000000001` | `iam_create_policy_version` | Mid role B \u2192 Administrator | f01-mid-b-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-b-policy |\n\n## Limits\n\n- The account is synthetic and repeats one topology.\n- A route proves reachability in the modelled graph, not a complete AWS compromise.\n- The cut is exact for the modelled edges; unmodelled techniques are outside it.\n"
+      "confidence": "high for the modelled graph",
+      "nullHypothesis": "The mid roles are not sources, or the terminal write is not shared, so the cut is larger than two.",
+      "markdown": "# Fleet 01 \u2014 account deep dive\n\n**Question:** How does one account reach administrator, and what closes all eight routes?\n\n**Verdict:** Eight routes, two cut edges, two observed edges. The minimum cut removes the two mid-role policy writes and closes every walk.\n\n**Confidence:** high for the modelled graph\n\n**Null hypothesis:** The mid roles are not sources, or the terminal write is not shared, so the cut is larger than two.\n\n| Metric | Value |\n| --- | --- |\n| Account | 710000000001 |\n| Region | us-east-1 |\n| Routes | 8 |\n| Cut | 2 |\n| Observed | 2 |\n\n## Hypothesis\n\nIf both mid roles can publish a new version of their own attached policy, the account should contain eight routes and a two-edge cut, not six routes and a larger cut.\n\nNull hypothesis: The mid roles are not sources, or the terminal write is not shared, so the cut is larger than two.\n\n## Routes\n\nEvery route ends at the synthetic administrator. The two mid roles are also route sources, so the account reports eight walks, not six.\n\n| Source | Hops | Techniques | Evidence |\n| --- | --- | --- | --- |\n| Low privilege 01 | 2 | assume_role \u2192 iam_create_policy_version | observed |\n| Low privilege 02 | 2 | assume_role \u2192 iam_create_policy_version | theoretical |\n| Low privilege 03 | 2 | assume_role \u2192 iam_create_policy_version | partial |\n| Low privilege 04 | 2 | assume_role \u2192 iam_create_policy_version | theoretical |\n| Low privilege 05 | 2 | assume_role \u2192 iam_create_policy_version | partial |\n| Low privilege 06 | 2 | assume_role \u2192 iam_create_policy_version | theoretical |\n| Mid role A | 1 | iam_create_policy_version | observed |\n| Mid role B | 1 | iam_create_policy_version | theoretical |\n\n## The cut\n\nThe exact minimum cut is two edges: the two mid-role policy writes. The permission cut in the engine groups the same change as a revocation.\n\nThe simulator in the console removes either edge from the route set and reports how many walks remain.\n\n## Observed\n\nCloudTrail proves the low-role assumption and one mid-role policy write. The suffix route from the mid role to the administrator is observed by construction; the other six low roles remain theoretical.\n\n## Evidence table\n\nEvery row is an edge in the acct-01 bundle. `observed` means the CloudTrail overlay matched actor, action family and target; `theoretical` means the graph permits the step but the event stream does not prove it.\n\n| Edge | Technique | Source \u2192 target | Actions | Conditional | Evidence | First seen |\n| --- | --- | --- | --- | --- | --- | --- |\n| e2 | assume_role | Low privilege 01 \u2192 Mid role A | sts:AssumeRole | no | observed | 2026-11-16T18:00:00Z |\n| e3 | assume_role | Low privilege 02 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e4 | assume_role | Low privilege 03 \u2192 Mid role A | sts:AssumeRole | no | theoretical | \u2014 |\n| e5 | assume_role | Low privilege 04 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e6 | assume_role | Low privilege 05 \u2192 Mid role A | sts:AssumeRole | no | theoretical | \u2014 |\n| e7 | assume_role | Low privilege 06 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e8 | iam_create_policy_version | Mid role A \u2192 Administrator | iam:CreatePolicyVersion | no | observed | 2026-11-16T18:01:30Z |\n| e9 | iam_create_policy_version | Mid role B \u2192 Administrator | iam:CreatePolicyVersion | no | theoretical | \u2014 |\n\n## Impact\n\nA route is not a policy finding. It is a reachable chain of permissions from a credential-holding identity to administrator; the impact is the account authority at the end of that chain.\n\n## Remediation\n\nRevoke `iam:CreatePolicyVersion` from both mid-role policies, or isolate the policy platform role. Keep the break-glass administrator isolated; it is not reachable from any route source.\n\n| Permission step | Edges removed | Routes killed |\n| --- | --- | --- |\n| iam:CreatePolicyVersion | 3 | 8 |\n\n## Verification\n\nRe-run the survey after the cut and confirm zero routes from every identity. The report freshness gate re-runs the fleet and fails if the source hash, Markdown or timeline no longer match.\n\n## ATT&CK\n\n| Technique | Name | Edges |\n| --- | --- | --- |\n| T1078.004 | Cross-role assumption | 6 edges |\n| T1098.003 | New version of an attached policy | 2 edges |\n\n## Citations\n\n| Edge | Account | Technique | Source \u2192 target | Evidence |\n| --- | --- | --- | --- | --- |\n| `e2` | `710000000001` | `assume_role` | Low privilege 01 \u2192 Mid role A | f01-low-a allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-a |\n| `e3` | `710000000001` | `assume_role` | Low privilege 02 \u2192 Mid role B | f01-low-b allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-b |\n| `e4` | `710000000001` | `assume_role` | Low privilege 03 \u2192 Mid role A | f01-low-a allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-a |\n| `e5` | `710000000001` | `assume_role` | Low privilege 04 \u2192 Mid role B | f01-low-b allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-b |\n| `e6` | `710000000001` | `assume_role` | Low privilege 05 \u2192 Mid role A | f01-low-a allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-a |\n| `e7` | `710000000001` | `assume_role` | Low privilege 06 \u2192 Mid role B | f01-low-b allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-b |\n| `e8` | `710000000001` | `iam_create_policy_version` | Mid role A \u2192 Administrator | f01-mid-a-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-a-policy |\n| `e9` | `710000000001` | `iam_create_policy_version` | Mid role B \u2192 Administrator | f01-mid-b-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-b-policy |\n\n## Limits\n\n- The account is synthetic and repeats one topology.\n- A route proves reachability in the modelled graph, not a complete AWS compromise.\n- The cut is exact for the modelled edges; unmodelled techniques are outside it.\n"
     },
     {
       "id": "observed-path",
@@ -400,6 +708,13 @@
       ],
       "sections": [
         {
+          "heading": "Hypothesis",
+          "body": [
+            "If actor ARN, action family and target agree, the low-role assumption and the mid-role policy write should be observed; read-only noise should not mark an edge.",
+            "Null hypothesis: The event stream contains no matching actor/action/target triple, so the route remains theoretical."
+          ]
+        },
+        {
           "heading": "Timeline sample",
           "body": [
             "The console carries a deterministic review sample from the stream. The two observed events are marked; the rest are read-only noise."
@@ -417,6 +732,151 @@
           "body": [
             "499,998 events are unmatched read-only calls. They are counted, not discarded, so the ratio is visible."
           ]
+        },
+        {
+          "heading": "Evidence table",
+          "body": [
+            "Every row is an edge in the acct-01 bundle. `observed` means the CloudTrail overlay matched actor, action family and target; `theoretical` means the graph permits the step but the event stream does not prove it."
+          ],
+          "table": {
+            "headers": [
+              "Edge",
+              "Technique",
+              "Source \u2192 target",
+              "Actions",
+              "Conditional",
+              "Evidence",
+              "First seen"
+            ],
+            "rows": [
+              [
+                "e2",
+                "assume_role",
+                "Low privilege 01 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "observed",
+                "2026-11-16T18:00:00Z"
+              ],
+              [
+                "e3",
+                "assume_role",
+                "Low privilege 02 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e4",
+                "assume_role",
+                "Low privilege 03 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e5",
+                "assume_role",
+                "Low privilege 04 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e6",
+                "assume_role",
+                "Low privilege 05 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e7",
+                "assume_role",
+                "Low privilege 06 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e8",
+                "iam_create_policy_version",
+                "Mid role A \u2192 Administrator",
+                "iam:CreatePolicyVersion",
+                "no",
+                "observed",
+                "2026-11-16T18:01:30Z"
+              ],
+              [
+                "e9",
+                "iam_create_policy_version",
+                "Mid role B \u2192 Administrator",
+                "iam:CreatePolicyVersion",
+                "no",
+                "theoretical",
+                "\u2014"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Impact",
+          "body": [
+            "A route is not a policy finding. It is a reachable chain of permissions from a credential-holding identity to administrator; the impact is the account authority at the end of that chain."
+          ]
+        },
+        {
+          "heading": "Remediation",
+          "body": [
+            "Revoke `iam:CreatePolicyVersion` from both mid-role policies, or isolate the policy platform role. Keep the break-glass administrator isolated; it is not reachable from any route source."
+          ],
+          "table": {
+            "headers": [
+              "Permission step",
+              "Edges removed",
+              "Routes killed"
+            ],
+            "rows": [
+              [
+                "iam:CreatePolicyVersion",
+                "3",
+                "8"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Verification",
+          "body": [
+            "Re-run the survey after the cut and confirm zero routes from every identity. The report freshness gate re-runs the fleet and fails if the source hash, Markdown or timeline no longer match."
+          ]
+        },
+        {
+          "heading": "ATT&CK",
+          "table": {
+            "headers": [
+              "Technique",
+              "Name",
+              "Edges"
+            ],
+            "rows": [
+              [
+                "T1078.004",
+                "Cross-role assumption",
+                "6 edges"
+              ],
+              [
+                "T1098.003",
+                "New version of an attached policy",
+                "2 edges"
+              ]
+            ]
+          }
         }
       ],
       "citations": [
@@ -442,7 +902,9 @@
         "An observed edge proves the modelled step, not every possible action by that principal.",
         "No production detection precision is claimed."
       ],
-      "markdown": "# The observed path\n\n**Question:** Which route is proven by CloudTrail, and what remains theoretical?\n\n**Verdict:** Two edges and two routes observed. The full low-role \u2192 mid-role \u2192 administrator walk is proven; the other six low roles are not.\n\n| Metric | Value |\n| --- | --- |\n| Events | 500,000 |\n| Matched | 2 |\n| Observed edges | 2 |\n| Observed routes | 2 |\n| Unmatched | 499,998 |\n\n## Timeline sample\n\nThe console carries a deterministic review sample from the stream. The two observed events are marked; the rest are read-only noise.\n\n## Why the verdict holds\n\nThe actor ARN, action family and target role/policy agree on both observed edges. The overlay does not mark an edge on an action alone.\n\nThe second observed route is the mid-role suffix, because the mid role is itself a credential-holding identity.\n\n## What was benign\n\n499,998 events are unmatched read-only calls. They are counted, not discarded, so the ratio is visible.\n\n## Citations\n\n| Edge | Account | Technique | Source \u2192 target | Evidence |\n| --- | --- | --- | --- | --- |\n| `e2` | `710000000001` | `assume_role` | Low privilege 01 \u2192 Mid role A | f01-low-a allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-a |\n| `e8` | `710000000001` | `iam_create_policy_version` | Mid role A \u2192 Administrator | f01-mid-a-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-a-policy |\n\n## Limits\n\n- The stream is synthetic NDJSON and carries only the fields the overlay reads.\n- An observed edge proves the modelled step, not every possible action by that principal.\n- No production detection precision is claimed.\n"
+      "confidence": "high for the observed edges; low for the unobserved remainder",
+      "nullHypothesis": "The event stream contains no matching actor/action/target triple, so the route remains theoretical.",
+      "markdown": "# The observed path\n\n**Question:** Which route is proven by CloudTrail, and what remains theoretical?\n\n**Verdict:** Two edges and two routes observed. The full low-role \u2192 mid-role \u2192 administrator walk is proven; the other six low roles are not.\n\n**Confidence:** high for the observed edges; low for the unobserved remainder\n\n**Null hypothesis:** The event stream contains no matching actor/action/target triple, so the route remains theoretical.\n\n| Metric | Value |\n| --- | --- |\n| Events | 500,000 |\n| Matched | 2 |\n| Observed edges | 2 |\n| Observed routes | 2 |\n| Unmatched | 499,998 |\n\n## Hypothesis\n\nIf actor ARN, action family and target agree, the low-role assumption and the mid-role policy write should be observed; read-only noise should not mark an edge.\n\nNull hypothesis: The event stream contains no matching actor/action/target triple, so the route remains theoretical.\n\n## Timeline sample\n\nThe console carries a deterministic review sample from the stream. The two observed events are marked; the rest are read-only noise.\n\n## Why the verdict holds\n\nThe actor ARN, action family and target role/policy agree on both observed edges. The overlay does not mark an edge on an action alone.\n\nThe second observed route is the mid-role suffix, because the mid role is itself a credential-holding identity.\n\n## What was benign\n\n499,998 events are unmatched read-only calls. They are counted, not discarded, so the ratio is visible.\n\n## Evidence table\n\nEvery row is an edge in the acct-01 bundle. `observed` means the CloudTrail overlay matched actor, action family and target; `theoretical` means the graph permits the step but the event stream does not prove it.\n\n| Edge | Technique | Source \u2192 target | Actions | Conditional | Evidence | First seen |\n| --- | --- | --- | --- | --- | --- | --- |\n| e2 | assume_role | Low privilege 01 \u2192 Mid role A | sts:AssumeRole | no | observed | 2026-11-16T18:00:00Z |\n| e3 | assume_role | Low privilege 02 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e4 | assume_role | Low privilege 03 \u2192 Mid role A | sts:AssumeRole | no | theoretical | \u2014 |\n| e5 | assume_role | Low privilege 04 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e6 | assume_role | Low privilege 05 \u2192 Mid role A | sts:AssumeRole | no | theoretical | \u2014 |\n| e7 | assume_role | Low privilege 06 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e8 | iam_create_policy_version | Mid role A \u2192 Administrator | iam:CreatePolicyVersion | no | observed | 2026-11-16T18:01:30Z |\n| e9 | iam_create_policy_version | Mid role B \u2192 Administrator | iam:CreatePolicyVersion | no | theoretical | \u2014 |\n\n## Impact\n\nA route is not a policy finding. It is a reachable chain of permissions from a credential-holding identity to administrator; the impact is the account authority at the end of that chain.\n\n## Remediation\n\nRevoke `iam:CreatePolicyVersion` from both mid-role policies, or isolate the policy platform role. Keep the break-glass administrator isolated; it is not reachable from any route source.\n\n| Permission step | Edges removed | Routes killed |\n| --- | --- | --- |\n| iam:CreatePolicyVersion | 3 | 8 |\n\n## Verification\n\nRe-run the survey after the cut and confirm zero routes from every identity. The report freshness gate re-runs the fleet and fails if the source hash, Markdown or timeline no longer match.\n\n## ATT&CK\n\n| Technique | Name | Edges |\n| --- | --- | --- |\n| T1078.004 | Cross-role assumption | 6 edges |\n| T1098.003 | New version of an attached policy | 2 edges |\n\n## Citations\n\n| Edge | Account | Technique | Source \u2192 target | Evidence |\n| --- | --- | --- | --- | --- |\n| `e2` | `710000000001` | `assume_role` | Low privilege 01 \u2192 Mid role A | f01-low-a allows sts:AssumeRole on arn:aws:iam::710000000001:role/f01-mid-a |\n| `e8` | `710000000001` | `iam_create_policy_version` | Mid role A \u2192 Administrator | f01-mid-a-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-a-policy |\n\n## Limits\n\n- The stream is synthetic NDJSON and carries only the fields the overlay reads.\n- An observed edge proves the modelled step, not every possible action by that principal.\n- No production detection precision is claimed.\n"
     },
     {
       "id": "cut-verification",
@@ -474,6 +936,13 @@
         }
       ],
       "sections": [
+        {
+          "heading": "Hypothesis",
+          "body": [
+            "If the two mid-role policy writes are removed, no source should retain a walk to administrator.",
+            "Null hypothesis: Removing the two policy writes leaves a surviving route through a different edge."
+          ]
+        },
         {
           "heading": "Cut edges",
           "body": [
@@ -513,6 +982,151 @@
           "body": [
             "The cut is exact for the committed edges. It does not prove the absence of an unmodelled escalation technique, a permission boundary change, or a future policy version."
           ]
+        },
+        {
+          "heading": "Evidence table",
+          "body": [
+            "Every row is an edge in the acct-01 bundle. `observed` means the CloudTrail overlay matched actor, action family and target; `theoretical` means the graph permits the step but the event stream does not prove it."
+          ],
+          "table": {
+            "headers": [
+              "Edge",
+              "Technique",
+              "Source \u2192 target",
+              "Actions",
+              "Conditional",
+              "Evidence",
+              "First seen"
+            ],
+            "rows": [
+              [
+                "e2",
+                "assume_role",
+                "Low privilege 01 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "observed",
+                "2026-11-16T18:00:00Z"
+              ],
+              [
+                "e3",
+                "assume_role",
+                "Low privilege 02 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e4",
+                "assume_role",
+                "Low privilege 03 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e5",
+                "assume_role",
+                "Low privilege 04 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e6",
+                "assume_role",
+                "Low privilege 05 \u2192 Mid role A",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e7",
+                "assume_role",
+                "Low privilege 06 \u2192 Mid role B",
+                "sts:AssumeRole",
+                "no",
+                "theoretical",
+                "\u2014"
+              ],
+              [
+                "e8",
+                "iam_create_policy_version",
+                "Mid role A \u2192 Administrator",
+                "iam:CreatePolicyVersion",
+                "no",
+                "observed",
+                "2026-11-16T18:01:30Z"
+              ],
+              [
+                "e9",
+                "iam_create_policy_version",
+                "Mid role B \u2192 Administrator",
+                "iam:CreatePolicyVersion",
+                "no",
+                "theoretical",
+                "\u2014"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Impact",
+          "body": [
+            "A route is not a policy finding. It is a reachable chain of permissions from a credential-holding identity to administrator; the impact is the account authority at the end of that chain."
+          ]
+        },
+        {
+          "heading": "Remediation",
+          "body": [
+            "Revoke `iam:CreatePolicyVersion` from both mid-role policies, or isolate the policy platform role. Keep the break-glass administrator isolated; it is not reachable from any route source."
+          ],
+          "table": {
+            "headers": [
+              "Permission step",
+              "Edges removed",
+              "Routes killed"
+            ],
+            "rows": [
+              [
+                "iam:CreatePolicyVersion",
+                "3",
+                "8"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "Verification",
+          "body": [
+            "Re-run the survey after the cut and confirm zero routes from every identity. The report freshness gate re-runs the fleet and fails if the source hash, Markdown or timeline no longer match."
+          ]
+        },
+        {
+          "heading": "ATT&CK",
+          "table": {
+            "headers": [
+              "Technique",
+              "Name",
+              "Edges"
+            ],
+            "rows": [
+              [
+                "T1078.004",
+                "Cross-role assumption",
+                "6 edges"
+              ],
+              [
+                "T1098.003",
+                "New version of an attached policy",
+                "2 edges"
+              ]
+            ]
+          }
         }
       ],
       "citations": [
@@ -538,7 +1152,9 @@
         "No write is performed; the simulator is read-only.",
         "Unmodelled services and controls are outside the proof."
       ],
-      "markdown": "# Cut verification\n\n**Question:** After removing the two mid-role policy edges, does any route remain?\n\n**Verdict:** 0 routes after the cut, 0 writes. The cut is exact for the modelled graph.\n\n| Metric | Value |\n| --- | --- |\n| Routes before | 8 |\n| Routes after | 0 |\n| Edges cut | 2 |\n| Writes | 0 |\n| Permission steps | 1 |\n\n## Cut edges\n\nThe two edges share a technique and a target type. The console simulator lets a reviewer remove either edge and see whether any route survives.\n\n| Edge | Source | Target | Technique |\n| --- | --- | --- | --- |\n| e8 | Mid role A | Administrator | iam_create_policy_version |\n| e9 | Mid role B | Administrator | iam_create_policy_version |\n\n## Permission steps\n\nThe human-readable remediation is smaller than the edge list: remove CreatePolicyVersion from the two mid-role policies and keep the break-glass administrator isolated.\n\n## Residual risk\n\nThe cut is exact for the committed edges. It does not prove the absence of an unmodelled escalation technique, a permission boundary change, or a future policy version.\n\n## Citations\n\n| Edge | Account | Technique | Source \u2192 target | Evidence |\n| --- | --- | --- | --- | --- |\n| `e8` | `710000000001` | `iam_create_policy_version` | Mid role A \u2192 Administrator | f01-mid-a-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-a-policy |\n| `e9` | `710000000001` | `iam_create_policy_version` | Mid role B \u2192 Administrator | f01-mid-b-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-b-policy |\n\n## Limits\n\n- The cut is graph-exact, not a production change plan.\n- No write is performed; the simulator is read-only.\n- Unmodelled services and controls are outside the proof.\n"
+      "confidence": "high for the graph-exact cut",
+      "nullHypothesis": "Removing the two policy writes leaves a surviving route through a different edge.",
+      "markdown": "# Cut verification\n\n**Question:** After removing the two mid-role policy edges, does any route remain?\n\n**Verdict:** 0 routes after the cut, 0 writes. The cut is exact for the modelled graph.\n\n**Confidence:** high for the graph-exact cut\n\n**Null hypothesis:** Removing the two policy writes leaves a surviving route through a different edge.\n\n| Metric | Value |\n| --- | --- |\n| Routes before | 8 |\n| Routes after | 0 |\n| Edges cut | 2 |\n| Writes | 0 |\n| Permission steps | 1 |\n\n## Hypothesis\n\nIf the two mid-role policy writes are removed, no source should retain a walk to administrator.\n\nNull hypothesis: Removing the two policy writes leaves a surviving route through a different edge.\n\n## Cut edges\n\nThe two edges share a technique and a target type. The console simulator lets a reviewer remove either edge and see whether any route survives.\n\n| Edge | Source | Target | Technique |\n| --- | --- | --- | --- |\n| e8 | Mid role A | Administrator | iam_create_policy_version |\n| e9 | Mid role B | Administrator | iam_create_policy_version |\n\n## Permission steps\n\nThe human-readable remediation is smaller than the edge list: remove CreatePolicyVersion from the two mid-role policies and keep the break-glass administrator isolated.\n\n## Residual risk\n\nThe cut is exact for the committed edges. It does not prove the absence of an unmodelled escalation technique, a permission boundary change, or a future policy version.\n\n## Evidence table\n\nEvery row is an edge in the acct-01 bundle. `observed` means the CloudTrail overlay matched actor, action family and target; `theoretical` means the graph permits the step but the event stream does not prove it.\n\n| Edge | Technique | Source \u2192 target | Actions | Conditional | Evidence | First seen |\n| --- | --- | --- | --- | --- | --- | --- |\n| e2 | assume_role | Low privilege 01 \u2192 Mid role A | sts:AssumeRole | no | observed | 2026-11-16T18:00:00Z |\n| e3 | assume_role | Low privilege 02 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e4 | assume_role | Low privilege 03 \u2192 Mid role A | sts:AssumeRole | no | theoretical | \u2014 |\n| e5 | assume_role | Low privilege 04 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e6 | assume_role | Low privilege 05 \u2192 Mid role A | sts:AssumeRole | no | theoretical | \u2014 |\n| e7 | assume_role | Low privilege 06 \u2192 Mid role B | sts:AssumeRole | no | theoretical | \u2014 |\n| e8 | iam_create_policy_version | Mid role A \u2192 Administrator | iam:CreatePolicyVersion | no | observed | 2026-11-16T18:01:30Z |\n| e9 | iam_create_policy_version | Mid role B \u2192 Administrator | iam:CreatePolicyVersion | no | theoretical | \u2014 |\n\n## Impact\n\nA route is not a policy finding. It is a reachable chain of permissions from a credential-holding identity to administrator; the impact is the account authority at the end of that chain.\n\n## Remediation\n\nRevoke `iam:CreatePolicyVersion` from both mid-role policies, or isolate the policy platform role. Keep the break-glass administrator isolated; it is not reachable from any route source.\n\n| Permission step | Edges removed | Routes killed |\n| --- | --- | --- |\n| iam:CreatePolicyVersion | 3 | 8 |\n\n## Verification\n\nRe-run the survey after the cut and confirm zero routes from every identity. The report freshness gate re-runs the fleet and fails if the source hash, Markdown or timeline no longer match.\n\n## ATT&CK\n\n| Technique | Name | Edges |\n| --- | --- | --- |\n| T1078.004 | Cross-role assumption | 6 edges |\n| T1098.003 | New version of an attached policy | 2 edges |\n\n## Citations\n\n| Edge | Account | Technique | Source \u2192 target | Evidence |\n| --- | --- | --- | --- | --- |\n| `e8` | `710000000001` | `iam_create_policy_version` | Mid role A \u2192 Administrator | f01-mid-a-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-a-policy |\n| `e9` | `710000000001` | `iam_create_policy_version` | Mid role B \u2192 Administrator | f01-mid-b-policy allows iam:CreatePolicyVersion on arn:aws:iam::710000000001:policy/f01-mid-b-policy |\n\n## Limits\n\n- The cut is graph-exact, not a production change plan.\n- No write is performed; the simulator is read-only.\n- Unmodelled services and controls are outside the proof.\n"
     }
   ],
   "timeline": [
@@ -1990,7 +2606,7 @@
       "detail": "64 accounts / 1,024 identities / 500,000 events"
     },
     {
-      "at": "2026-12-03T14:44:20+00:00",
+      "at": "2026-12-03T15:42:18+00:00",
       "event": "Reports generated",
       "detail": "4 reports / 15 cited edges"
     },

@@ -51,17 +51,71 @@ function loadSaved(): SavedView[] {
   }
 }
 
-export function Reports({
+function ReportFigure({
+  labels,
+  cut,
+  active,
+  onPick,
+}: {
+  labels: string[];
+  cut: boolean;
+  active: number;
+  onPick: (index: number) => void;
+}) {
+  const nodes = labels.slice(0, 4).map((label, index) => ({
+    label,
+    x: 70 + index * (620 / Math.max(1, Math.min(4, labels.length) - 1)),
+    y: index % 2 === 0 ? 88 : 58,
+  }));
+  return (
+    <svg className={`report-figure ${cut ? "is-cut" : ""}`} viewBox="0 0 760 150" role="img" aria-label={`Route: ${labels.join(" to ")}`}>
+      <defs>
+        <linearGradient id="report-route" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stopColor="var(--accent)" stopOpacity=".35" />
+          <stop offset=".55" stopColor="var(--accent)" stopOpacity=".95" />
+          <stop offset="1" stopColor="var(--ink)" stopOpacity=".6" />
+        </linearGradient>
+      </defs>
+      <path className="report-figure-rail" d={`M${nodes[0].x} ${nodes[0].y} ${nodes.slice(1).map((node) => `L${node.x} ${node.y}`).join(" ")}`} />
+      {nodes.map((node, index) => (
+        <g
+          key={`${node.label}-${index}`}
+          className={`report-figure-node ${index === active ? "is-active" : ""} ${index === nodes.length - 1 && cut ? "is-cut" : ""}`.trim()}
+          role="button"
+          tabIndex={0}
+          onClick={() => onPick(index)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") onPick(index);
+          }}
+        >
+          <circle cx={node.x} cy={node.y} r={index === active ? 13 : 9} />
+          <circle cx={node.x} cy={node.y} r={22} className="report-figure-halo" />
+          <text x={node.x} y={node.y + 36} textAnchor="middle">{node.label.length > 24 ? `${node.label.slice(0, 22)}…` : node.label}</text>
+          <text x={node.x} y={node.y - 20} textAnchor="middle" className="report-figure-index">0{index + 1}</text>
+        </g>
+      ))}
+      {cut ? <path className="report-figure-cut" d={`M${nodes[nodes.length - 1].x - 18} ${nodes[nodes.length - 1].y - 18} L${nodes[nodes.length - 1].x + 18} ${nodes[nodes.length - 1].y + 18}`} /> : null}
+    </svg>
+  );
+}
+
+
+export function CaseDrawer({
+  open,
+  onClose,
   navigate,
   onEvidence,
   account,
   setAccount,
 }: {
+  open: boolean;
+  onClose: () => void;
   navigate: (view: ViewId) => void;
   onEvidence: (evidence: EvidenceOverride | null) => void;
   account: string;
   setAccount: (key: string) => void;
 }) {
+  const [tab, setTab] = useState<"argument" | "evidence" | "timeline" | "simulate" | "notes">("argument");
   const [reportId, setReportId] = useState(readHashReport);
   const [template, setTemplate] = useState<Template>("analyst");
   const [triageMap, setTriageMap] = useState(loadTriage);
@@ -72,6 +126,8 @@ export function Reports({
   const [timelineObservedOnly, setTimelineObservedOnly] = useState(false);
   const [removedActions, setRemovedActions] = useState<Set<string>>(new Set());
   const [copied, setCopied] = useState(false);
+  const [selected, setSelected] = useState<EvidenceOverride | null>(null);
+  const [figureHop, setFigureHop] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const bundle = byKey.get(account.startsWith("acct-") ? account : "acct-01") ?? byKey.get("acct-01");
   const [removed, setRemoved] = useState<Set<string>>(
@@ -81,6 +137,8 @@ export function Reports({
   const state = triageMap[report.id] ?? { triage: "open" as Triage, note: "" };
   const routes = bundle ? Object.values(bundle.paths).flat() : [];
   const cutEdges = bundle?.sever.edgeCut.edges ?? [];
+  const figureRoute = bundle ? Object.values(bundle.paths)[0]?.[0] : null;
+  const figureLabels = figureRoute?.labels ?? [];
   const fresh = new Date(reportPack.generated) >= new Date(reportPack.fleetGenerated);
   const displayTitle = report.id === "account-deep-dive" ? `${accountShort(account)} — account deep dive` : report.title;
   const displayKicker = report.id === "account-deep-dive" ? `Account report / ${account}` : report.kicker;
@@ -152,7 +210,8 @@ export function Reports({
   const selectReport = (id: string) => {
     setReportId(id);
     setTimelineIndex(0);
-    window.history.replaceState(null, "", `#/reports?report=${id}`);
+    const activeView = window.location.hash.split("?")[0].replace("#/", "") || "overview";
+    window.history.replaceState(null, "", `#/${activeView}?case=1&report=${id}`);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -183,8 +242,8 @@ export function Reports({
 
   const citation = (item: ReportCitation) => {
     const edge = bundle?.edges.find((candidate) => candidate.id === item.edge);
-    onEvidence({
-      kind: "event",
+    const next = {
+      kind: "event" as const,
       title: `${item.edge} / ${edge?.technique ?? item.technique}`,
       subtitle: `${edge?.source ?? item.source} → ${edge?.target ?? item.target}`,
       facts: [
@@ -194,7 +253,32 @@ export function Reports({
         { label: "Report", value: report.title },
       ],
       note: edge?.evidence ?? item.evidence,
-    });
+    };
+    setSelected(next);
+    onEvidence(next);
+  };
+
+  const pickFigure = (index: number) => {
+    setFigureHop(index);
+    setTab("evidence");
+    const edgeId = figureRoute?.edges[index];
+    const edge = bundle?.edges.find((item) => item.id === edgeId);
+    if (edge) {
+      const next = {
+        kind: "route" as const,
+        title: `${edge.id} / ${edge.technique}`,
+        subtitle: `${figureLabels[index]} → ${figureLabels[index + 1] ?? "Administrator"}`,
+        facts: [
+          { label: "Account", value: bundle?.scenario.accountId ?? account },
+          { label: "Technique", value: edge.technique },
+          { label: "Observed", value: edge.observed ? "CloudTrail" : "theoretical" },
+          { label: "Conditional", value: edge.conditional ? "yes" : "no" },
+        ],
+        note: edge.evidence,
+      };
+      setSelected(next);
+      onEvidence(next);
+    }
   };
 
   const casePack = () => {
@@ -243,7 +327,7 @@ export function Reports({
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#/reports?report=${report.id}&account=${account}`);
+      await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#/overview?case=1&report=${report.id}&account=${account}`);
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -253,11 +337,18 @@ export function Reports({
 
   const event = timeline[timelineIndex] ?? timeline[0];
 
+  if (!open) return null;
+
   return (
-    <>
+    <div className={`case-layer ${open ? "is-open" : ""}`}>
+      <button type="button" className="case-scrim" onClick={onClose} aria-label="Close case file" />
+      <section className="case-sheet" role="dialog" aria-modal="true" aria-label="Case file and reports">
+        <button type="button" className="case-close" onClick={onClose} aria-label="Close case file">
+          <Icon name="close" size={18} />
+        </button>
       <section className="view-head reports-head">
         <div>
-          <p className="eyebrow"><span>09</span> Reports / The argument</p>
+          <p className="eyebrow"><span>CASE</span> File / The argument</p>
           <h1>Question. Evidence. <em>Verdict.</em></h1>
           <p className="lede">
             Four generated reports over the combined fleet. Every claim cites an edge, every cited
@@ -329,6 +420,22 @@ export function Reports({
             </div>
           </Panel>
 
+          <Panel title="Selected evidence" meta={selected?.kind ?? "none"}>
+            {selected ? (
+              <div className="case-selected">
+                <b>{selected.title}</b>
+                <em>{selected.subtitle}</em>
+                <dl>
+                  {selected.facts?.map((fact) => <div key={fact.label}><dt>{fact.label}</dt><dd>{fact.value}</dd></div>)}
+                </dl>
+                {selected.note ? <p>{selected.note}</p> : null}
+              </div>
+            ) : (
+              <p className="detail-note">Click a citation or a figure node to pin its evidence here.</p>
+            )}
+          </Panel>
+
+          <div id="report-notes">
           <Panel title="Triage" meta={state.triage}>
             <label className="field-label" htmlFor="report-triage">Status</label>
             <div className="select-wrap">
@@ -353,6 +460,7 @@ export function Reports({
               <span>{saved.length} saved</span>
             </div>
           </Panel>
+          </div>
 
           {saved.length ? (
             <Panel title="Saved investigations" meta="local">
@@ -388,9 +496,34 @@ export function Reports({
         </aside>
 
         <article className="report-article">
+          <ReportFigure
+            labels={figureLabels}
+            cut={remainingWithActions === 0}
+            active={figureHop}
+            onPick={pickFigure}
+          />
+          <div className="case-tabs" role="tablist" aria-label="Case sections">
+            {(["argument", "evidence", "timeline", "simulate", "notes"] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                aria-selected={tab === item}
+                className={tab === item ? "is-active" : undefined}
+                onClick={() => {
+                  setTab(item);
+                  const target = item === "evidence" ? "report-evidence" : item === "timeline" ? "report-timeline" : item === "simulate" ? "report-simulate" : item === "notes" ? "report-notes" : "report-question";
+                  document.getElementById(target)?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
           <header className="report-title">
             <span className="dock-kicker">{displayKicker}</span>
             <h2>{displayTitle}</h2>
+            <p className="report-confidence"><b>Confidence.</b> {report.confidence}</p>
             <p className="report-question" id="report-question"><b>Question.</b> {report.question}</p>
             <p className="report-verdict" id="report-verdict"><b>Verdict.</b> {report.verdict}</p>
             <p className="report-summary">{report.summary}</p>
@@ -425,7 +558,7 @@ export function Reports({
           </nav>
 
           {visibleSections.map((section) => (
-            <section key={section.heading} className="report-section">
+            <section key={section.heading} className="report-section" id={section.heading === "Evidence table" ? "report-evidence" : undefined}>
               <h3>{section.heading}</h3>
               {(section.body ?? []).map((paragraph) => (
                 <p key={paragraph.slice(0, 40)}>{paragraph}</p>
@@ -446,7 +579,7 @@ export function Reports({
           ))}
 
           {report.id === "observed-path" ? (
-            <section className="report-section report-timeline">
+            <section className="report-section report-timeline" id="report-timeline">
               <h3>Timeline scrubber</h3>
               <p>Review sample across four accounts. Observed events are marked; the rest are read-only noise.</p>
               <div className="timeline-filters">
@@ -494,7 +627,7 @@ export function Reports({
           ) : null}
 
           {report.id === "cut-verification" ? (
-            <section className="report-section report-simulator">
+            <section className="report-section report-simulator" id="report-simulate">
               <h3>Cut simulator</h3>
               <p>Remove a cut edge and recount the eight routes. This is a client-side simulation over the committed bundle.</p>
               <div className="cut-sim-grid">
@@ -577,7 +710,8 @@ export function Reports({
           </footer>
         </article>
       </div>
-    </>
+      </section>
+    </div>
   );
 }
 

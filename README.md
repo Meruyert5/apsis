@@ -34,8 +34,9 @@ console you can inspect, step, and sever.
 7. **Blueprint** — read the pipeline, architecture, scope, release state and
    scale run, then the event-horizon plate. The repository is published at
    [github.com/Meruyert5/apsis](https://github.com/Meruyert5/apsis).
-8. **Reports** — read the argument, click a citation, triage it, scrub the
-   observed timeline, remove a cut edge in the simulator and export the case pack.
+8. **Case file** — open the report drawer from the topbar on any view: read the
+   argument, click a citation, triage it, scrub the timeline, remove cut edges and
+   export the case pack.
 
 The full architecture and interaction inventory are in
 [docs/DASHBOARD.md](docs/DASHBOARD.md). The release gate is
@@ -115,7 +116,7 @@ schema/               penumbra.alert/v1 and penumbra.evidence/v1 contracts
 cases/                observed-path case, validated alert, evidence, guardrails
 scripts/              export_fleet.py, export_commands.py, scale checks
 tests/                engine tests and contract tests, standard library only
-console/              React site: nine-view dashboard, generated data, audit tooling
+console/              React site: eight-view dashboard, generated data, audit tooling
 docs/                 design, research, assumptions, deployment, release, scale, screenshots
 ```
 
@@ -158,8 +159,9 @@ python -m apsis scan -s enterprise \
 | `apsis techniques` | List the 18 modelled techniques |
 
 `scan` and `export` also accept `--cloudtrail` to carry observation fields into
-the bundle. The site job in CI runs the accessibility audit across all nine
-views and Lighthouse with accessibility, best-practice and SEO assertions.
+the bundle. The site job in CI runs the accessibility audit across all eight
+views and the case-file drawer, plus Lighthouse with accessibility, best-practice
+and SEO assertions.
 
 
 ### Console
@@ -195,9 +197,9 @@ npm run budget      # JS/CSS/font size ceilings
 
 ## Dashboard
 
-`/` is the dashboard: eight instrument views plus the Reports reading surface over
-the same static export. Each instrument view has a glossy planet scene and a
-wireframe mode; Reports pairs the argument with the evidence dock. One Vite entry, one shell, no
+`/` is the dashboard: eight views over the same static export. Each view has a
+glossy planet scene and a wireframe mode. The **case file** drawer opens over any
+view and pairs the argument with selected evidence. One Vite entry, one shell, no
 legacy console. Every figure carries a `Planets` / `Wire` switch. The register is
 an observatory ledger: warm black and bone, Syne display, Space Grotesk reading,
 IBM Plex Mono telemetry, one accent per view and a cropped celestial body at the
@@ -242,7 +244,7 @@ interaction inventory are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ![Scale: 64 accounts, 1,024 identities and 500,000 overlay events](docs/img/dashboard-scale.png)
 
-![Reports: the argument, citations, triage and case pack](docs/img/dashboard-reports.png)
+![Case file: the report drawer, citation lattice, triage and case pack](docs/img/dashboard-reports.png)
 
 ![Event horizon: the black-hole plate on the Blueprint page](docs/img/dashboard-horizon.png)
 
@@ -317,9 +319,9 @@ and `scripts/check_scale.py`; the Python suite is **118 tests**, and the dashboa
 logic suite is **19**. The full method and limits are in
 [docs/SCALE.md](docs/SCALE.md).
 
-### Reports
+### Case file
 
-The ninth view is the argument layer: **Fleet posture**, **Fleet 01 — account
+The report drawer is the argument layer: **Fleet posture**, **Fleet 01 — account
 deep dive**, **The observed path** and **Cut verification**. Each report follows
 question → method → findings → citations → limits. Every citation is an `eNN`
 edge in the account bundle. The view also carries triage status, an analyst note,
@@ -332,7 +334,8 @@ python -m apsis reports --check   # fail when the argument is stale
 ```
 
 The generated Markdown lives in [`reports/`](reports/), the console pack in
-`console/src/data/reports.json`, and the CI scale job checks both.
+`console/src/data/reports.json`, and the CI scale job checks both. The drawer
+opens from the topbar `Case file` button on every view.
 
 ### Scale is not one number
 
@@ -386,7 +389,7 @@ Details, custom domains, and the CLI steps are in
 ## Scope
 
 The static/demo scope is delivered: combined fleet, 500,000-event overlay, 18
-primitives, survey and minimum cut, nine views, evidence dock, Reports, drift,
+primitives, survey and minimum cut, eight views, evidence dock, case-file drawer, drift,
 CSV, Penumbra/Limen integration, CI scale/report gates and Pages.
 
 There is no open “next / later” promise in this repository. The boundaries are

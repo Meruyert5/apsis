@@ -134,6 +134,12 @@ def _markdown(pack: Dict[str, Any], report: Dict[str, Any]) -> str:
     lines.append("")
     lines.append(f"**Verdict:** {report['verdict']}")
     lines.append("")
+    if report.get("confidence"):
+        lines.append(f"**Confidence:** {report['confidence']}")
+        lines.append("")
+    if report.get("nullHypothesis"):
+        lines.append(f"**Null hypothesis:** {report['nullHypothesis']}")
+        lines.append("")
     lines.append("| Metric | Value |")
     lines.append("| --- | --- |")
     for fact in report["facts"]:
@@ -214,6 +220,44 @@ def generate() -> Dict[str, Any]:
     top_rows = [
         [key, str(survey.scenario.region), str(len(survey.world.identities)), str(routes), str(cut.size)]
         for routes, key, survey, cut, _ in account_rows[:10]
+    ]
+
+    primary_edge_ids = sorted(
+        set(primary_cut.edges)
+        | {int(eid[1:]) for group in primary_routes.values() for route in group for eid in route.edges}
+    )
+    evidence_rows = []
+    attack_counts: Dict[str, int] = {}
+    for index in primary_edge_ids:
+        edge = primary_survey.edges[index]
+        attack_counts[edge.technique] = attack_counts.get(edge.technique, 0) + 1
+        evidence_rows.append([
+            "e%d" % index,
+            edge.technique,
+            "%s → %s" % (primary_survey.label(edge.source), primary_survey.label(edge.target)),
+            ", ".join(edge.actions),
+            "yes" if edge.conditional else "no",
+            "observed" if edge.observed else "theoretical",
+            edge.first_seen or "—",
+        ])
+    attack_rows = []
+    for technique_id, count in sorted(attack_counts.items(), key=lambda item: (-item[1], item[0])):
+        technique = next((item for item in TECHNIQUES if item.id == technique_id), None)
+        if technique:
+            attack_rows.append([technique.mitre, technique.name, "%d edge%s" % (count, "" if count == 1 else "s")])
+    cut_rows = []
+    for index in primary_cut.edges:
+        edge = primary_survey.edges[index]
+        cut_rows.append([
+            "e%d" % index,
+            primary_survey.label(edge.source),
+            primary_survey.label(edge.target),
+            edge.technique,
+            "yes" if edge.observed else "no",
+        ])
+    permission_rows = [
+        [step.action, str(step.edges_removed), str(step.routes_killed)]
+        for step in permission_cut(primary_survey)
     ]
 
     reports = [
@@ -306,6 +350,56 @@ def generate() -> Dict[str, Any]:
             "limits": ["The cut is graph-exact, not a production change plan.", "No write is performed; the simulator is read-only.", "Unmodelled services and controls are outside the proof."],
         },
     ]
+
+    confidence = {
+        "fleet-posture": "high for coverage; medium for prioritisation",
+        "account-deep-dive": "high for the modelled graph",
+        "observed-path": "high for the observed edges; low for the unobserved remainder",
+        "cut-verification": "high for the graph-exact cut",
+    }
+    hypotheses = {
+        "fleet-posture": "If the 64 accounts share the same 16-identity topology, the fleet totals should reconcile exactly to 1,024 identities, 512 routes and 128 cut edges.",
+        "account-deep-dive": "If both mid roles can publish a new version of their own attached policy, the account should contain eight routes and a two-edge cut, not six routes and a larger cut.",
+        "observed-path": "If actor ARN, action family and target agree, the low-role assumption and the mid-role policy write should be observed; read-only noise should not mark an edge.",
+        "cut-verification": "If the two mid-role policy writes are removed, no source should retain a walk to administrator.",
+    }
+    nulls = {
+        "fleet-posture": "The accounts differ in topology, route count or cut size.",
+        "account-deep-dive": "The mid roles are not sources, or the terminal write is not shared, so the cut is larger than two.",
+        "observed-path": "The event stream contains no matching actor/action/target triple, so the route remains theoretical.",
+        "cut-verification": "Removing the two policy writes leaves a surviving route through a different edge.",
+    }
+    for report in reports:
+        report["confidence"] = confidence[report["id"]]
+        report["nullHypothesis"] = nulls[report["id"]]
+        report["sections"].insert(0, {
+            "heading": "Hypothesis",
+            "body": [hypotheses[report["id"]], "Null hypothesis: " + nulls[report["id"]]],
+        })
+        report["sections"].extend([
+            {
+                "heading": "Evidence table",
+                "body": ["Every row is an edge in the acct-01 bundle. `observed` means the CloudTrail overlay matched actor, action family and target; `theoretical` means the graph permits the step but the event stream does not prove it."],
+                "table": {"headers": ["Edge", "Technique", "Source → target", "Actions", "Conditional", "Evidence", "First seen"], "rows": evidence_rows},
+            },
+            {
+                "heading": "Impact",
+                "body": ["A route is not a policy finding. It is a reachable chain of permissions from a credential-holding identity to administrator; the impact is the account authority at the end of that chain."],
+            },
+            {
+                "heading": "Remediation",
+                "body": ["Revoke `iam:CreatePolicyVersion` from both mid-role policies, or isolate the policy platform role. Keep the break-glass administrator isolated; it is not reachable from any route source."],
+                "table": {"headers": ["Permission step", "Edges removed", "Routes killed"], "rows": permission_rows},
+            },
+            {
+                "heading": "Verification",
+                "body": ["Re-run the survey after the cut and confirm zero routes from every identity. The report freshness gate re-runs the fleet and fails if the source hash, Markdown or timeline no longer match."],
+            },
+            {
+                "heading": "ATT&CK",
+                "table": {"headers": ["Technique", "Name", "Edges"], "rows": attack_rows},
+            },
+        ])
 
     for report in reports:
         report["markdown"] = _markdown({}, report)

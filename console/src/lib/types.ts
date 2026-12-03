@@ -180,6 +180,8 @@ export interface AnalystReport {
   kicker: string;
   question: string;
   verdict: string;
+  confidence: string;
+  nullHypothesis: string;
   summary: string;
   facts: Array<{ label: string; value: string }>;
   sections: ReportSection[];

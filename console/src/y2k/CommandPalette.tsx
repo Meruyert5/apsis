@@ -22,6 +22,7 @@ export function CommandPalette({
   setAccount,
   setCommandKey,
   setTechniqueId,
+  openCase,
 }: {
   open: boolean;
   onClose: () => void;
@@ -29,6 +30,7 @@ export function CommandPalette({
   setAccount: (key: string) => void;
   setCommandKey: (key: string) => void;
   setTechniqueId: (id: string) => void;
+  openCase: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
@@ -43,6 +45,14 @@ export function CommandPalette({
       icon: module.id as IconName,
       run: () => navigate(module.id),
     })),
+    {
+      kind: "view" as const,
+      id: "case-file",
+      label: "Case file",
+      meta: "Reports, citations, triage, timeline, cut simulator",
+      icon: "reports" as const,
+      run: openCase,
+    },
     ...fleet.map((account) => ({
       kind: "account" as const,
       id: account.key,
@@ -91,7 +101,7 @@ export function CommandPalette({
           },
         })),
     ),
-  ], [navigate, setAccount, setCommandKey, setTechniqueId]);
+  ], [navigate, setAccount, setCommandKey, setTechniqueId, openCase]);
 
   const results = useMemo(() => {
     const term = query.trim().toLowerCase();

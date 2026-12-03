@@ -3,7 +3,7 @@
 The site is a static Vite build in `console/dist`. It has no server, no runtime
 API, no analytics, and no third-party scripts.
 
-The build has one HTML entry: `dist/index.html`, the nine-view dashboard.
+The build has one HTML entry: `dist/index.html`, the eight-view dashboard.
 
 ## GitHub Pages
 
