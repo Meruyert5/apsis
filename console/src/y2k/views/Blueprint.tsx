@@ -236,7 +236,7 @@ export function Blueprint({
             <tbody>
               <tr>
                 <td><b>Penumbra</b></td>
-                <td>9,224 curated + 494,004 scale</td>
+                <td>494,254 total (494,004 + 250)</td>
                 <td>events</td>
               </tr>
               <tr>
