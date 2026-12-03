@@ -54,15 +54,15 @@ Apsis proves the route, Penumbra proves the response.
 
 ## Limen → Penumbra
 
-Limen emits an additive v1.1 handoff. Penumbra ingested it at commit `8066029`,
+Limen emits an additive v1.1 handoff. Penumbra ingested it at commit `68cad2b`,
 alongside the Apsis v1 contract. The two handoffs are additive: adding Limen's
 normalized events does not change the Apsis alert/evidence shape, and **Apsis v1
 remains valid**.
 
 ## Detections
 
-Penumbra's cloud corpus is now **9,224 events across 34 scenarios**. All three
-cloud detections fire, including CLOUD-003 (CloudTrail tampering via
+Penumbra's main run is now **494,254 total events** (494,004 baseline plus 250
+scenario events) across 34 scenarios. All three cloud detections fire, including CLOUD-003 (CloudTrail tampering via
 `StopLogging`, `DeleteTrail` or `UpdateTrail`). The earlier observation that
 CLOUD-003 was `not_exercised` no longer applies.
 
@@ -95,9 +95,9 @@ the account.
 ## Scale
 
 The three projects measure scale in different units. Penumbra now processes
-**503,228 events** — 9,224 curated plus a 494,004-event scale run. Apsis has a
-1,024-identity / 512-route fleet with a 500,000-event CloudTrail stream. Limen
-has 493,620 normalized events, 35 captures, 12 rules and 184 tests. These are not
+**494,254 total events** — a 494,004-event baseline plus 250 scenario events.
+Apsis has a 1,024-identity / 512-route fleet with a 500,000-event CloudTrail
+stream. Limen has 493,620 normalized events, 35 captures, 12 rules and 188 tests.
 a ranking. Apsis's method and limits are in [SCALE.md](SCALE.md), and the
 comparison table is repeated in the README.
 

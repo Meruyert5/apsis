@@ -338,7 +338,7 @@ The generated Markdown lives in [`reports/`](reports/), the console pack in
 
 | Project | Scale | Unit |
 | --- | --- | --- |
-| [Penumbra](https://github.com/Meruyert5/penumbra) | 503,228 events (9,224 curated + 494,004 scale) | detection events |
+| [Penumbra](https://github.com/Meruyert5/penumbra) | 494,254 total events (494,004 baseline + 250 scenario) | detection events |
 | **Apsis** | 1,024 identities / 512 routes / 500,000 CloudTrail events | graph identities, routes, raw events |
 | [Limen](https://github.com/Meruyert5/limen) | 493,620 normalized events | normalized log events |
 
