@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import { CommandPalette } from "./CommandPalette";
-import { EvidenceDock } from "./EvidenceDock";
-import type { EvidenceOverride } from "./EvidenceDock";
 import {
   commands,
   modules,
@@ -42,7 +40,6 @@ function readCaseParam(): boolean {
 export function App() {
   const [view, setView] = useState<ViewId>(readView);
   const [account, setAccountKey] = useState(() => readAccountParam() ?? "acct-01");
-  const [evidence, setEvidence] = useState<EvidenceOverride | null>(null);
   const [caseOpen, setCaseOpen] = useState(readCaseParam);
   const [commandKey, setCommandKey] = useState(commands[0]?.key ?? "");
   const [techniqueId, setTechniqueId] = useState(techniqueRows[0]?.id ?? "");
@@ -60,61 +57,6 @@ export function App() {
   const [palette, setPalette] = useState(false);
   const [note, setNote] = useState("");
   const timer = useRef<number | undefined>(undefined);
-
-  useEffect(() => {
-    if (view === "drift") {
-      setEvidence({
-        kind: "event",
-        title: "Drift sample",
-        subtitle: "CI/CD before → after",
-        facts: [
-          { label: "New routes", value: "2" },
-          { label: "New edges", value: "1" },
-          { label: "Closed", value: "0" },
-          { label: "Status", value: "worsened" },
-        ],
-        note: "The sixteen-account fixture is retained for regression and for a real before/after diff. The main fleet corpus opens on Overview and Survey.",
-      });
-    } else if (view !== "path" && view !== "atlas") {
-      setEvidence(null);
-    }
-  }, [view]);
-
-  useEffect(() => {
-    if (view === "extensions") {
-      const technique = techniqueRows.find((row) => row.id === techniqueId);
-      if (technique) {
-        setEvidence({
-          kind: "contract",
-          title: technique.name,
-          subtitle: `${technique.id} / ${technique.category}`,
-          facts: [
-            { label: "Severity", value: technique.severity },
-            { label: "MITRE", value: technique.mitre },
-            { label: "Accounts", value: String(technique.accounts) },
-            { label: "Edges", value: String(technique.edges) },
-          ],
-          note: technique.fix,
-        });
-      }
-    } else if (view === "commands") {
-      const record = commands.find((item) => item.key === commandKey) ?? commands[0];
-      if (record) {
-        setEvidence({
-          kind: "event",
-          title: record.command,
-          subtitle: `${record.verb} / ${record.format}`,
-          facts: [
-            { label: "Scenario", value: record.scenario ?? "all" },
-            { label: "Format", value: record.format },
-            { label: "Runs", value: String(commands.length) },
-            { label: "Writes", value: "0" },
-          ],
-          note: "Recorded output from the engine. Nothing executes in the browser.",
-        });
-      }
-    }
-  }, [view, techniqueId, commandKey]);
 
   useEffect(() => {
     const onHash = () => {
@@ -197,7 +139,6 @@ export function App() {
 
   const setAccount = (key: string) => {
     setAccountKey(key);
-    setEvidence(null);
     const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
     query.set("account", key);
     window.history.replaceState(null, "", `#/${view}?${query.toString()}`);
@@ -326,7 +267,6 @@ export function App() {
                 motion={motion}
                 notify={notify}
                 navigate={navigate}
-                onEvidence={setEvidence}
               />
             ) : null}
             {view === "atlas" ? <Atlas account={account} setAccount={setAccount} motion={motion} navigate={navigate} /> : null}
@@ -352,12 +292,6 @@ export function App() {
             {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
           </main>
 
-          <EvidenceDock
-            account={account}
-            override={evidence}
-            navigate={navigate}
-            onClear={() => setEvidence(null)}
-          />
         </div>
 
         <footer className="app-foot">
@@ -370,8 +304,6 @@ export function App() {
       <CaseDrawer
         open={caseOpen}
         onClose={closeCase}
-        navigate={navigate}
-        onEvidence={setEvidence}
         account={account}
         setAccount={setAccount}
       />

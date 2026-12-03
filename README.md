@@ -34,9 +34,9 @@ console you can inspect, step, and sever.
 7. **Blueprint** — read the pipeline, architecture, scope, release state and
    scale run, then the event-horizon plate. The repository is published at
    [github.com/Meruyert5/apsis](https://github.com/Meruyert5/apsis).
-8. **Case file** — open the report drawer from the topbar on any view: read the
-   argument, click a citation, triage it, scrub the timeline, remove cut edges and
-   export the case pack.
+8. **Case file** - open the full-screen case workspace from the topbar on any
+   view: read the argument, click a citation, triage it, scrub the timeline,
+   remove cut edges and export the case pack.
 
 The full architecture and interaction inventory are in
 [docs/DASHBOARD.md](docs/DASHBOARD.md). The release gate is
@@ -160,8 +160,8 @@ python -m apsis scan -s enterprise \
 
 `scan` and `export` also accept `--cloudtrail` to carry observation fields into
 the bundle. The site job in CI runs the accessibility audit across all eight
-views and the case-file drawer, plus Lighthouse with accessibility, best-practice
-and SEO assertions.
+views and the case-file workspace, plus Lighthouse with accessibility,
+best-practice and SEO assertions.
 
 
 ### Console
@@ -198,8 +198,8 @@ npm run budget      # JS/CSS/font size ceilings
 ## Dashboard
 
 `/` is the dashboard: eight views over the same static export. Each view has a
-glossy planet scene and a wireframe mode. The **case file** drawer opens over any
-view and pairs the argument with selected evidence. One Vite entry, one shell, no
+glossy planet scene and a wireframe mode. The **case file** opens full-screen
+over any view and pairs the argument with selected evidence. One Vite entry, one shell, no
 legacy console. Every figure carries a `Planets` / `Wire` switch. The register is
 an observatory ledger: warm black and bone, Syne display, Space Grotesk reading,
 IBM Plex Mono telemetry, one accent per view and a cropped celestial body at the
@@ -244,7 +244,7 @@ interaction inventory are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ![Scale: 64 accounts, 1,024 identities and 500,000 overlay events](docs/img/dashboard-scale.png)
 
-![Case file: the report drawer, citation lattice, triage and case pack](docs/img/dashboard-reports.png)
+![Case file: the full-screen report workspace, citation lattice, triage and case pack](docs/img/dashboard-reports.png)
 
 ![Event horizon: the black-hole plate on the Blueprint page](docs/img/dashboard-horizon.png)
 
@@ -321,12 +321,12 @@ logic suite is **19**. The full method and limits are in
 
 ### Case file
 
-The report drawer is the argument layer: **Fleet posture**, **Fleet 01 — account
-deep dive**, **The observed path** and **Cut verification**. Each report follows
-question → method → findings → citations → limits. Every citation is an `eNN`
-edge in the account bundle. The view also carries triage status, an analyst note,
-saved investigations, a CloudTrail timeline scrubber, a cut simulator, Markdown
-export, a JSON case pack and print.
+The full-screen case workspace is the argument layer: **Fleet posture**,
+**Fleet 01 — account deep dive**, **The observed path** and **Cut
+verification**. Each report follows question → method → findings → citations →
+limits. Every citation is an `eNN` edge in the account bundle. The workspace also
+carries triage status, an analyst note, saved investigations, a CloudTrail
+timeline scrubber, a cut simulator, Markdown export, a JSON case pack and print.
 
 ```bash
 python -m apsis reports --write   # regenerate reports/ and reports.json
@@ -334,7 +334,7 @@ python -m apsis reports --check   # fail when the argument is stale
 ```
 
 The generated Markdown lives in [`reports/`](reports/), the console pack in
-`console/src/data/reports.json`, and the CI scale job checks both. The drawer
+`console/src/data/reports.json`, and the CI scale job checks both. The workspace
 opens from the topbar `Case file` button on every view.
 
 ### Scale is not one number
@@ -389,8 +389,8 @@ Details, custom domains, and the CLI steps are in
 ## Scope
 
 The static/demo scope is delivered: combined fleet, 500,000-event overlay, 18
-primitives, survey and minimum cut, eight views, evidence dock, case-file drawer, drift,
-CSV, Penumbra/Limen integration, CI scale/report gates and Pages.
+primitives, survey and minimum cut, eight views, the full-screen case workspace,
+drift, CSV, Penumbra/Limen integration, CI scale/report gates and Pages.
 
 There is no open “next / later” promise in this repository. The boundaries are
 explicit:

@@ -9,7 +9,6 @@ import {
   techniqueRows,
 } from "../model";
 import type { ViewId } from "../model";
-import type { EvidenceOverride } from "../EvidenceDock";
 import { Chip, FigurePanel, Icon, Panel } from "../ui";
 
 function readPathParam(name: string): string | null {
@@ -23,14 +22,12 @@ export function PathMap({
   motion,
   notify,
   navigate,
-  onEvidence,
 }: {
   account: string;
   setAccount: (key: string) => void;
   motion: boolean;
   notify: (message: string) => void;
   navigate: (view: ViewId) => void;
-  onEvidence: (evidence: EvidenceOverride | null) => void;
 }) {
   const bundle = byKey.get(account) ?? showcase;
   const groups = routeGroups.get(account) ?? [];
@@ -136,19 +133,6 @@ export function PathMap({
     setCut(false);
     setActive(index);
     syncPath(sourceId, index);
-    const hop = route.steps[Math.min(index, route.steps.length - 1)];
-    onEvidence({
-      kind: "route",
-      title: labels[index] ?? "Route hop",
-      subtitle: `${index + 1} / ${labels.length} · ${hop?.name ?? "hop"}`,
-      facts: [
-        { label: "Technique", value: hop?.technique ?? "—" },
-        { label: "MITRE", value: hop?.mitre ?? "—" },
-        { label: "Observed", value: hop?.observed ? "CloudTrail" : "theoretical" },
-      ],
-      route: labels,
-      note: hop?.evidence ?? "",
-    });
   };
 
   const toggleCut = () => {
@@ -156,22 +140,6 @@ export function PathMap({
     setCut(next);
     setPlaying(false);
     setActive(next ? last : 0);
-    if (next) {
-      onEvidence({
-        kind: "cut",
-        title: "Minimum cut applied",
-        subtitle: `${bundle.sever.edgeCut.edges.length} edges cut · route closed`,
-        facts: [
-          { label: "Routes before", value: String(bundle.stats.routes) },
-          { label: "Routes after", value: "0" },
-          { label: "Writes", value: "0" },
-        ],
-        route: labels,
-        note: "Re-running the survey from every identity returns no walk to an administrator.",
-      });
-    } else {
-      onEvidence(null);
-    }
     notify(next ? "Minimum cut applied · route closed" : "Route restored · read-only");
   };
 
@@ -236,7 +204,7 @@ export function PathMap({
               ))}
             </select>
           </label>
-          <span className="path-toolbar-meta">{group?.routes.length ?? 0} walks / {bundle.scenario.region}</span>
+          <span className="path-toolbar-meta">{group?.routes.length ?? 0} {(group?.routes.length ?? 0) === 1 ? "walk" : "walks"} / {bundle.scenario.region}</span>
         </div>
 
         <section className="path-stage">

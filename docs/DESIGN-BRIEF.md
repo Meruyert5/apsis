@@ -49,12 +49,11 @@ metadata.
 ## Grid and shell
 
 - 12 columns, 24px gutters, 8px baseline.
-- Desktop: 208px rail, a flexible instrument, a 318px persistent evidence dock.
-- 768px: dock moves below the instrument; 390px: single column, dock becomes a
-  compact evidence section.
-- 1px hairlines, 1–3px radii, no shadows, no glass, no background ribbons.
-- One primary instrument per view. The evidence dock answers: what is selected,
-  what proves it, what would change it?
+- Desktop: 208px rail and a full-width instrument; the case file opens full-screen.
+- 768px and 390px: single-column reading; report tabs wrap and facts stack.
+- 1px hairlines, 1-3px radii, no shadows, no glass, no background ribbons.
+- One primary instrument per view. The case file answers: what is selected, what
+  proves it, what would change it?
 
 ## Mark
 

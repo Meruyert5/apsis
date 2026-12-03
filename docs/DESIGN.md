@@ -25,8 +25,9 @@ each carry two instruments: a glossy planet scene and a wireframe schematic.
 | Extensions | Ringed planet + 18 moons | Bloom | Primitives, coverage, contracts, case |
 | Blueprint | Orbital planes + event horizon | Stack | Architecture, scope and release |
 
-The case file is a figure-bearing drawer over any view: report map on the left,
-generated argument in the centre, selected evidence beside it.
+The case file is a full-screen, figure-bearing workspace over any view: report
+tabs across the top, the generated argument in the centre, and selected evidence
+inside the Evidence tab.
 
 In wire mode every scene is drawn in the view accent rather than a shared
 periwinkle: cyan on Overview, mint on Survey and Commands, amber on Path map and
@@ -97,14 +98,15 @@ Scale: 17px body, 18px lede, 38-54px view titles, 64-116px wordmark,
 ## Surface and geometry
 
 - Sharp 1-3px panels and controls, 0px tags. No glass, no blur, no card grid.
-- Matte `#0C0E12` instrument and evidence dock over `#08090B`; 1px bone at 10%.
-- The rail is fixed at 208px; the workspace is instrument + 318px evidence dock.
+- Matte `#0C0E12` instrument surfaces over `#08090B`; 1px bone at 10%.
+- The rail is fixed at 208px; the workspace is one full-width instrument. The
+  case file opens full-screen so the argument is never squeezed into a side dock.
 - One accent per view marks selection, live state and the cut. Severity is a
   label plus weight, not a second rainbow.
 - Texture: an 88px survey grid and two faint stratum lines. No scanlines, grain,
   ribbon, aurora or CRT layer.
-- View actions sit under the lede; the evidence dock is sticky on desktop and
-  moves below the instrument at 1000px.
+- View actions sit under the lede. Selected evidence lives inside the case file,
+  not in a persistent side dock.
 
 ## Mark
 

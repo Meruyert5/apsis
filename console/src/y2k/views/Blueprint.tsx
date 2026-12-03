@@ -139,7 +139,7 @@ export function Blueprint({
               <li><b>Condition evaluation</b><span>String, ARN, Bool, IP, date and numeric operators; unknown guards stay conditional.</span></li>
               <li><b>Resource policies</b><span>Principal, Allow and Deny evaluation for resource-based policies.</span></li>
               <li><b>Drift + CSV</b><span>Route-aware snapshot comparison and a per-edge CSV ledger.</span></li>
-              <li><b>CI gate</b><span>All eight views and the case drawer at 1440/768/390 plus Lighthouse accessibility, best practices and SEO.</span></li>
+              <li><b>CI gate</b><span>All eight views and the full-screen case file at 1440/768/390 plus Lighthouse accessibility, best practices and SEO.</span></li>
             </ul>
           </Panel>
         </div>
@@ -147,7 +147,7 @@ export function Blueprint({
         <Panel title="Release state" meta={generatedLabel}>
           <div className="release-state">
             <span className="release-mark"><Icon name="check" size={20} /></span>
-            <div><b>Live — published to GitHub Pages</b><p>The repository is public, <code>main</code> is pushed, and the pages workflow deploys the console on every push. The engine, eight views, the case-file drawer and the Penumbra handoff are complete.</p></div>
+            <div><b>Live — published to GitHub Pages</b><p>The repository is public, <code>main</code> is pushed, and the pages workflow deploys the console on every push. The engine, eight views, the full-screen case file and the Penumbra handoff are complete.</p></div>
           </div>
           <ul className="check-list">
             {CHECKS.map((check) => (
@@ -288,7 +288,7 @@ export function Blueprint({
         <Panel title="Scope" meta="delivered / boundaries">
           <div className="roadmap">
             <div><span>Delivered</span>{roadmap.now.map((item) => <p key={item}>{item}</p>)}</div>
-            <div><span>Out of scope</span>{roadmap.boundaries.map((item) => <p key={item}>{item}</p>)}</div>
+            <div><span>Boundaries</span>{roadmap.boundaries.map((item) => <p key={item}>{item}</p>)}</div>
           </div>
         </Panel>
       </div>

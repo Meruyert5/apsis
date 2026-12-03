@@ -38,7 +38,7 @@ $env:BASE_URL='http://localhost:4180/'; npm run audit
 Expected: build pass, 19/19 logic tests, 118/118 Python tests, contracts valid, the
 ship budget within its JS/CSS/font limits, and no contrast, heading,
 control-name, target-size or overflow findings across all eight views and the case
-drawer at 1440, 768 and 390.
+workspace at 1440, 768 and 390.
 
 ## Repository metadata
 
@@ -47,7 +47,7 @@ Use these exact values so the repository, the package and the site agree.
 | Field | Value |
 | --- | --- |
 | Owner / name | `Meruyert5/apsis` |
-| Description | `Route-based AWS IAM escalation analysis with an eight-view console and case-file report drawer` |
+| Description | `Route-based AWS IAM escalation analysis with an eight-view console and a full-screen case file` |
 | Homepage | `https://meruyert5.github.io/apsis/` |
 | Topics | `aws`, `iam`, `security`, `privilege-escalation`, `graph`, `minimum-cut`, `cloudtrail`, `react`, `threejs` |
 | Default branch | `main` |
@@ -61,7 +61,7 @@ Completed on 19 November 2026. For reference, the repository was created and
 ```bash
 gh repo create Meruyert5/apsis \
   --public \
-  --description "Route-based AWS IAM escalation analysis with an eight-view console and case-file report drawer" \
+  --description "Route-based AWS IAM escalation analysis with an eight-view console and a full-screen case file" \
   --homepage "https://meruyert5.github.io/apsis/"
 
 git push -u origin main
@@ -102,8 +102,8 @@ Verified on 19 November 2026:
   hole and the Blueprint event horizon were checked locally at release time.
 - Blueprint's Scale panel shows 64 accounts, 1,024 identities, 512 routes,
   128 cut edges and 500,000 overlay events from `console/src/data/scale.json`.
-- The case-file drawer shows four reports, 15 cited edges, triage, timeline scrubber,
-  cut simulator and case-pack export; `python -m apsis reports --check` passes.
+- The full-screen case file shows four reports, 15 cited edges, triage, timeline
+  scrubber, cut simulator and case-pack export; `python -m apsis reports --check` passes.
 - Reduced motion stops CSS animation and the 3D clock.
 - The Penumbra handoff is present at `detection-lab/integrations/apsis/` in the
   Penumbra repository.

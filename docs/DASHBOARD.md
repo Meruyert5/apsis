@@ -81,7 +81,7 @@ stay square; the only soft element is the floating glass topbar.
   target and technique, then re-derive added and lost routes.
 - **CSV ledger** - `apsis ledger -s <fixture>` writes one row per route edge;
   Survey can download the same ledger from the browser.
-- **CI gate** - the site workflow audits all eight views and the case drawer at 1440, 768 and 390, runs
+- **CI gate** - the site workflow audits all eight views and the full-screen case file at 1440, 768 and 390, runs
   Lighthouse with accessibility, best-practice and SEO assertions, and enforces
   the JS/CSS/font budget. The performance score is a warning, not an error,
   because the instruments are WebGL.
@@ -151,9 +151,8 @@ above; see [SCALE.md](SCALE.md).
 - `Figure3D.tsx` - one renderer over nine variants, each with a planet scene and
   a wireframe builder. State (active hop, cut, focus body) is passed through a
   ref so scenes update without remounting.
-- `EvidenceDock.tsx` - the persistent selected-account, route and cut dock.
-- `views/CaseDrawer.tsx` - the report map, reading pane, citation lattice,
-  triage, timeline scrubber, cut simulator and case-pack export.
+- `views/CaseDrawer.tsx` - the full-screen case workspace: report tabs, reading
+  pane, citation lattice, triage, timeline scrubber, cut simulator and case-pack export.
 - `views/*` — one file per view.
 
 ## Interaction inventory
@@ -173,8 +172,8 @@ above; see [SCALE.md](SCALE.md).
   coverage matrix (18 × 16 = 288 cells), gaps toggle, contracts, alert sample,
   case study.
 - Blueprint: pipeline stage selection, release checklist, architecture flow,
-  module map, scope and open items.
-- Case file drawer: report map, question/verdict reading pane, citation lattice,
+  module map, delivered scope and boundaries.
+- Case file workspace: report tabs, question/verdict reading pane, citation lattice,
   selected evidence, triage and analyst note, saved investigations, timeline
   scrubber, cut simulator, Markdown / JSON case-pack export and print.
 - Global: command palette, motion pause, fullscreen on every figure, soft panel
@@ -206,7 +205,7 @@ The Vite build emits `dist/index.html`; the Pages workflow publishes `dist/`.
 Last verification: build pass; 19/19 logic tests; 118/118 Python tests (contracts,
 conditions, import, overlay, ledger, the 64-account scale tier and the report pack included);
 contracts valid against both schemas; no horizontal overflow on any of the eight
-views or the case drawer at 390, 768 or 1440 (a dedicated text-overflow scan); the audit gate reports no
+views or the case workspace at 390, 768 or 1440 (a dedicated text-overflow scan); the audit gate reports no
 contrast, heading, unnamed-control, small-target or overflow failures across all
 views; the ship budget passes (3.53MB JS, 122KB CSS, 93KB fonts); Lighthouse
 accessibility, best practices and SEO pass; fullscreen (planet, wireframe and
