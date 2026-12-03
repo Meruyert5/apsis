@@ -1,7 +1,7 @@
 # Fleet dashboard
 
 The dashboard at `/` is the single Vite entry. It reads the static Apsis export
-and renders eight views, each with a glossy planet scene and a wireframe
+and renders nine views, each with a glossy planet scene and a wireframe
 instrument. A `Planets` / `Wire` switch on every figure changes the language
 without changing the data, the camera or the interactions. Every wire scene is
 tinted to the view accent, so the schematic changes colour with the page.
@@ -18,6 +18,7 @@ tinted to the view accent, so the schematic changes colour with the page.
 | 06 | Commands | What did the engine actually run? | Dark core, data ring, beam, ten moons | Monolith + scan plane |
 | 07 | Extensions | Which primitives, coverage, contracts and cases exist? | Ringed planet with 18 moons | Six rings + 18 nodes |
 | 08 | Blueprint | What is the whole system and is it ready? | Planet with five orbital planes, plus the event-horizon plate | Five stacked layers |
+| 09 | Reports | What is the full argument, with citations? | No figure; report reading pane + evidence dock | — |
 
 Each figure supports drag, scroll zoom, double-click reset, a **fullscreen**
 toggle and a reduced-motion path. If WebGL is unavailable, a `2D` SVG board
@@ -80,7 +81,7 @@ stay square; the only soft element is the floating glass topbar.
   target and technique, then re-derive added and lost routes.
 - **CSV ledger** - `apsis ledger -s <fixture>` writes one row per route edge;
   Survey can download the same ledger from the browser.
-- **CI gate** - the site workflow audits all eight views at 1440, 768 and 390, runs
+- **CI gate** - the site workflow audits all nine views at 1440, 768 and 390, runs
   Lighthouse with accessibility, best-practice and SEO assertions, and enforces
   the JS/CSS/font budget. The performance score is a warning, not an error,
   because the instruments are WebGL.
@@ -120,6 +121,8 @@ and eighteen nodes; Horizon draws the disk and the photon ring.
 - `console/src/data/fleet/*.json` — one compact graph bundle per fleet account.
 - `console/src/data/index.json` — the sixteen-account regression fixture.
 - `console/src/data/scale.json` — the committed 64-account reference run.
+- `console/src/data/reports.json` — four generated analyst reports, citations and timeline sample.
+- `console/src/lib/reports.ts` — typed access to the report pack.
 - `console/src/lib/scale.ts` — typed access to the scale snapshot.
 - `console/src/y2k/model.ts` — fleet rows, route groups, technique stats,
   coverage cells, case study, contracts, pipeline and roadmap.
@@ -149,6 +152,8 @@ above; see [SCALE.md](SCALE.md).
   a wireframe builder. State (active hop, cut, focus body) is passed through a
   ref so scenes update without remounting.
 - `EvidenceDock.tsx` - the persistent selected-account, route and cut dock.
+- `views/Reports.tsx` - the report map, reading pane, triage, timeline scrubber,
+  cut simulator, case-pack export and citation drawer.
 - `views/*` — one file per view.
 
 ## Interaction inventory
@@ -169,6 +174,9 @@ above; see [SCALE.md](SCALE.md).
   case study.
 - Blueprint: pipeline stage selection, release checklist, architecture flow,
   module map, roadmap, open items.
+- Reports: report map, question/verdict reading pane, citation drawer, triage and
+  analyst note, saved investigations, timeline scrubber, cut simulator, Markdown
+  / JSON case-pack export and print.
 - Global: command palette, motion pause, fullscreen on every figure, soft panel
   geometry, hash deep links, toast feedback, hover glow on panels and cards.
 
@@ -195,12 +203,12 @@ python -m unittest discover -s tests -v
 
 The Vite build emits `dist/index.html`; the Pages workflow publishes `dist/`.
 
-Last verification: build pass; 14/14 logic tests; 109/109 Python tests (contracts,
-conditions, import, overlay, ledger and the 64-account scale tier included);
-contracts valid against both schemas; no horizontal overflow on any of the eight
+Last verification: build pass; 18/18 logic tests; 117/117 Python tests (contracts,
+conditions, import, overlay, ledger, the 64-account scale tier and the report pack included);
+contracts valid against both schemas; no horizontal overflow on any of the nine
 views at 390, 768 or 1440 (a dedicated text-overflow scan); the audit gate reports no
 contrast, heading, unnamed-control, small-target or overflow failures across all
-views; the ship budget passes (3.44MB JS, 108KB CSS, 93KB fonts); Lighthouse
+views; the ship budget passes (3.49MB JS, 115KB CSS, 93KB fonts); Lighthouse
 accessibility, best practices and SEO pass; fullscreen (planet, wireframe and
 2D), Escape-close, portrait fit and body picking verified in the browser. The
 audit's 14px floor

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { accountShort, bundles } from "../lib/data";
 import { commands, fleet, modules, scenarioTitle, techniqueRows } from "./model";
 import { Icon } from "./ui";
 import type { IconName } from "./ui";
 
-type ItemKind = "view" | "account" | "command" | "technique";
+type ItemKind = "view" | "account" | "command" | "technique" | "identity";
 
 interface Item {
   kind: ItemKind;
@@ -75,6 +76,21 @@ export function CommandPalette({
         navigate("extensions");
       },
     })),
+    ...bundles.flatMap(({ key, bundle }) =>
+      bundle.nodes
+        .filter((node) => node.kind === "user" || node.kind === "role" || node.kind === "group")
+        .map((node) => ({
+          kind: "identity" as const,
+          id: `${key}:${node.id}`,
+          label: node.label,
+          meta: `${accountShort(key)} · ${node.kind} · ${node.id}`,
+          icon: "atlas" as const,
+          run: () => {
+            setAccount(key);
+            navigate("atlas");
+          },
+        })),
+    ),
   ], [navigate, setAccount, setCommandKey, setTechniqueId]);
 
   const results = useMemo(() => {
@@ -157,8 +173,8 @@ export function CommandPalette({
             ref={inputRef}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Jump to a view, account, command or technique…"
-            aria-label="Search views, accounts, commands and techniques"
+            placeholder="Jump to a view, account, identity, command or technique…"
+            aria-label="Search views, accounts, identities, commands and techniques"
           />
           <kbd>esc</kbd>
         </div>

@@ -25,6 +25,9 @@ each carry two instruments: a glossy planet scene and a wireframe schematic.
 | Extensions | Ringed planet + 18 moons | Bloom | Primitives, coverage, contracts, case |
 | Blueprint | Orbital planes + event horizon | Stack | Architecture, roadmap and release |
 
+Reports is a ninth, figure-free reading surface: report map on the left, generated
+argument in the centre, evidence dock on the right.
+
 In wire mode every scene is drawn in the view accent rather than a shared
 periwinkle: cyan on Overview, mint on Survey and Commands, amber on Path map and
 Blueprint, violet on Atlas and Extensions, rose on Drift. `palette.base` holds the
@@ -138,5 +141,5 @@ Motion explains state, never decorates a static claim:
 - Semantic headings, labelled controls, `aria-current`, `aria-pressed`,
   `aria-expanded`, table captions and focus-visible rings.
 - Full-screen and 2D fallbacks are keyboard operable.
-- Contrast, target size and overflow are gated across all eight views at 1440
+- Contrast, target size and overflow are gated across all nine views at 1440
   and 390. Lighthouse gates accessibility, best practices and SEO.

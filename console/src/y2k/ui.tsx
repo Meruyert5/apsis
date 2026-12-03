@@ -11,6 +11,8 @@ export type IconName =
   | "commands"
   | "extensions"
   | "blueprint"
+  | "reports"
+  | "download"
   | "search"
   | "menu"
   | "close"
@@ -139,6 +141,15 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
       );
     case "star":
       return <svg {...common}><path d="M8 1.5 9.5 6.5 14.5 8 9.5 9.5 8 14.5 6.5 9.5 1.5 8 6.5 6.5z" fill="currentColor" stroke="none" /></svg>;
+    case "reports":
+      return (
+        <svg {...common}>
+          <path d="M3 2.5h7l3 3V13.5H3z" />
+          <path d="M10 2.5v3h3M5 8h6M5 10.5h6" />
+        </svg>
+      );
+    case "download":
+      return <svg {...common}><path d="M8 2v8M5 7l3 3 3-3M2.5 13.5h11" /></svg>;
     default:
       return <svg {...common}><path d="m5 3 5 5-5 5" /></svg>;
   }

@@ -17,6 +17,7 @@ import { Drift } from "./views/Drift";
 import { Extensions } from "./views/Extensions";
 import { Overview } from "./views/Overview";
 import { PathMap } from "./views/PathMap";
+import { Reports } from "./views/Reports";
 import { Survey } from "./views/Survey";
 import { Barcode, Icon } from "./ui";
 import type { IconName } from "./ui";
@@ -28,9 +29,14 @@ function readView(): ViewId {
   return VIEW_IDS.has(raw) ? (raw as ViewId) : "overview";
 }
 
+function readAccountParam(): string | null {
+  const query = window.location.hash.split("?")[1] ?? "";
+  return new URLSearchParams(query).get("account");
+}
+
 export function App() {
   const [view, setView] = useState<ViewId>(readView);
-  const [account, setAccountKey] = useState("acct-01");
+  const [account, setAccountKey] = useState(() => readAccountParam() ?? "acct-01");
   const [evidence, setEvidence] = useState<EvidenceOverride | null>(null);
   const [commandKey, setCommandKey] = useState(commands[0]?.key ?? "");
   const [techniqueId, setTechniqueId] = useState(techniqueRows[0]?.id ?? "");
@@ -105,9 +111,12 @@ export function App() {
   }, [view, techniqueId, commandKey]);
 
   useEffect(() => {
-    const onHash = () => setView(readView());
-    window.addEventListener("hashchange", onHash);
-    window.addEventListener("popstate", onHash);
+    const onHash = () => {
+      setView(readView());
+      const nextAccount = readAccountParam();
+      if (nextAccount) setAccountKey(nextAccount);
+    };
+    window.addEventListener("hashchange", onHash);    window.addEventListener("popstate", onHash);
     return () => {
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("popstate", onHash);
@@ -164,6 +173,9 @@ export function App() {
   const setAccount = (key: string) => {
     setAccountKey(key);
     setEvidence(null);
+    const query = new URLSearchParams(window.location.hash.split("?")[1] ?? "");
+    query.set("account", key);
+    window.history.replaceState(null, "", `#/${view}?${query.toString()}`);
   };
 
   const pickAccount = (key: string) => {
@@ -309,6 +321,7 @@ export function App() {
               />
             ) : null}
             {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
+            {view === "reports" ? <Reports navigate={navigate} onEvidence={setEvidence} /> : null}
           </main>
 
           <EvidenceDock

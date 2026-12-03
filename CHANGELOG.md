@@ -11,8 +11,14 @@
   a matte observatory shell, and a severed-orbit mark replace the card grid,
   sparkle icon and noisy background layers. The curated sixteen-account fixture
   remains the regression boundary.
-- The Python suite is 109 tests, including the combined-fleet corpus; the
-  dashboard logic suite is 14.
+- The Python suite is 117 tests, including the combined-fleet and report corpora;
+  the dashboard logic suite is 18.
+- Add the ninth view, Reports: four generated reports (fleet posture, account
+  deep-dive, observed path, cut verification), a report map and reading pane,
+  edge citations in the evidence dock, triage and analyst notes, saved
+  investigations, a CloudTrail timeline scrubber, a cut simulator, Markdown/JSON
+  case-pack export and print. `apsis reports --write/--check` regenerates and
+  validates the reports and their source hash; CI checks them.
 - The fleet-scale tier: 64 accounts, 1,024 identities, 1,664 edges, 512 routes,
   128 cut edges and all 18 primitives. A 500,000-event gzipped CloudTrail stream
   carries one known observed walk. The overlay streams events and indexes

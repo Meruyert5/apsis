@@ -148,3 +148,42 @@ test("the curated sixteen-account fixture remains the regression boundary", () =
   assert.equal(index.totals.routes, 144);
   assert.equal(index.scenarios.length, 16);
 });
+
+const reports = data("reports.json");
+
+test("the report pack is a four-report argument", () => {
+  assert.equal(reports.totals.reports, 4);
+  assert.deepEqual(
+    new Set(reports.reports.map((report: { id: string }) => report.id)),
+    new Set(["fleet-posture", "account-deep-dive", "observed-path", "cut-verification"]),
+  );
+  for (const report of reports.reports) {
+    assert.ok(report.question);
+    assert.ok(report.verdict);
+    assert.ok(report.markdown.startsWith("# "));
+    assert.ok(report.limits.length >= 3);
+  }
+});
+
+test("every report citation resolves to an acct-01 edge", () => {
+  const edges = new Set(fleetBundles[0].edges.map((edge: { id: string }) => edge.id));
+  assert.ok(reports.totals.citations >= 12);
+  for (const report of reports.reports) {
+    for (const citation of report.citations) {
+      assert.ok(edges.has(citation.edge), `${report.id}: ${citation.edge}`);
+    }
+  }
+});
+
+test("the report timeline has two observed events", () => {
+  assert.ok(reports.timeline.length >= 100);
+  assert.equal(reports.timeline.filter((event: { observed: boolean }) => event.observed).length, 2);
+});
+
+test("the report pack matches the fleet totals", () => {
+  assert.equal(reports.totals.accounts, fleet.totals.accounts);
+  assert.equal(reports.totals.identities, fleet.totals.identities);
+  assert.equal(reports.totals.routes, fleet.totals.routes);
+  assert.equal(reports.totals.cut, fleet.totals.cut);
+  assert.equal(reports.totals.events, fleet.totals.events);
+});

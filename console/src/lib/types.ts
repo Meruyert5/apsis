@@ -159,6 +159,65 @@ export interface FleetIndex {
   scenarios: FleetEntry[];
 }
 
+export interface ReportCitation {
+  edge: string;
+  account: string;
+  technique: string;
+  source: string;
+  target: string;
+  evidence: string;
+}
+
+export interface ReportSection {
+  heading: string;
+  body?: string[];
+  table?: { headers: string[]; rows: string[][] };
+}
+
+export interface AnalystReport {
+  id: string;
+  title: string;
+  kicker: string;
+  question: string;
+  verdict: string;
+  summary: string;
+  facts: Array<{ label: string; value: string }>;
+  sections: ReportSection[];
+  citations: ReportCitation[];
+  limits: string[];
+  markdown?: string;
+}
+
+export interface ReportTimelineEvent {
+  time: string;
+  action: string;
+  actor: string;
+  target: string;
+  observed: boolean;
+}
+
+export interface ReportPack {
+  generated: string;
+  engine: { name: string; version: string };
+  fixture: { name: string; label: string; sourceHash: string };
+  fleetGenerated: string;
+  totals: {
+    accounts: number;
+    identities: number;
+    edges: number;
+    routes: number;
+    cut: number;
+    events: number;
+    observedEdges: number;
+    observedRoutes: number;
+    primitives: number;
+    reports: number;
+    citations: number;
+  };
+  reports: AnalystReport[];
+  timeline: ReportTimelineEvent[];
+}
+
 export interface IndexEntry {
   key: string;
   title: string;

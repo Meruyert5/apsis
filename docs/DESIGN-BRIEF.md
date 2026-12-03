@@ -74,6 +74,7 @@ Favicon, 32/180/512 icons and the 1200×630 OG card use the same silhouette.
 | Commands | Run selection, replay, copy | Bounded output reveal |
 | Extensions | Coverage hover, filter, contract drilldown | Matrix sweep |
 | Blueprint | Pipeline stage, architecture, scale metrics, release | Stage advance + scale bars |
+| Reports | Report map, citation, triage, timeline, cut simulator | Reading pane reveal; scrubber |
 
 Hover 120–220ms, press 80–140ms, transitions 300–500ms, stagger 40–90ms,
 `cubic-bezier(.16,1,.3,1)`. Reduced motion keeps the final state.

@@ -34,6 +34,8 @@ console you can inspect, step, and sever.
 7. **Blueprint** — read the pipeline, architecture, roadmap, release state and
    scale run, then the event-horizon plate. The repository is published at
    [github.com/Meruyert5/apsis](https://github.com/Meruyert5/apsis).
+8. **Reports** — read the argument, click a citation, triage it, scrub the
+   observed timeline, remove a cut edge in the simulator and export the case pack.
 
 The full architecture and interaction inventory are in
 [docs/DASHBOARD.md](docs/DASHBOARD.md). The release gate is
@@ -113,7 +115,7 @@ schema/               penumbra.alert/v1 and penumbra.evidence/v1 contracts
 cases/                observed-path case, validated alert, evidence, guardrails
 scripts/              export_fleet.py, export_commands.py, scale checks
 tests/                engine tests and contract tests, standard library only
-console/              React site: eight-view dashboard, generated data, audit tooling
+console/              React site: nine-view dashboard, generated data, audit tooling
 docs/                 design, research, assumptions, deployment, release, scale, screenshots
 ```
 
@@ -151,10 +153,12 @@ python -m apsis scan -s enterprise \
 | `apsis import --input dump.json -o account.json` | Convert a saved dump |
 | `apsis export -s <fixture> -o bundle.json` | Write the JSON bundle for the console |
 | `apsis scale --out scale.json` | Run the 64-account fleet and the 500,000-event overlay |
+| `apsis reports --write` | Generate the four analyst reports and `reports.json` |
+| `apsis reports --check` | Fail when a report or citation is stale |
 | `apsis techniques` | List the 18 modelled techniques |
 
 `scan` and `export` also accept `--cloudtrail` to carry observation fields into
-the bundle. The site job in CI runs the accessibility audit across all eight
+the bundle. The site job in CI runs the accessibility audit across all nine
 views and Lighthouse with accessibility, best-practice and SEO assertions.
 
 
@@ -191,8 +195,9 @@ npm run budget      # JS/CSS/font size ceilings
 
 ## Dashboard
 
-`/` is the dashboard: eight views over the same static export, each with a
-glossy planet scene and a wireframe instrument. One Vite entry, one shell, no
+`/` is the dashboard: eight instrument views plus the Reports reading surface over
+the same static export. Each instrument view has a glossy planet scene and a
+wireframe mode; Reports pairs the argument with the evidence dock. One Vite entry, one shell, no
 legacy console. Every figure carries a `Planets` / `Wire` switch. The register is
 an observatory ledger: warm black and bone, Syne display, Space Grotesk reading,
 IBM Plex Mono telemetry, one accent per view and a cropped celestial body at the
@@ -236,6 +241,8 @@ interaction inventory are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 ![Blueprint: orbital planes, pipeline, architecture and release state](docs/img/dashboard-blueprint.png)
 
 ![Scale: 64 accounts, 1,024 identities and 500,000 overlay events](docs/img/dashboard-scale.png)
+
+![Reports: the argument, citations, triage and case pack](docs/img/dashboard-reports.png)
 
 ![Event horizon: the black-hole plate on the Blueprint page](docs/img/dashboard-horizon.png)
 
@@ -306,9 +313,26 @@ python scripts/check_scale.py scale.json
 The `scale` job in CI runs the same fixture. Runtime is reference-hardware
 dependent; the committed metrics are a snapshot, not a promise. Shape, counts and
 the observed route are asserted in `tests/test_combined.py`, `tests/test_scale.py`
-and `scripts/check_scale.py`; the Python suite is **109 tests**, and the dashboard
-logic suite is **14**. The full method and limits are in
+and `scripts/check_scale.py`; the Python suite is **117 tests**, and the dashboard
+logic suite is **18**. The full method and limits are in
 [docs/SCALE.md](docs/SCALE.md).
+
+### Reports
+
+The ninth view is the argument layer: **Fleet posture**, **Fleet 01 — account
+deep dive**, **The observed path** and **Cut verification**. Each report follows
+question → method → findings → citations → limits. Every citation is an `eNN`
+edge in the account bundle. The view also carries triage status, an analyst note,
+saved investigations, a CloudTrail timeline scrubber, a cut simulator, Markdown
+export, a JSON case pack and print.
+
+```bash
+python -m apsis reports --write   # regenerate reports/ and reports.json
+python -m apsis reports --check   # fail when the argument is stale
+```
+
+The generated Markdown lives in [`reports/`](reports/), the console pack in
+`console/src/data/reports.json`, and the CI scale job checks both.
 
 ### Scale is not one number
 
@@ -363,7 +387,7 @@ Details, custom domains, and the CLI steps are in
 
 | Now | Next | Later |
 | --- | --- | --- |
-| 64-account combined fleet + 500,000-event overlay, 18 primitives, route survey and minimum cut; eight-view observatory shell with a persistent evidence dock, CloudTrail overlay, live IAM import, condition/resource-policy evaluation, drift and CSV ledger; Penumbra/Limen integration, CI gate, Pages workflow, bundle/font budget and overflow gate | PMapper comparison on the shipped fleet (external tool); condition context from a real-account request (needs a live export) | Wider service coverage for imported accounts; network threat-hunting lab |
+| 64-account combined fleet + 500,000-event overlay, 18 primitives, route survey and minimum cut; nine-view observatory shell with a persistent evidence dock, CloudTrail overlay, live IAM import, condition/resource-policy evaluation, drift and CSV ledger; Penumbra/Limen integration, CI gate, Pages workflow, bundle/font budget and overflow gate | PMapper comparison on the shipped fleet (external tool); condition context from a real-account request (needs a live export) | Wider service coverage for imported accounts; network threat-hunting lab |
 
 Everything in the static/demo scope is delivered. The remaining next items are
 not placeholders: PMapper is a separate third-party tool and a fair comparison

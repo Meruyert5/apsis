@@ -61,6 +61,9 @@ jobs:
           python -m apsis scale --json --out scale-run.json
           python scripts/check_scale.py scale-run.json
 
+      - name: Check the analyst reports
+        run: python -m apsis reports --check
+
       - uses: actions/upload-artifact@v4
         with:
           name: scale-run

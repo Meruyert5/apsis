@@ -17,7 +17,7 @@ import os
 import sys
 from typing import List, Optional
 
-from . import __version__, aws_import, diff as diff_mod, observed as observed_mod, report, scale as scale_mod, techniques as technique_mod
+from . import __version__, aws_import, diff as diff_mod, observed as observed_mod, report, reports as reports_mod, scale as scale_mod, techniques as technique_mod
 from .graph import build, Survey
 from .sever import sever as compute_sever
 from . import paths as pathmod
@@ -276,6 +276,15 @@ def cmd_import(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_reports(args: argparse.Namespace) -> int:
+    if args.check:
+        reports_mod.check()
+        return 0
+    pack = reports_mod.write()
+    print("wrote %d reports and reports.json" % len(pack["reports"]))
+    return 0
+
+
 def cmd_techniques(args: argparse.Namespace) -> int:
     rows = technique_mod.registry()
     if args.json:
@@ -383,6 +392,11 @@ def build_parser() -> argparse.ArgumentParser:
     imp.add_argument("--region", default="us-east-1")
     imp.add_argument("--name", default="imported")
     imp.set_defaults(func=cmd_import)
+
+    reports = sub.add_parser("reports", help="generate or check the analyst reports")
+    reports.add_argument("--write", action="store_true")
+    reports.add_argument("--check", action="store_true")
+    reports.set_defaults(func=cmd_reports)
 
     tech = sub.add_parser("techniques", help="list escalation techniques")
     tech.add_argument("--json", action="store_true")

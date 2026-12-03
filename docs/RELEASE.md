@@ -35,9 +35,9 @@ npm run preview -- --port 4180 --strictPort
 $env:BASE_URL='http://localhost:4180/'; npm run audit
 ```
 
-Expected: build pass, 14/14 logic tests, 109/109 Python tests, contracts valid, the
+Expected: build pass, 18/18 logic tests, 117/117 Python tests, contracts valid, the
 ship budget within its JS/CSS/font limits, and no contrast, heading,
-control-name, target-size or overflow findings across all eight views at 1440,
+control-name, target-size or overflow findings across all nine views at 1440,
 768 and 390.
 
 ## Repository metadata
@@ -47,7 +47,7 @@ Use these exact values so the repository, the package and the site agree.
 | Field | Value |
 | --- | --- |
 | Owner / name | `Meruyert5/apsis` |
-| Description | `Route-based AWS IAM escalation analysis with an eight-view read-only console` |
+| Description | `Route-based AWS IAM escalation analysis with a nine-view read-only console` |
 | Homepage | `https://meruyert5.github.io/apsis/` |
 | Topics | `aws`, `iam`, `security`, `privilege-escalation`, `graph`, `minimum-cut`, `cloudtrail`, `react`, `threejs` |
 | Default branch | `main` |
@@ -61,7 +61,7 @@ Completed on 19 November 2026. For reference, the repository was created and
 ```bash
 gh repo create Meruyert5/apsis \
   --public \
-  --description "Route-based AWS IAM escalation analysis with an eight-view read-only console" \
+  --description "Route-based AWS IAM escalation analysis with a nine-view read-only console" \
   --homepage "https://meruyert5.github.io/apsis/"
 
 git push -u origin main
@@ -85,7 +85,7 @@ needed. `ci`, `pages` and CodeQL runs for `main` are green, and the site serves
 - `.cdp-*` browser profiles, `.lighthouseci/`, `*.tsbuildinfo`, `*.log`
 - `.env`, keys, authorization exports, SARIF and report files
 
-The seven screenshots in `docs/img/` are committed because the README uses them.
+The eight screenshots in `docs/img/` are committed because the README uses them.
 
 ## Post-deploy checks
 
@@ -95,13 +95,15 @@ Verified on 19 November 2026:
 - `og-dashboard.png`, `favicon.svg`, `icon-512.png` and `apple-touch-icon.png` return 200
   with the correct content types.
 - The accessibility audit exercised every view at 1440, 768 and 390 before the
-  upload (24/24); the live build is the same bundle.
+  upload (27/27); the live build is the same bundle.
 - `#/survey`, `#/path`, `#/atlas`, `#/drift`, `#/commands`, `#/extensions` and
   `#/blueprint` are hash routes on `/`, so they inherit the verified shell.
 - Command palette, motion toggle, fullscreen, `Planets` / `Wire`, the Path black
   hole and the Blueprint event horizon were checked locally at release time.
 - Blueprint's Scale panel shows 64 accounts, 1,024 identities, 512 routes,
   128 cut edges and 500,000 overlay events from `console/src/data/scale.json`.
+- Reports shows four reports, 15 cited edges, triage, timeline scrubber, cut
+  simulator and case-pack export; `python -m apsis reports --check` passes.
 - Reduced motion stops CSS animation and the 3D clock.
 - The Penumbra handoff is present at `detection-lab/integrations/apsis/` in the
   Penumbra repository.
@@ -114,7 +116,7 @@ Pre-upload, all true:
 - [x] CloudTrail overlay, live IAM import, condition and resource-policy evaluation.
 - [x] Drift view, CSV ledger, CI accessibility and Lighthouse gates.
 - [x] Typography, sharp corners, icon set, motion and Blueprint layout final.
-- [x] Build, 14 logic tests, 109 Python tests, contracts, audit gate and Lighthouse pass.
+- [x] Build, 18 logic tests, 117 Python tests, contracts, audit gate and Lighthouse pass.
 - [x] README, NOTICE, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT and CITATION reviewed.
 - [x] Screenshots and repository metadata prepared.
 

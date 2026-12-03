@@ -8,7 +8,7 @@ import { join } from "node:path";
 const CHROME =
   process.env.CHROME_PATH || "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const BASE = process.env.BASE_URL || "http://localhost:4180/";
-const VIEWS = ["", "#/survey", "#/path", "#/atlas", "#/drift", "#/commands", "#/extensions", "#/blueprint"];
+const VIEWS = ["", "#/survey", "#/path", "#/atlas", "#/drift", "#/commands", "#/extensions", "#/blueprint", "#/reports"];
 const PORT = Number(process.env.CDP_PORT || 9399);
 const ROOT = process.cwd();
 
