@@ -2550,6 +2550,21 @@ const CAMERA: Record<FigureVariant, { position: [number, number, number]; look: 
   horizon: { position: [0, 1.2, 8.0], look: [0, 0, 0], fov: 40, auto: 0.0004, span: 2.6 },
 };
 
+/** Probe for a usable WebGL context first: on GPU-less or WebGL-disabled browsers
+ *  three.js logs console errors from its own context probe, which breaks the
+ *  Lighthouse best-practices gate even though the 2D fallback renders fine. */
+function webglAvailable(): boolean {
+  try {
+    const probe = document.createElement("canvas");
+    const gl = probe.getContext("webgl2") || probe.getContext("webgl");
+    if (!gl) return false;
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function Figure3D({
   variant,
   mode = "planets",
@@ -2597,6 +2612,13 @@ export function Figure3D({
     const canvas = document.createElement("canvas");
     canvas.setAttribute("aria-hidden", "true");
     host.prepend(canvas);
+
+    if (!webglAvailable()) {
+      canvas.remove();
+      failedRef.current = true;
+      setFallback(true);
+      return;
+    }
 
     let renderer: THREE.WebGLRenderer;
     try {
