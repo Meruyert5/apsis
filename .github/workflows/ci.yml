@@ -99,6 +99,32 @@ jobs:
         env:
           CHROME_PATH: /usr/bin/google-chrome
         run: npx --yes @lhci/cli@0.14.0 autorun
+      - name: Lighthouse diagnostics
+        if: failure()
+        run: |
+          node -e '
+          const fs = require("fs"), path = require("path");
+          const dir = ".lighthouseci";
+          if (!fs.existsSync(dir)) { console.log("no .lighthouseci directory"); process.exit(0); }
+          const f = fs.readdirSync(dir).find(x => x.startsWith("lhr-") && x.endsWith(".json"));
+          const j = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+          console.log("UA:", j.userAgent, "| LH:", j.lighthouseVersion);
+          for (const [k, c] of Object.entries(j.categories)) console.log("CAT", k, c.score);
+          for (const r of j.categories["best-practices"].auditRefs) {
+            const a = j.audits[r.id];
+            if (a && a.score !== 1 && r.weight > 0) console.log("FAILAUDIT", r.id, "w=" + r.weight, "score=" + a.score, a.displayValue || "", JSON.stringify((a.details && a.details.items) || []).slice(0, 2000));
+          }
+          const ci = j.audits["errors-in-console"];
+          if (ci) console.log("CONSOLE", JSON.stringify((ci.details && ci.details.items) || []).slice(0, 3000));
+          const ii = j.audits["inspector-issues"];
+          if (ii) console.log("INSPECTOR", JSON.stringify((ii.details && ii.details.items) || []).slice(0, 3000));
+          '
+      - name: Upload Lighthouse report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-report
+          path: console/.lighthouseci
       - uses: actions/upload-artifact@v7
         with:
           name: site
