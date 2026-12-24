@@ -23,8 +23,8 @@ export function Drift({
 
   return (
     <>
-      <section className="view-head drift-head">
-        <div>
+      <section className="view-hero drift-hero">
+        <div className="hero-copy">
           <p className="eyebrow"><span>05</span> Drift / Snapshot comparison</p>
           <h1>See what changed. Then <em>close it.</em></h1>
           <p className="lede">
@@ -32,23 +32,57 @@ export function Drift({
             out; a closed route is proof the cut worked. This is the same comparator as
             <code> apsis diff</code>.
           </p>
+          <div className="actions">
+            <button
+              type="button"
+              className="btn primary"
+              disabled={!canOpen}
+              onClick={() => {
+                setAccount(afterKey);
+                navigate("path");
+              }}
+            >
+              <Icon name="path" />Open the after route
+            </button>
+            <button type="button" className="btn" onClick={() => navigate("survey")}>
+              <Icon name="survey" />Fleet ledger
+            </button>
+          </div>
         </div>
-        <div className="actions">
-          <button
-            type="button"
-            className="btn primary"
-            disabled={!canOpen}
-            onClick={() => {
-              setAccount(afterKey);
-              navigate("path");
-            }}
-          >
-            <Icon name="path" />Open the after route
-          </button>
-          <button type="button" className="btn" onClick={() => navigate("survey")}>
-            <Icon name="survey" />Fleet ledger
-          </button>
-        </div>
+
+        <aside className="hero-brief drift-brief" aria-label="Drift summary">
+          <header className="hero-brief__head">
+            <span>Diff brief</span>
+            <em data-status={summary.status}>{statusLabel}</em>
+          </header>
+          <div className="hero-brief__pair">
+            <div>
+              <span>Before</span>
+              <b>{String(summary.beforeRoutes).padStart(2, "0")}</b>
+              <small>routes to admin</small>
+            </div>
+            <span className="hero-brief__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+            <div>
+              <span>After</span>
+              <b>{String(summary.afterRoutes).padStart(2, "0")}</b>
+              <small>routes to admin</small>
+            </div>
+          </div>
+          <dl className="hero-brief__facts">
+            <div><dt>New routes</dt><dd>+{summary.newRoutes.length}</dd></div>
+            <div><dt>Added edges</dt><dd>+{summary.added.length}</dd></div>
+            <div><dt>Removed edges</dt><dd>-{summary.removed.length}</dd></div>
+            <div><dt>Closed routes</dt><dd>-{summary.lostRoutes.length}</dd></div>
+          </dl>
+          <p className="hero-brief__note">
+            {summary.added.length
+              ? `New edge: ${summary.added.map((edge) => edge.name).join(", ")}.`
+              : "No escalation edge changed."}{" "}
+            {summary.status === "worsened"
+              ? "The after snapshot adds reachable privilege."
+              : "No new reachable privilege in the after snapshot."}
+          </p>
+        </aside>
       </section>
 
       <section className="kpi-grid four" aria-label="Drift figures">

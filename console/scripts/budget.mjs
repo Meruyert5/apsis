@@ -7,7 +7,8 @@ import { join } from "node:path";
 const DIST = join(process.cwd(), "dist");
 const BUDGET = {
   js: 3_800_000,
-  css: 130_000,
+  // Headroom for the quiet-instrument refinement (calmer shell, hero, KPI and motion layer).
+  css: 136_000,
   fonts: 180_000,
 };
 

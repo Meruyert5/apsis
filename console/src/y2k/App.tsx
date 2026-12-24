@@ -174,7 +174,8 @@ export function App() {
           </button>
         </div>
 
-        <nav className="rail-nav">
+        <p className="rail-caption">Workbench</p>
+        <nav className="rail-nav" aria-label="Views">
           {modules.map((module) => (
             <button
               key={module.id}
@@ -191,11 +192,13 @@ export function App() {
         </nav>
 
         <div className="rail-note">
-          <span>Snapshot</span>
+          <div className="rail-note__top">
+            <span>Snapshot</span>
+            <em><i aria-hidden="true" />Read-only</em>
+          </div>
           <b>{generatedLabel.split(" / ")[0]}</b>
-          <em>{generatedLabel.split(" / ")[1]}</em>
-          <p>Read-only. The workbench never writes to an account.</p>
-          <div className="rail-status"><i />Read-only <em>0 writes</em></div>
+          <em className="rail-note__time">{generatedLabel.split(" / ")[1]} / 0 writes</em>
+          <p>The workbench never writes to an account.</p>
         </div>
 
         <div className="rail-foot">
@@ -251,7 +254,6 @@ export function App() {
               <i />
               <span>Motion</span>
             </button>
-            <span className="snapshot"><i />Snapshot</span>
             <span className="avatar" aria-hidden="true">MO</span>
           </div>
         </header>

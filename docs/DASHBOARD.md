@@ -57,21 +57,32 @@ Typography is set for reading: 17.5px body, 18px lede, 15.5-16px data and notes,
 92-154px wordmark. SVG graph labels are 17px in the 940-unit viewBox, which
 renders at 14-15px in the 1440 panel.
 
-## Soft geometry
+## Quiet instrument shell
 
-The dashboard uses a fixed sharp scale: 2px on panels, cards, figure stages,
-controls and the palette; 0px on tags, badges and matrix cells. There is no
-corner variant and no asymmetric sweep. The screen frame, tables and barcode
-stay square; the only soft element is the floating glass topbar.
+The frame keeps square 1px panels, zero-radius tags, badges and matrix cells,
+and a single barcode. Controls, fields, chips, KPI cards and the Drift brief use
+a small radius scale of 6-8px (`--radius-control: 8px`); the 3D figure panels
+keep their own frame treatment inside `.figure-panel`.
+
+On desktop (over 1000px) the rail is fixed at 216px with a `Workbench` caption
+above the view list and a compact snapshot card. The topbar is a flush, sticky
+58px command bar aligned to the workspace column - crumb, search, Case file,
+Motion and avatar. At 1000px and below the rail becomes a drawer and the topbar
+keeps its two-row mobile layout. Hero copy is limited to two balanced lines at a
+56px ceiling; KPI cards share one matte surface with a single accent tint.
 
 ## Engine features
 
 - **CloudTrail overlay** - `apsis overlay`, `apsis scan --cloudtrail` and
   `apsis export --cloudtrail` map events to survey edges, set `observed` and
   first/last seen, and mark which routes are fully observed.
-- **Live IAM import** - `apsis import --from-aws` runs the AWS CLI
-  `get-account-authorization-details` and converts the dump into a scenario;
-  `--input` does the same from a saved file. No AWS SDK is added to the engine.
+- **Live IAM collection** - `apsis collect -o account.json` uses optional boto3
+  for exactly one paginated read-only IAM call (`iam:GetAccountAuthorizationDetails`).
+  `--dry-run` and `apsis policy` show the call and the least-privilege policy
+  without importing boto3. `--endpoint-url` targets LocalStack. `apsis import
+  --from-aws` keeps the AWS CLI path and `--input` converts a saved file. The
+  converter writes input warnings for permission boundaries, trust conditions
+  and missing policies; `scan` and `check` print them to stderr.
 - **Condition evaluation** - string, ARN, Bool, IP, date and numeric operators
   against a known request context. A condition that cannot be decided stays
   conditional instead of being silently trusted.
@@ -86,12 +97,14 @@ stay square; the only soft element is the floating glass topbar.
   the JS/CSS/font budget. The performance score is a warning, not an error,
   because the instruments are WebGL.
 
-On desktop the topbar floats as a glass pill; the rail carries the 34px orbital
-mark beside the wordmark. The hero sits over a bone-on-warm-black aura with a
-grain and scanline texture. A cropped Canvas2D body - comet, ringed planet,
-star, galaxy, pulsar, nebula, binary or black hole - sits at the page edge and
-takes the view accent. The page field is `#08090b`; one accent is active per
-view (cyan, mint, amber, violet or rose).
+On desktop the topbar is a flush sticky command bar aligned to the workspace;
+the rail carries the 34px orbital mark beside the wordmark. A cropped Canvas2D
+body - comet, ringed planet, star, galaxy, pulsar, nebula, binary or black hole
+- sits at the page edge and takes the view accent. The page field is `#07080a`;
+one accent is active per view (cyan, mint, amber, violet or rose). Hero copy
+settles in with a short staggered rise, KPI cards follow, and the Drift hero
+includes a DOM Diff brief (before/after routes and delta facts) while its 3D
+pair stays below in the figure panel.
 
 ### Atlas workbench
 
@@ -202,16 +215,18 @@ python -m unittest discover -s tests -v
 
 The Vite build emits `dist/index.html`; the Pages workflow publishes `dist/`.
 
-Last verification: build pass; 19/19 logic tests; 118/118 Python tests (contracts,
-conditions, import, overlay, ledger, the 64-account scale tier and the report pack included);
-contracts valid against both schemas; no horizontal overflow on any of the eight
-views or the case workspace at 390, 768 or 1440 (a dedicated text-overflow scan); the audit gate reports no
-contrast, heading, unnamed-control, small-target or overflow failures across all
-views; the ship budget passes (3.53MB JS, 122KB CSS, 93KB fonts); Lighthouse
-accessibility, best practices and SEO pass; fullscreen (planet, wireframe and
-2D), Escape-close, portrait fit and body picking verified in the browser. The
-audit's 14px floor
-still flags intentional HUD micro-labels.
+Last verification: build pass; 19/19 logic tests; 137 Python tests (contracts,
+conditions, import, live collection, overlay, ledger, the 64-account scale tier
+and the report pack included; 1 LocalStack test is opt-in); contracts valid
+against both schemas; no horizontal overflow on any of the eight views or the
+case workspace at 390, 768 or 1440 (a dedicated text-overflow scan); the audit
+gate reports no contrast, heading, unnamed-control, small-target or overflow
+failures across all views; the ship budget passes (3.53MB JS, 133KB CSS, 93KB
+fonts); Lighthouse accessibility, best practices and SEO are 100; fullscreen
+(planet, wireframe and 2D), Escape-close, portrait fit and body picking are
+verified in the browser. The quiet-instrument pass also checks 1024 and 1280
+for command-bar collisions; the 3D figure components and their styles are
+unchanged. The audit's 14px floor still flags intentional HUD micro-labels.
 
 ## Boundaries
 
