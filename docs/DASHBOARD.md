@@ -230,14 +230,18 @@ and the report pack included; 1 LocalStack test is opt-in); contracts valid
 against both schemas; no horizontal overflow on any of the eight views or the
 case workspace at 390, 768 or 1440 (a dedicated text-overflow scan); the audit
 gate reports no contrast, heading, unnamed-control, small-target or overflow
-failures across all views; the ship budget passes (3.53MB JS, 152KB CSS, 93KB
+failures across all views; the ship budget passes (3.53MB JS, 167.7KB CSS, 93KB
 fonts); Lighthouse accessibility, best practices and SEO are 100; fullscreen
 (planet, wireframe and 2D), Escape-close, portrait fit and body picking are
 verified in the browser. The Nocturne Atlas pass adds star-chart rings and
 reveals, a joined readout band, the 940 x 500 identity graph with a full-screen
-dialog (Escape, scrim, focus return) and the Blueprint Live scan strip. Extra
-checks at 1024 and 1280 confirm no command-bar collision or overflow. The 3D
-figure components and their styles (`Figure3D.tsx`, `.figure-*`) are unchanged.
+dialog (Escape, scrim, focus return) and the Blueprint Live scan strip. Rev 4
+restraint keeps the ink-blue field but lowers chroma, darkens plates and
+diagrams, unifies the 16/12/10/999 radius scale, shows the Atlas inspector beside
+the graph, fixes the route-meta cards, adds a Route brief to Path map and removes
+hover bloom. Extra checks at 1024 and 1280 confirm no command-bar collision or
+overflow. The 3D figure components and their styles (`Figure3D.tsx`, `.figure-*`)
+are unchanged.
 The audit's 14px floor still flags intentional HUD micro-labels.
 
 ## Boundaries
@@ -246,3 +250,5 @@ The audit's 14px floor still flags intentional HUD micro-labels.
   uses optional boto3 for one read-only IAM call, and `apsis import --from-aws`
   shells out to the AWS CLI for a live or saved IAM dump.
 - Penumbra is a contract, not a live connector.
+
+Rev 4 restraint: ink-blue field kept, chroma lowered, plates and diagrams darkened, radius scale unified (16/12/10/999), Atlas inspector restored beside the graph, route-meta cards stacked correctly, Path map gained a Route brief, hover bloom removed. 3D figure internals remain untouched.

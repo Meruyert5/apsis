@@ -7,8 +7,8 @@ import { join } from "node:path";
 const DIST = join(process.cwd(), "dist");
 const BUDGET = {
   js: 3_800_000,
-  // Nocturne Atlas pass: star chart, glass record plates, readout band, graph full-screen and live scan panel.
-  css: 160_000,
+  // Nocturne Atlas + restraint pass: star chart, dark record plates, readout band, graph full-screen, live scan and path brief.
+  css: 172_000,
   fonts: 180_000,
 };
 

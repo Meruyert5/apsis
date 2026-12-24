@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useState } from "react";
 import { byKey } from "../../lib/data";
 import type { Route } from "../../lib/types";
 import {
@@ -166,22 +166,47 @@ export function PathMap({
     syncPath(nextSource, 0);
   };
 
+  const sourceLabel = bundle.nodes.find((node) => node.id === sourceId)?.label ?? sourceId;
   return (
     <>
-      <section className="view-head path-head">
-        <div>
+      <section className="view-hero path-hero">
+        <div className="hero-copy">
           <p className="eyebrow"><span>03</span> Path map / Escalation</p>
           <h1>Step the route. Then <em>close it.</em></h1>
           <p className="lede">
             A live chart of one escalation. Every hop carries its IAM action, technique and
             evidence. The cut closes every route in the selected account.
           </p>
+          <div className="actions">
+            <button type="button" className="btn" onClick={() => navigate("atlas")}>
+              <Icon name="atlas" />Open atlas
+            </button>
+          </div>
         </div>
-        <div className="actions">
-          <button type="button" className="btn" onClick={() => navigate("atlas")}>
-            <Icon name="atlas" />Open atlas
-          </button>
-        </div>
+        <aside className="hero-brief path-brief" aria-label="Route brief">
+          <header className="hero-brief__head">
+            <span>Route brief</span>
+            <em>{cut ? "Cut applied" : `${route.hops} hops`}</em>
+          </header>
+          <div className="path-brief__chain" aria-label={`Route: ${labels.join(" to ")}`}>
+            {labels.map((label, index) => (
+              <Fragment key={`${label}-${index}`}>
+                {index > 0 ? <Icon name="arrow" size={12} /> : null}
+                <span className={index === 0 ? "is-source" : index === last ? "is-target" : undefined}>{label}</span>
+              </Fragment>
+            ))}
+          </div>
+          <dl className="hero-brief__facts path-brief__facts">
+            <div><dt>Hops</dt><dd>{String(route.hops).padStart(2, "0")}</dd></div>
+            <div><dt>Conditional</dt><dd>{String(conditional).padStart(2, "0")}</dd></div>
+            <div><dt>Observed</dt><dd>{String(observed).padStart(2, "0")}</dd></div>
+          </dl>
+          <p className="hero-brief__note">
+            {cut
+              ? "The cut is applied in this view; the star has collapsed into the horizon and no route remains."
+              : `From ${sourceLabel} to administrator in ${bundle.scenario.title}. Every hop carries its IAM action, technique and evidence; apply the cut to close all routes.`}
+          </p>
+        </aside>
       </section>
 
       <div className="path-layout">

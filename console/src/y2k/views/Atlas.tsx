@@ -362,8 +362,8 @@ export function Atlas({
               </title>
               <defs>
                 <radialGradient id="graph-field" cx="52%" cy="48%" r="68%">
-                  <stop offset="0" stopColor="var(--accent)" stopOpacity=".14" />
-                  <stop offset=".55" stopColor="var(--accent-2)" stopOpacity=".045" />
+                  <stop offset="0" stopColor="var(--accent)" stopOpacity=".085" />
+                  <stop offset=".55" stopColor="var(--accent-2)" stopOpacity=".025" />
                   <stop offset="1" stopColor="#05070e" stopOpacity="0" />
                 </radialGradient>
                 <marker

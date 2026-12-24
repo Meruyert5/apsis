@@ -229,3 +229,27 @@ gives the hero and Drift columns new proportions. Lighthouse accessibility,
 best-practices and SEO remain 100; the audit passes all 8 views plus the case
 file at 1440, 768 and 390, with extra overflow checks at 1024 and 1280. The CSS
 ship ceiling moved from 130KB to 160KB for the 152KB built stylesheet.
+
+### Restraint pass (rev 4)
+
+After the first Nocturne Atlas build the palette still read too bright and the new shapes did not
+agree. Rev 4 keeps the ink-blue field but:
+
+- swaps the spectrum pairs for lower-chroma dusty tones (for example Overview becomes
+  `#8fc7d9` + `#d1ae84` instead of neon cyan/amber) and keeps brass at `#c5a070`;
+- moves every plate, KPI cell, chart, diagram, tile and graph to dark matte gradients
+  (`#0e121c` → `#090c14`) with no glass glare, no hover bloom and lower-opacity sky-chart rings;
+- unifies geometry to `16px` outer plates (including the figure wrapper, not the figure),
+  `12px` inner boxes, `10px` controls and `999px` pills; KPI cells remain one joined band;
+- reveals the Atlas inspector again in normal layout (a legacy `display:none` rule had left a
+  blank 320px column) and fixes `.route-meta` so labels stack above values in the Snapshot and
+  Fleet readout cards instead of colliding;
+- adds a Route brief (source → hops → administrator, hops / conditional / observed) to the
+  Path map hero, so every view opens with copy + a right-hand instrument brief or figure;
+- tones down hover/press: 1px or no lift, border-only feedback, no glow, no scale bounce;
+- follows the Pinterest references logged at the top of this pass: layered deep charcoal,
+  slate/teal/neutral accents, restrained chroma. No new showpiece is added; the star chart stays
+  the single borrowed idea.
+
+Final gate after rev 4: audit green on all 27 view/viewport runs, Lighthouse 100/100/100 on
+home, Atlas and Path, CSS 167.7KB under the 172KB ceiling, 19 logic tests.

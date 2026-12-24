@@ -288,11 +288,7 @@ interaction inventory are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ![Blueprint: orbital planes, the Live scan strip, pipeline, architecture and release state](docs/img/dashboard-blueprint.png)
 
-![Scale: 64 accounts, 1,024 identities and 500,000 overlay events](docs/img/dashboard-scale.png)
-
 ![Case file: the full-screen report workspace, citation lattice, triage and case pack](docs/img/dashboard-reports.png)
-
-![Event horizon: the black-hole plate on the Blueprint page](docs/img/dashboard-horizon.png)
 
 The workbench replaces every earlier console and design-lab iteration.
 
