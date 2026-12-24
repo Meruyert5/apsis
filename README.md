@@ -10,7 +10,7 @@
 [![Data: synthetic](https://img.shields.io/badge/data-synthetic%20fixtures-6f42c1)](docs/RESEARCH.md)
 [![Tests 137 + 19](https://img.shields.io/badge/tests-137%20Python%20%2B%2019%20logic-2ea043)](tests)
 
-![Apsis workbench: the fleet display, KPI strip and Fleet orb](docs/img/dashboard.png)
+![Apsis workbench: on an ink-blue star-chart field, the solid/outline APSIS wordmark and a joined readout band sit beside the Fleet orrery](docs/img/dashboard.png)
 
 Apsis is a cloud identity workbench that reads an AWS account as a permission system,
 finds every route from a low-privilege principal to administrator, and computes the
@@ -280,11 +280,13 @@ interaction inventory are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ![Path map: the solar system, the hop rail and the cut](docs/img/dashboard-path.png)
 
-![Atlas: the account system and the directed trust graph](docs/img/dashboard-atlas.png)
+![Atlas: the account system, fitted 940 x 500 identity graph and accounted routes](docs/img/dashboard-atlas.png)
 
-![Drift: two planets, the route-aware diff and the new walks](docs/img/dashboard-drift.png)
+![Identity graph full screen: glass dialog over a scrim with the graph and inspector docked right](docs/img/dashboard-graph-full.png)
 
-![Blueprint: orbital planes, pipeline, architecture and release state](docs/img/dashboard-blueprint.png)
+![Drift: two planets, the glass Diff brief and the route-aware new walks](docs/img/dashboard-drift.png)
+
+![Blueprint: orbital planes, the Live scan strip, pipeline, architecture and release state](docs/img/dashboard-blueprint.png)
 
 ![Scale: 64 accounts, 1,024 identities and 500,000 overlay events](docs/img/dashboard-scale.png)
 

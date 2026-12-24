@@ -90,6 +90,44 @@ export function Blueprint({
         />
       </section>
 
+      <Panel title="Live scan" meta="read-only collector / optional boto3" className="live-scan-panel" glow>
+        <div className="live-scan-grid">
+          <div className="live-step">
+            <span className="live-step__no">01</span>
+            <div>
+              <b>Plan without credentials</b>
+              <code>apsis collect --dry-run</code>
+              <p>Prints the single read-only API call and the least-privilege policy. No boto3 import, no network.</p>
+            </div>
+          </div>
+          <div className="live-step">
+            <span className="live-step__no">02</span>
+            <div>
+              <b>Read one account</b>
+              <code>apsis collect -o account.json --profile audit</code>
+              <p>Paginates <code>iam:GetAccountAuthorizationDetails</code> and writes the same scenario format; <code>--endpoint-url</code> targets LocalStack.</p>
+            </div>
+          </div>
+          <div className="live-step">
+            <span className="live-step__no">03</span>
+            <div>
+              <b>Gate on the proof</b>
+              <code>apsis policy && apsis scan -s account.json</code>
+              <p>Prints the exact policy and scans offline. Importer warnings for boundaries, trust conditions and missing policies go to stderr.</p>
+            </div>
+          </div>
+        </div>
+        <div className="live-scan-foot">
+          <span>Only action</span>
+          <code>iam:GetAccountAuthorizationDetails</code>
+          <span>0 writes</span>
+          <span>137 Python tests</span>
+          <a className="text-link" href="https://github.com/Meruyert5/apsis/blob/main/docs/live-collection.md">
+            Live collection contract <Icon name="arrow" size={13} />
+          </a>
+        </div>
+      </Panel>
+
       <div className="blueprint-top">
         <div className="blueprint-left">
           <Panel title="Pipeline" meta={`${stage + 1} / ${pipeline.length}`} glow>

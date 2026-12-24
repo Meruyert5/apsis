@@ -7,8 +7,8 @@ import { join } from "node:path";
 const DIST = join(process.cwd(), "dist");
 const BUDGET = {
   js: 3_800_000,
-  // Headroom for the quiet-instrument refinement (calmer shell, hero, KPI and motion layer).
-  css: 136_000,
+  // Nocturne Atlas pass: star chart, glass record plates, readout band, graph full-screen and live scan panel.
+  css: 160_000,
   fonts: 180_000,
 };
 

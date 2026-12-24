@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { byKey } from "../../lib/data";
 import type { GraphNode } from "../../lib/types";
 import { fleet, showcase } from "../model";
@@ -8,16 +8,16 @@ import { Chip, FigurePanel, Icon, Panel } from "../ui";
 type KindFilter = "all" | "user" | "role" | "group" | "admin";
 
 const KIND_COLOR: Record<string, string> = {
-  admin: "#f4efe3",
-  role: "#7b86c9",
-  user: "#a78bfa",
-  group: "#5f6b7a",
-  lambda: "#8a8f96",
-  ec2: "#8a8f96",
-  ecs: "#8a8f96",
-  glue: "#8a8f96",
-  sagemaker: "#8a8f96",
-  cloudformation: "#8a8f96",
+  admin: "#f6f0e4",
+  role: "var(--accent)",
+  user: "var(--accent-2)",
+  group: "#7786a8",
+  lambda: "#8e98ad",
+  ec2: "#8e98ad",
+  ecs: "#8e98ad",
+  glue: "#8e98ad",
+  sagemaker: "#8e98ad",
+  cloudformation: "#8e98ad",
 };
 
 type Point = { x: number; y: number };
@@ -90,12 +90,35 @@ export function Atlas({
   const [kind, setKind] = useState<KindFilter>("all");
   const [selectedId, setSelectedId] = useState<string | null>(bundle.nodes[0]?.id ?? null);
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState(false);
+  const expandRef = useRef<HTMLButtonElement>(null);
+  const closeExpanded = () => {
+    setExpanded(false);
+    window.requestAnimationFrame(() => expandRef.current?.focus());
+  };
 
   useEffect(() => {
     setSelectedId(bundle.nodes[0]?.id ?? null);
     setQuery("");
     setKind("all");
   }, [account]);
+
+  useEffect(() => {
+    if (!expanded) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setExpanded(false);
+        window.requestAnimationFrame(() => expandRef.current?.focus());
+      }
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [expanded]);
 
   const focusIndex = Math.max(0, fleet.findIndex((row) => row.key === account));
   const nodes = bundle.nodes;
@@ -110,11 +133,11 @@ export function Atlas({
     const maxY = Math.max(...ys);
     const spanX = maxX - minX || 1;
     const spanY = maxY - minY || 1;
-    const scale = Math.min(850 / spanX, 500 / spanY);
+    const scale = Math.min(850 / spanX, 400 / spanY);
     const width = spanX * scale;
     const height = spanY * scale;
     const originX = (940 - width) / 2;
-    const originY = (600 - height) / 2 + 12;
+    const originY = (500 - height) / 2 + 10;
     nodes.forEach((node) => {
       map.set(node.id, {
         x: originX + (node.x - minX) * scale,
@@ -131,14 +154,14 @@ export function Atlas({
       .map((node) => ({ id: node.id, point: positions.get(node.id) }))
       .filter((item): item is { id: string; point: Point } => Boolean(item.point));
     const ordered = [...centers].sort((a, b) => {
-      const da = Math.hypot(a.point.x - 470, a.point.y - 300);
-      const db = Math.hypot(b.point.x - 470, b.point.y - 300);
+      const da = Math.hypot(a.point.x - 470, a.point.y - 250);
+      const db = Math.hypot(b.point.x - 470, b.point.y - 250);
       return db - da;
     });
     const roleIds = nodes.filter((node) => node.kind === "role").map((node) => node.id);
 
     const overlaps = (rect: { x: number; y: number; w: number; h: number }, id: string) => {
-      if (rect.x < 8 || rect.y < 8 || rect.x + rect.w > 932 || rect.y + rect.h > 592) return true;
+      if (rect.x < 8 || rect.y < 8 || rect.x + rect.w > 932 || rect.y + rect.h > 490) return true;
       const labelHit = placed.some((other) =>
         rect.x < other.x + other.w + 4 &&
         rect.x + rect.w + 4 > other.x &&
@@ -163,18 +186,18 @@ export function Atlas({
       const w = Math.min(150, label.length * 9.4 + 12);
       const h = 18;
       const dx = point.x - 470;
-      const dy = point.y - 300;
+      const dy = point.y - 250;
       const len = Math.hypot(dx, dy) || 1;
       const roleIndex = roleIds.indexOf(id);
       const candidates = [
         ...(roleIndex >= 0
-          ? [{ x: point.x, y: point.y + (roleIndex % 2 === 0 ? -46 : 46) }]
+          ? [{ x: point.x, y: point.y + (roleIndex % 2 === 0 ? -40 : 42) }]
           : []),
-        { x: point.x + (dx / len) * 38, y: point.y + (dy / len) * 38 },
-        { x: point.x, y: point.y - 44 },
-        { x: point.x, y: point.y + 44 },
-        { x: point.x - 58, y: point.y },
-        { x: point.x + 58, y: point.y },
+        { x: point.x + (dx / len) * 34, y: point.y + (dy / len) * 34 },
+        { x: point.x, y: point.y - 38 },
+        { x: point.x, y: point.y + 38 },
+        { x: point.x - 56, y: point.y },
+        { x: point.x + 56, y: point.y },
       ];
       let chosen = candidates[0];
       for (const candidate of candidates) {
@@ -285,12 +308,30 @@ export function Atlas({
         </div>
       </div>
 
-      <div className="atlas-workbench">
+      <div className={`atlas-workbench ${expanded ? "is-graph-full" : ""}`.trim()}>
+        {expanded ? (
+          <button type="button" className="graph-scrim" onClick={closeExpanded} aria-label="Close full-screen identity graph" />
+        ) : null}
         <Panel
           title="Identity graph"
           meta={`${bundle.stats.identities} identities / ${bundle.edges.length} edges`}
           className="graph-panel"
-          actions={<span className="mini-note">{bundle.scenario.region}</span>}
+          expanded={expanded}
+          actions={
+            <div className="graph-actions">
+              <span className="mini-note">{bundle.scenario.region}</span>
+              <button
+                ref={expandRef}
+                type="button"
+                className="btn small graph-expand"
+                aria-pressed={expanded}
+                onClick={() => (expanded ? closeExpanded() : setExpanded(true))}
+              >
+                <Icon name={expanded ? "collapse" : "expand"} size={14} />
+                {expanded ? "Exit full screen" : "Full screen"}
+              </button>
+            </div>
+          }
         >
           <div className="graph-toolbar">
             <div className="field">
@@ -311,7 +352,8 @@ export function Atlas({
           <div className="graph-wrap">
             <svg
               className="identity-graph"
-              viewBox="0 0 940 600"
+              viewBox="0 0 940 500"
+              preserveAspectRatio="xMidYMid meet"
               role="img"
               aria-labelledby="identity-graph-title"
             >
@@ -319,10 +361,10 @@ export function Atlas({
                 Identity trust graph for {bundle.scenario.title}
               </title>
               <defs>
-                <radialGradient id="graph-field" cx="58%" cy="50%" r="64%">
-                  <stop offset="0" stopColor="#a78bfa" stopOpacity=".12" />
-                  <stop offset=".55" stopColor="#ffb26b" stopOpacity=".035" />
-                  <stop offset="1" stopColor="#08090b" stopOpacity="0" />
+                <radialGradient id="graph-field" cx="52%" cy="48%" r="68%">
+                  <stop offset="0" stopColor="var(--accent)" stopOpacity=".14" />
+                  <stop offset=".55" stopColor="var(--accent-2)" stopOpacity=".045" />
+                  <stop offset="1" stopColor="#05070e" stopOpacity="0" />
                 </radialGradient>
                 <marker
                   id="graph-arrow"
@@ -344,16 +386,16 @@ export function Atlas({
                   markerHeight="7"
                   orient="auto-start-reverse"
                 >
-                  <path d="M0 0 L8 4 L0 8 Z" fill="#a78bfa" />
+                  <path d="M0 0 L8 4 L0 8 Z" fill="var(--accent)" />
                 </marker>
               </defs>
-              <rect width="940" height="600" fill="url(#graph-field)" />
+              <rect width="940" height="500" fill="url(#graph-field)" />
               <g className="graph-grid" aria-hidden="true">
                 {Array.from({ length: 9 }, (_, index) => (
-                  <line key={`v${index}`} x1={94 + index * 94} y1="30" x2={94 + index * 94} y2="570" />
+                  <line key={`v${index}`} x1={94 + index * 94} y1="22" x2={94 + index * 94} y2="478" />
                 ))}
-                {Array.from({ length: 6 }, (_, index) => (
-                  <line key={`h${index}`} x1="30" y1={90 + index * 90} x2="910" y2={90 + index * 90} />
+                {Array.from({ length: 5 }, (_, index) => (
+                  <line key={`h${index}`} x1="26" y1={84 + index * 83} x2="914" y2={84 + index * 83} />
                 ))}
               </g>
               <g className="graph-edges">
@@ -478,10 +520,10 @@ export function Atlas({
               </g>
             </svg>
             <div className="graph-legend">
-              <span><i style={{ background: "#f4efe3" }} />admin <b>{kindCounts.admin ?? 0}</b></span>
-              <span><i style={{ background: "#7b86c9" }} />role <b>{kindCounts.role ?? 0}</b></span>
-              <span><i style={{ background: "#a78bfa" }} />user <b>{kindCounts.user ?? 0}</b></span>
-              <span><i style={{ background: "#5f6b7a" }} />group <b>{kindCounts.group ?? 0}</b></span>
+              <span><i style={{ background: "#f6f0e4" }} />admin <b>{kindCounts.admin ?? 0}</b></span>
+              <span><i style={{ background: "var(--accent)" }} />role <b>{kindCounts.role ?? 0}</b></span>
+              <span><i style={{ background: "var(--accent-2)" }} />user <b>{kindCounts.user ?? 0}</b></span>
+              <span><i style={{ background: "#7786a8" }} />group <b>{kindCounts.group ?? 0}</b></span>
               <span className="graph-legend-note">diamond admin · hex role · circle user · square group · triangle resource</span>
             </div>
           </div>

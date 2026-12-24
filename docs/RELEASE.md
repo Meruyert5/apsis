@@ -39,8 +39,8 @@ Expected: build pass, 19/19 logic tests, 137 Python tests (the opt-in LocalStack
 test is skipped by default), contracts valid, the ship budget within its
 JS/CSS/font limits, and no contrast, heading, control-name, target-size or
 overflow findings across all eight views and the case workspace at 1440, 768
-and 390 (plus the 1024/1280 command-bar collision check in the quiet-instrument
-pass).
+and 390 (plus the 1024/1280 command-bar collision and overflow checks in the
+Nocturne Atlas pass).
 
 ## Repository metadata
 
@@ -117,7 +117,7 @@ Pre-upload, all true:
 - [x] Legacy console, design-lab mocks and dead images removed; `/` is the only entry.
 - [x] CloudTrail overlay, live IAM import, condition and resource-policy evaluation.
 - [x] Drift view, CSV ledger, CI accessibility and Lighthouse gates.
-- [x] Typography, surface radii, icon set, motion, Blueprint layout and the quiet-instrument shell refinement final.
+- [x] Typography, glass record plates, spectrum pairs, star-chart field, readout band, identity-graph full screen and Blueprint Live scan strip final (Nocturne Atlas).
 - [x] Build, 19 logic tests, 137 Python tests (1 LocalStack test opt-in), contracts, audit gate and Lighthouse pass.
 - [x] README, NOTICE, SECURITY, CONTRIBUTING, CODE_OF_CONDUCT and CITATION reviewed.
 - [x] Screenshots and repository metadata prepared.

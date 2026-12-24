@@ -190,6 +190,7 @@ export function Panel({
   children,
   className = "",
   glow = false,
+  expanded = false,
 }: {
   title: string;
   meta?: string;
@@ -197,9 +198,15 @@ export function Panel({
   children: ReactNode;
   className?: string;
   glow?: boolean;
+  expanded?: boolean;
 }) {
   return (
-    <section className={`panel ${glow ? "is-glow" : ""} ${className}`.trim()}>
+    <section
+      className={`panel ${glow ? "is-glow" : ""} ${className}`.trim()}
+      role={expanded ? "dialog" : undefined}
+      aria-modal={expanded || undefined}
+      aria-label={expanded ? `${title} — full screen` : undefined}
+    >
       <header className="panel-head">
         <h2>{title}</h2>
         {meta ? <span className="panel-meta">{meta}</span> : null}

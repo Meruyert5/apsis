@@ -155,6 +155,35 @@ export function App() {
     <div className={`app ${motion ? "" : "motion-off"}`} data-view={view}>
       <div className="bg-grid" aria-hidden="true" />
       <div className="bg-strata" aria-hidden="true" />
+      <svg className="sky-chart" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g className="sky-chart__stars">
+          <circle cx="140" cy="170" r="1.2" /><circle cx="300" cy="84" r="1.7" /><circle cx="420" cy="300" r="1" />
+          <circle cx="590" cy="130" r="1.4" /><circle cx="720" cy="70" r="1" /><circle cx="840" cy="230" r="1.8" />
+          <circle cx="1020" cy="120" r="1.1" /><circle cx="1120" cy="360" r="1.4" /><circle cx="1300" cy="420" r="1" />
+          <circle cx="1420" cy="110" r="1.6" /><circle cx="1510" cy="560" r="1.2" /><circle cx="980" cy="600" r="1.3" />
+          <circle cx="220" cy="560" r="1.1" /><circle cx="460" cy="720" r="1.5" /><circle cx="1280" cy="760" r="1.2" />
+          <circle cx="1460" cy="860" r="1" /><circle cx="700" cy="880" r="1.3" /><circle cx="90" cy="840" r="1" />
+          <circle cx="1560" cy="300" r="1.4" /><circle cx="620" cy="420" r="1" />
+        </g>
+        <g className="sky-chart__axes">
+          <line x1="260" y1="210" x2="1600" y2="210" />
+          <line x1="1190" y1="-60" x2="1190" y2="800" />
+          <line x1="1190" y1="210" x2="1600" y2="120" />
+          <line x1="480" y1="630" x2="1190" y2="210" />
+        </g>
+        <g className="sky-chart__rings">
+          <ellipse cx="1190" cy="210" rx="760" ry="305" transform="rotate(-16 1190 210)" />
+          <ellipse cx="1190" cy="210" rx="600" ry="238" transform="rotate(-11 1190 210)" />
+          <ellipse cx="1190" cy="210" rx="438" ry="168" transform="rotate(-6 1190 210)" />
+          <ellipse cx="1190" cy="210" rx="286" ry="106" transform="rotate(-2 1190 210)" />
+          <ellipse cx="1190" cy="210" rx="142" ry="52" />
+        </g>
+        <g className="sky-chart__marks">
+          <text x="1236" y="112">FIELD RING / 04H 39M</text>
+          <text x="1236" y="328">DECLINATION −60°</text>
+          <text x="728" y="806">64 ACCOUNTS / ONE SKY</text>
+        </g>
+      </svg>
 
       <a className="skip" href="#main">Skip to workbench</a>
 
