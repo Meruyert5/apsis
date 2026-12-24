@@ -145,7 +145,9 @@ def minimum_edge_cut(survey: Survey, blocked: Optional[Set[int]] = None) -> Edge
     """Exact minimum set of escalation steps to remove."""
     blocked = blocked or set()
     active = [index for index in range(len(survey.edges)) if index not in blocked]
-    if not active or not survey.has_admin():
+    # Do not require a pre-existing admin identity: a self-escalation edge can
+    # end at the synthetic Administrator node, and that route still needs a cut.
+    if not active:
         return EdgeCut()
 
     id_to_index: Dict[str, int] = {}

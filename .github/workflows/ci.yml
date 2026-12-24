@@ -45,6 +45,37 @@ jobs:
             apsis.sarif
             apsis.mmd
 
+  live:
+    name: live collector (optional boto3 extra)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install with the optional AWS extra
+        run: python -m pip install -e ".[aws]"
+
+      - name: Collector and importer tests
+        run: python -m unittest tests.test_live tests.test_import -v
+
+      - name: Dry-run plan touches no AWS client
+        run: |
+          python -m apsis collect --dry-run
+          python -m apsis collect --dry-run --json > collect-plan.json
+          python -m apsis policy > read-only-policy.json
+          python - <<'PY'
+          import json
+          plan = json.load(open("collect-plan.json"))
+          policy = json.load(open("read-only-policy.json"))
+          assert plan["readOnly"] is True and len(plan["calls"]) == 1
+          assert plan["calls"][0]["action"] == "iam:GetAccountAuthorizationDetails"
+          assert policy["Statement"][0]["Action"] == ["iam:GetAccountAuthorizationDetails"]
+          print("collector plan and policy are read-only")
+          PY
+
   scale:
     name: scale
     runs-on: ubuntu-latest

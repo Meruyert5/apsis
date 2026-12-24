@@ -4,8 +4,11 @@
     apsis sever     compute what to revoke, and prove the account closes
     apsis diff      compare two snapshots, route aware
     apsis check     CI gate: exit 1 when any identity reaches admin
+    apsis collect   read a live account's IAM details, read-only (optional boto3)
+    apsis policy    print the least-privilege policy for live collection
     apsis export    write the web bundle, or every fixture at once
     apsis overlay   mark survey edges observed from CloudTrail
+    apsis import    convert a saved IAM dump (or shell out to the AWS CLI)
     apsis techniques  list the registry
 """
 
@@ -13,11 +16,12 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import json
 import os
 import sys
 from typing import List, Optional
 
-from . import __version__, aws_import, diff as diff_mod, observed as observed_mod, report, reports as reports_mod, scale as scale_mod, techniques as technique_mod
+from . import __version__, aws_import, diff as diff_mod, live, observed as observed_mod, report, reports as reports_mod, scale as scale_mod, techniques as technique_mod
 from .graph import build, Survey
 from .sever import sever as compute_sever
 from . import paths as pathmod
@@ -75,8 +79,27 @@ def _write(path: str, content: str) -> None:
         handle.write(content if content.endswith("\n") else content + "\n")
 
 
+def _scenario_warnings(value: str) -> List[str]:
+    """Warnings an import wrote into the scenario, if the file carries any."""
+    try:
+        with open(resolve_scenario(value), "r", encoding="utf-8") as handle:
+            raw = json.load(handle)
+    except (OSError, ValueError, SystemExit):
+        return []
+    warnings = raw.get("warnings") if isinstance(raw, dict) else None
+    if not isinstance(warnings, list):
+        return []
+    return [str(item) for item in warnings if isinstance(item, str)]
+
+
+def _print_warnings(warnings: List[str]) -> None:
+    for warning in warnings:
+        print("warning: %s" % warning, file=sys.stderr)
+
+
 def cmd_scan(args: argparse.Namespace) -> int:
     survey = load(args.scenario, args)
+    _print_warnings(_scenario_warnings(args.scenario))
     if getattr(args, "cloudtrail", None):
         events = observed_mod.load_events(args.cloudtrail)
         result = observed_mod.overlay(survey, events)
@@ -137,6 +160,7 @@ def cmd_diff(args: argparse.Namespace) -> int:
 
 def cmd_check(args: argparse.Namespace) -> int:
     survey = load(args.scenario, args)
+    _print_warnings(_scenario_warnings(args.scenario))
     routes = pathmod.all_paths(survey, limit=args.limit)
     if args.sarif:
         _write(args.sarif, report.to_json(report.sarif(survey, limit=args.limit)))
@@ -276,6 +300,62 @@ def cmd_import(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_collect(args: argparse.Namespace) -> int:
+    if args.dry_run:
+        plan = live.dry_run_plan()
+        if args.json:
+            print(report.to_json(plan))
+            return 0
+        print("apsis collect: dry run, no AWS calls made")
+        for call in plan["calls"]:
+            pagination = ("paginated by %s" % call["pagination"]) if call.get("pagination") else call["mode"]
+            print("  %-38s %s, %s" % (call["action"], call["mode"], pagination))
+        print("  least-privilege policy: apsis policy")
+        print("  localstack: add --endpoint-url http://localhost:4566")
+        return 0
+
+    if not args.out:
+        raise SystemExit("collect needs --out FILE (or use --dry-run)")
+
+    try:
+        scenario, meta = live.collect_scenario(
+            name=args.name,
+            profile=args.profile,
+            region=args.region,
+            endpoint_url=args.endpoint_url,
+        )
+    except live.LiveCollectError as error:
+        raise SystemExit("apsis: %s" % error)
+
+    _write(args.out, report.to_json(scenario))
+    warnings = scenario.get("warnings") or []
+    if args.json:
+        print(report.to_json({
+            "output": args.out,
+            "account": scenario["account_id"],
+            "identities": len(scenario["identities"]),
+            "managedPolicies": len(scenario["policies"]),
+            "pages": meta["pages"],
+            "api": meta["api"],
+            "warnings": warnings,
+        }))
+    else:
+        print("wrote %s: account %s, %d identities, %d managed policies, %d page(s)" % (
+            args.out,
+            scenario["account_id"],
+            len(scenario["identities"]),
+            len(scenario["policies"]),
+            meta["pages"],
+        ))
+    _print_warnings(warnings)
+    return 0
+
+
+def cmd_policy(args: argparse.Namespace) -> int:
+    print(report.to_json(live.policy()))
+    return 0
+
+
 def cmd_reports(args: argparse.Namespace) -> int:
     if args.check:
         reports_mod.check()
@@ -392,6 +472,26 @@ def build_parser() -> argparse.ArgumentParser:
     imp.add_argument("--region", default="us-east-1")
     imp.add_argument("--name", default="imported")
     imp.set_defaults(func=cmd_import)
+
+    collect = sub.add_parser(
+        "collect",
+        help="read a live account's IAM authorization details, read-only",
+        description=(
+            "Call iam:GetAccountAuthorizationDetails (read-only, paginated) through "
+            "optional boto3 and write an Apsis scenario. --dry-run never imports boto3."
+        ),
+    )
+    collect.add_argument("--out", "-o", help="write the converted scenario JSON")
+    collect.add_argument("--profile", help="AWS profile name for boto3")
+    collect.add_argument("--region", default="us-east-1", help="region recorded in the scenario (IAM is global)")
+    collect.add_argument("--endpoint-url", help="AWS-compatible endpoint, e.g. http://localhost:4566 for LocalStack")
+    collect.add_argument("--name", default="aws-account", help="scenario name")
+    collect.add_argument("--dry-run", action="store_true", help="print the read-only API plan and exit")
+    collect.add_argument("--json", action="store_true", help="machine-readable dry-run plan or collection summary")
+    collect.set_defaults(func=cmd_collect)
+
+    policy = sub.add_parser("policy", help="print the least-privilege IAM policy for live collection")
+    policy.set_defaults(func=cmd_policy)
 
     reports = sub.add_parser("reports", help="generate or check the analyst reports")
     reports.add_argument("--write", action="store_true")

@@ -8,7 +8,7 @@
 [![Engine: Python 3.9+](https://img.shields.io/badge/engine-Python%203.9%2B-1f6feb)](pyproject.toml)
 [![Workbench: React + Vite](https://img.shields.io/badge/workbench-React%20%2B%20Vite-1f6feb)](console/package.json)
 [![Data: synthetic](https://img.shields.io/badge/data-synthetic%20fixtures-6f42c1)](docs/RESEARCH.md)
-[![Tests 118 + 19](https://img.shields.io/badge/tests-118%20Python%20%2B%2019%20logic-2ea043)](tests)
+[![Tests 137 + 19](https://img.shields.io/badge/tests-137%20Python%20%2B%2019%20logic-2ea043)](tests)
 
 ![Apsis workbench: the fleet display, KPI strip and Fleet orb](docs/img/dashboard.png)
 
@@ -33,6 +33,7 @@ inspect every hop, step the route, apply the cut, and open the full-screen case 
 | 3 minutes | [Extensions](https://meruyert5.github.io/apsis/#/extensions) | Open the 288-cell coverage field, the alert/evidence contracts and the observed-path case |
 | 5 minutes | [Blueprint](https://meruyert5.github.io/apsis/#/blueprint) | Read the pipeline, architecture, scope, release state and scale run |
 | 5 minutes | [Case file](https://meruyert5.github.io/apsis/) | Open the full-screen case workspace from the topbar: read the argument, click a citation, triage it, scrub the timeline, remove cut edges and export the case pack |
+| 2 minutes | [Live collection](docs/live-collection.md) | Read how `apsis collect` reads a real account with one paginated read-only IAM call, or use `--input` / `--dry-run` |
 
 The full architecture and interaction inventory are in
 [docs/DASHBOARD.md](docs/DASHBOARD.md). The release gate is
@@ -47,7 +48,7 @@ The full architecture and interaction inventory are in
 | **Telemetry** | 500,000 CloudTrail events |
 | **Coverage** | 288-cell coverage field across the primitives and the fleet |
 | **Reports** | Eight-view workbench, full-screen case file, observed-path case and case pack |
-| **Tests** | 118 Python + 19 logic tests |
+| **Tests** | 137 Python + 19 logic tests (1 opt-in LocalStack test) |
 | **Frontend** | React + Vite, eight-view workbench, 2D fallback for the 3D scenes |
 | **Writes** | 0; read-only by construction |
 | **Lighthouse** | Accessibility, best-practice and SEO gates pass on every view |
@@ -60,7 +61,7 @@ count.
 | Project | Primary scale | Depth |
 | --- | --- | --- |
 | [Penumbra](https://meruyert5.github.io/penumbra/) | 494,254 total events (494,004 baseline + 250 scenario events); 1,381 real validation events | 50 Sigma rules, 8 correlations, 4 hunts, 3 IR cases, 80 tests |
-| **Apsis** | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, eight-view workbench, full-screen case file, 118 + 19 tests |
+| **Apsis** | 64 accounts / 1,024 identities / 512 routes / 128 cut edges / 500,000 CloudTrail events | 18 escalation primitives, eight-view workbench, full-screen case file, 137 + 19 tests |
 | [Limen](https://meruyert5.github.io/limen/) | 35 captures / 493,620 normalized events / 12 rules / 188 tests | 5 hunts, 29 findings, nine views, capture provenance |
 
 ## What this is
@@ -136,16 +137,17 @@ scenarios/            fleet-scale tier, plus the sixteen curated regression fixt
 schema/               penumbra.alert/v1 and penumbra.evidence/v1 contracts
 cases/                observed-path case, validated alert, evidence, guardrails
 scripts/              export_fleet.py, export_commands.py, scale checks
-tests/                engine tests and contract tests, standard library only
+tests/                engine tests, import/live collector tests and contract tests
 console/              React site: eight-view workbench, generated data, audit tooling
-docs/                 design, research, assumptions, deployment, release, scale, screenshots
+docs/                 design, research, assumptions, live collection, policy JSON, screenshots
 ```
 
 ## Quickstart
 
 ### Engine
 
-Requirements: Python 3.9+ and no third-party packages.
+Requirements: Python 3.9+ and no third-party packages for the core engine. Live
+collection (`apsis collect`) is optional and needs `pip install -e ".[aws]"`.
 
 ```bash
 git clone https://github.com/Meruyert5/apsis.git
@@ -153,6 +155,8 @@ cd apsis
 python -m apsis scan --scenario startup
 python -m apsis sever --scenario startup
 python -m apsis check --scenario ci-cd
+python -m apsis collect --dry-run          # no boto3, credentials or network
+python -m apsis policy                     # least-privilege policy for live collection
 python -m unittest discover -s tests
 ```
 
@@ -171,8 +175,10 @@ python -m apsis scan -s enterprise \
 | `apsis check -s <fixture> --sarif out.sarif` | CI gate; exits 1 when a route remains |
 | `apsis overlay -s <fixture> --cloudtrail events.json` | Mark observed edges and routes from CloudTrail |
 | `apsis ledger -s <fixture> -o ledger.csv` | One CSV row per route edge |
-| `apsis import --from-aws -o account.json` | Convert a live IAM authorization dump |
-| `apsis import --input dump.json -o account.json` | Convert a saved dump |
+| `apsis collect --dry-run` | Print the single read-only API call and least-privilege policy; no AWS calls |
+| `apsis collect -o account.json --profile P` | Live read-only IAM collection through optional boto3; add `--endpoint-url` for LocalStack |
+| `apsis policy` | Print the exact read-only IAM policy JSON for `apsis collect` |
+| `apsis import --input dump.json -o account.json` | Convert a saved authorization dump to a scenario |
 | `apsis export -s <fixture> -o bundle.json` | Write the JSON bundle for the workbench |
 | `apsis scale --out scale.json` | Run the 64-account fleet and the 500,000-event overlay |
 | `apsis reports --write` | Generate the four analyst reports and `reports.json` |
@@ -180,7 +186,24 @@ python -m apsis scan -s enterprise \
 | `apsis techniques` | List the 18 modelled techniques |
 
 `scan` and `export` also accept `--cloudtrail` to carry observation fields into
-the bundle. The site job in CI runs the accessibility audit across all eight
+the bundle. `collect` merges every page of `iam:GetAccountAuthorizationDetails`,
+then runs the same converter as `import --input`; it never calls a mutating API.
+`scan` and `check` print importer warnings (permission boundaries, trust
+conditions, missing policies) to stderr. The full contract and LocalStack
+commands are in [docs/live-collection.md](docs/live-collection.md).
+
+A live collection followed by a scan is two commands:
+
+```bash
+pip install -e ".[aws]"
+apsis collect -o account.json --profile audit --region us-east-1
+apsis scan -s account.json --markdown report.md --sarif apsis.sarif
+```
+
+Live import is IAM-only; compute resources (Lambda, EC2, ECS, Glue, SageMaker)
+are not in the authorization-details API and stay out of the imported scenario.
+
+The site job in CI runs the accessibility audit across all eight
 views and the case-file workspace, plus Lighthouse with accessibility,
 best-practice and SEO assertions.
 
@@ -336,7 +359,7 @@ python scripts/check_scale.py scale.json
 The `scale` job in CI runs the same fixture. Runtime is reference-hardware
 dependent; the committed metrics are a snapshot, not a promise. Shape, counts and
 the observed route are asserted in `tests/test_combined.py`, `tests/test_scale.py`
-and `scripts/check_scale.py`; the Python suite is **118 tests**, and the workbench
+and `scripts/check_scale.py`; the Python suite is **137 tests** (1 LocalStack test is opt-in), and the workbench
 logic suite is **19**. The full method and limits are in
 [docs/SCALE.md](docs/SCALE.md).
 
@@ -377,23 +400,28 @@ resource policy. The full boundary list is in
 [docs/ASSUMPTIONS.md](docs/ASSUMPTIONS.md); the comparison with PMapper,
 Cloudsplaining, Pacu and IAM-Deescalate is in [docs/RESEARCH.md](docs/RESEARCH.md).
 
-To use it against a real account: export the account's authorization details,
-convert them to a scenario, and run the engine with no credentials. Do not commit
-the export; `.gitignore` excludes authorization dumps.
+To use it against a real account, either run the optional read-only collector
+(`apsis collect -o account.json`, documented in
+[docs/live-collection.md](docs/live-collection.md)) or convert a saved export
+with `apsis import --input dump.json -o account.json`, then scan the scenario
+with no credentials. `apsis collect --dry-run` shows the only API call and the
+least-privilege policy before anything touches AWS. Do not commit the export;
+`.gitignore` excludes authorization dumps.
 
 ## Tests and CI
 
 The engine suite is standard-library only: `python -m unittest discover -s tests`
-(118 tests). The workbench logic suite is `npm --prefix console run test:logic`
+(137 tests, with 1 opt-in LocalStack test). The workbench logic suite is `npm --prefix console run test:logic`
 (19 tests). CI also runs the console build, the accessibility audit on every view,
 Lighthouse, the contract checks, and the scale gate. See
 [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Security
 
-- Read-only: the engine has no AWS SDK and never calls a mutating API. The only
-  shell call is the optional, read-only `aws iam get-account-authorization-details`
-  import.
+- Read-only: the core engine has no AWS SDK and never calls a mutating API. The
+  optional `apsis collect` path uses boto3 for exactly one read-only IAM call
+  (`iam:GetAccountAuthorizationDetails`); `apsis import --from-aws` shells out
+  to the read-only AWS CLI equivalent.
 - The site is static: no analytics, no cookies, no third-party scripts, no runtime
   data fetching.
 - The build injects a restrictive CSP; `script-src 'self'` and `connect-src

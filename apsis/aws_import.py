@@ -4,9 +4,12 @@ Two entry points, one converter:
 
 * `fetch()` shells out to the AWS CLI for `iam get-account-authorization-details`.
   Arguments are passed as a list, never through a shell.
+* `live.collect_scenario()` is the optional boto3 path: one paginated read-only
+  call, then the same converter below.
 * `convert()` turns that JSON into the same structure the fixtures use, which
   means an imported account can be scanned, severed, diffed and exported with no
-  special handling.
+  special handling. It also returns input warnings for things the model does
+  not subtract (permission boundaries, trust conditions, missing policies).
 
 The IAM API does not describe Lambda functions or EC2 instances, so imported
 accounts start with no compute resources. Add them by hand if you are chasing a
@@ -87,10 +90,17 @@ def _slug(value: str) -> str:
     return cleaned.strip("-").lower() or "unnamed"
 
 
+def _as_statements(decoded: Dict[str, Any]) -> List[Dict[str, Any]]:
+    statements = decoded.get("Statement", []) or []
+    if isinstance(statements, dict):
+        return [statements]
+    return [item for item in statements if isinstance(item, dict)]
+
+
 def _trust_principals(document: Any) -> List[str]:
     decoded = _decode(document)
     principals: List[str] = []
-    for statement in decoded.get("Statement", []) or []:
+    for statement in _as_statements(decoded):
         if str(statement.get("Effect", "Allow")).lower() != "allow":
             continue
         principal = statement.get("Principal")
@@ -105,6 +115,23 @@ def _trust_principals(document: Any) -> List[str]:
                 elif isinstance(value, list):
                     principals.extend(str(item) for item in value)
     return sorted(set(principals))
+
+
+def _trust_needs_review(document: Any) -> bool:
+    """True when a trust policy has a guard the engine does not evaluate."""
+    decoded = _decode(document)
+    for statement in _as_statements(decoded):
+        if str(statement.get("Effect", "Allow")).lower() != "allow":
+            continue
+        if statement.get("Condition") or statement.get("NotPrincipal"):
+            return True
+    return False
+
+
+def _bounded(arns: List[str], limit: int = 4) -> str:
+    if len(arns) <= limit:
+        return ", ".join(arns)
+    return "%s, ... and %d more" % (", ".join(arns[:limit]), len(arns) - limit)
 
 
 def _account_from(details: Dict[str, Any]) -> str:
@@ -131,11 +158,16 @@ def convert(
     account = _account_from(details)
     policies: Dict[str, Any] = {}
     by_arn: Dict[str, str] = {}
+    warnings: List[str] = []
+    missing_policies: set[str] = set()
+    missing_default = 0
 
     for index, entry in enumerate(details.get("Policies", []) or []):
         arn = str(entry.get("Arn") or "")
         versions = entry.get("PolicyVersionList", []) or []
         default = next((item for item in versions if item.get("IsDefaultVersion")), None)
+        if default is None:
+            missing_default += 1
         document = _decode((default or {}).get("Document"))
         policy_name = str(entry.get("PolicyName") or ("policy-%d" % index))
         policy_id = "managed-%s" % _slug(policy_name)
@@ -153,9 +185,12 @@ def convert(
     def attached(entry: Dict[str, Any]) -> List[str]:
         out = []
         for item in entry.get("AttachedManagedPolicies", []) or []:
-            policy_id = by_arn.get(str(item.get("PolicyArn") or ""))
+            arn = str(item.get("PolicyArn") or "")
+            policy_id = by_arn.get(arn)
             if policy_id:
                 out.append(policy_id)
+            elif arn:
+                missing_policies.add(arn)
         return out
 
     def inline(entry: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -168,6 +203,12 @@ def convert(
         return out
 
     identities: List[Dict[str, Any]] = []
+    boundary_count = 0
+    trust_review_count = 0
+
+    def has_boundary(entry: Dict[str, Any]) -> bool:
+        boundary = entry.get("PermissionsBoundary")
+        return bool(boundary)
 
     for group in details.get("GroupDetailList", []) or []:
         label = str(group.get("GroupName") or "group")
@@ -183,6 +224,8 @@ def convert(
         })
 
     for user in details.get("UserDetailList", []) or []:
+        if has_boundary(user):
+            boundary_count += 1
         label = str(user.get("UserName") or "user")
         identities.append({
             "id": "user-%s" % _slug(label),
@@ -197,6 +240,10 @@ def convert(
         })
 
     for role in details.get("RoleDetailList", []) or []:
+        if has_boundary(role):
+            boundary_count += 1
+        if _trust_needs_review(role.get("AssumeRolePolicyDocument")):
+            trust_review_count += 1
         label = str(role.get("RoleName") or "role")
         identities.append({
             "id": "role-%s" % _slug(label),
@@ -209,6 +256,31 @@ def convert(
             "trust": _trust_principals(role.get("AssumeRolePolicyDocument")),
             "note": str(role.get("Description") or "Imported role."),
         })
+
+    if missing_policies:
+        warnings.append(
+            "%d attached managed polic%s missing from Policies; not evaluated: %s"
+            % (
+                len(missing_policies),
+                "y was" if len(missing_policies) == 1 else "ies were",
+                _bounded(sorted(missing_policies)),
+            )
+        )
+    if missing_default:
+        warnings.append(
+            "Managed policies imported with no statements because no default version was present: %d."
+            % missing_default
+        )
+    if boundary_count:
+        warnings.append(
+            "Identities with a permissions boundary: %d. Boundaries are not subtracted, so results may over-report reachability."
+            % boundary_count
+        )
+    if trust_review_count:
+        warnings.append(
+            "Role trust policies using Condition or NotPrincipal: %d. Trust conditions are not evaluated, so some assume-role edges may be conditional or absent."
+            % trust_review_count
+        )
 
     return {
         "name": name,
@@ -228,6 +300,7 @@ def convert(
         "policies": policies,
         "identities": identities,
         "resources": [],
+        "warnings": warnings,
     }
 
 

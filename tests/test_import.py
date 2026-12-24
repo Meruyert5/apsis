@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 import json
 import os
 import sys
@@ -10,7 +11,8 @@ import urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from apsis import aws_import  # noqa: E402
+from apsis import aws_import, build, load_scenario, paths  # noqa: E402
+from apsis.sever import sever  # noqa: E402
 
 
 DETAILS = {
@@ -85,6 +87,93 @@ class ImportTest(unittest.TestCase):
             self.assertEqual(loaded["name"], "imported")
             self.assertEqual(len(loaded["identities"]), len(scenario["identities"]))
             self.assertEqual(loaded["account_id"], "111122223333")
+
+
+class ImportWarningsTest(unittest.TestCase):
+    def test_converter_warns_about_things_the_model_does_not_subtract(self):
+        details = copy.deepcopy(DETAILS)
+        user = details["UserDetailList"][0]
+        user["PermissionsBoundary"] = {
+            "PermissionsBoundaryType": "Policy",
+            "PermissionsBoundaryArn": "arn:aws:iam::111122223333:policy/Boundary",
+        }
+        user["AttachedManagedPolicies"].append({
+            "PolicyArn": "arn:aws:iam::111122223333:policy/MissingPolicy"
+        })
+        details["RoleDetailList"][0]["AssumeRolePolicyDocument"] = {
+            "Version": "2012-10-17",
+            "Statement": {
+                "Effect": "Allow",
+                "Principal": {"AWS": ["arn:aws:iam::111122223333:root"]},
+                "Action": "sts:AssumeRole",
+                "Condition": {"StringEquals": {"aws:PrincipalOrgID": "o-example"}},
+            },
+        }
+        details["Policies"][0]["PolicyVersionList"][0]["IsDefaultVersion"] = False
+
+        scenario = aws_import.convert(details)
+        warnings = scenario["warnings"]
+        self.assertTrue(any("MissingPolicy" in item and "not evaluated" in item for item in warnings))
+        self.assertTrue(any("permissions boundary: 1" in item for item in warnings))
+        self.assertTrue(any("Role trust policies using Condition or NotPrincipal: 1" in item for item in warnings))
+        self.assertTrue(any("no default version was present: 1" in item for item in warnings))
+
+        identities = {item["id"]: item for item in scenario["identities"]}
+        self.assertIn("arn:aws:iam::111122223333:root", identities["role-deploy"]["trust"])
+        self.assertEqual(scenario["policies"]["managed-readonly"]["Document"]["Statement"], [])
+
+    def test_a_single_statement_trust_document_is_accepted(self):
+        self.assertEqual(
+            aws_import._trust_principals({
+                "Statement": {"Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}}
+            }),
+            ["lambda.amazonaws.com"],
+        )
+
+
+class SelfEscalationCutTest(unittest.TestCase):
+    def dump(self):
+        user_arn = "arn:aws:iam::111122223333:user/solo"
+        return {
+            "UserDetailList": [{
+                "UserName": "solo",
+                "Arn": user_arn,
+                "GroupList": [],
+                "AttachedManagedPolicies": [],
+                "UserPolicyList": [{
+                    "PolicyName": "SelfAdmin",
+                    "PolicyDocument": {
+                        "Version": "2012-10-17",
+                        "Statement": [{
+                            "Effect": "Allow",
+                            "Action": "iam:AttachUserPolicy",
+                            "Resource": user_arn,
+                        }],
+                    },
+                }],
+            }],
+            "GroupDetailList": [],
+            "RoleDetailList": [],
+            "Policies": [],
+        }
+
+    def test_a_route_to_the_synthetic_admin_is_cut_even_with_no_admin_identity(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = os.path.join(directory, "solo.json")
+            with open(path, "w", encoding="utf-8") as handle:
+                json.dump(aws_import.convert(self.dump(), name="solo"), handle)
+            survey = build(load_scenario(path))
+
+        self.assertEqual(survey.admin_ids(), [])
+        routes = paths.all_paths(survey)
+        self.assertIn("user-solo", routes)
+        self.assertEqual(routes["user-solo"][0].nodes[-1], "__admin__")
+
+        result = sever(survey)
+        self.assertEqual(result.routes_before, 1)
+        self.assertEqual(result.edge_cut.size, 1)
+        self.assertEqual(result.permission_steps[0].action, "iam:AttachUserPolicy")
+        self.assertTrue(result.closed)
 
 
 if __name__ == "__main__":

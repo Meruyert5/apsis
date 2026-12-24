@@ -29,5 +29,9 @@ Issues = "https://github.com/Meruyert5/apsis/issues"
 [project.scripts]
 apsis = "apsis.cli:main"
 
+[project.optional-dependencies]
+# Optional: only `apsis collect` needs boto3. Core engine and tests stay stdlib-only.
+aws = ["boto3>=1.34"]
+
 [tool.setuptools]
 packages = ["apsis"]
