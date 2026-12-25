@@ -8,16 +8,16 @@ import { Chip, FigurePanel, Icon, Panel } from "../ui";
 type KindFilter = "all" | "user" | "role" | "group" | "admin";
 
 const KIND_COLOR: Record<string, string> = {
-  admin: "#f6f0e4",
+  admin: "#f0eadf",
   role: "var(--accent)",
   user: "var(--accent-2)",
-  group: "#7786a8",
-  lambda: "#8e98ad",
-  ec2: "#8e98ad",
-  ecs: "#8e98ad",
-  glue: "#8e98ad",
-  sagemaker: "#8e98ad",
-  cloudformation: "#8e98ad",
+  group: "#7f8fa6",
+  lambda: "#93a0b4",
+  ec2: "#93a0b4",
+  ecs: "#93a0b4",
+  glue: "#93a0b4",
+  sagemaker: "#93a0b4",
+  cloudformation: "#93a0b4",
 };
 
 type Point = { x: number; y: number };
@@ -520,10 +520,10 @@ export function Atlas({
               </g>
             </svg>
             <div className="graph-legend">
-              <span><i style={{ background: "#f6f0e4" }} />admin <b>{kindCounts.admin ?? 0}</b></span>
+              <span><i style={{ background: "#f0eadf" }} />admin <b>{kindCounts.admin ?? 0}</b></span>
               <span><i style={{ background: "var(--accent)" }} />role <b>{kindCounts.role ?? 0}</b></span>
               <span><i style={{ background: "var(--accent-2)" }} />user <b>{kindCounts.user ?? 0}</b></span>
-              <span><i style={{ background: "#7786a8" }} />group <b>{kindCounts.group ?? 0}</b></span>
+              <span><i style={{ background: "#7f8fa6" }} />group <b>{kindCounts.group ?? 0}</b></span>
               <span className="graph-legend-note">diamond admin · hex role · circle user · square group · triangle resource</span>
             </div>
           </div>

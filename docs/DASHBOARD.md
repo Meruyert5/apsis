@@ -230,7 +230,7 @@ and the report pack included; 1 LocalStack test is opt-in); contracts valid
 against both schemas; no horizontal overflow on any of the eight views or the
 case workspace at 390, 768 or 1440 (a dedicated text-overflow scan); the audit
 gate reports no contrast, heading, unnamed-control, small-target or overflow
-failures across all views; the ship budget passes (3.53MB JS, 167.7KB CSS, 93KB
+failures across all views; the ship budget passes (3.53MB JS, 170.8KB CSS, 93KB
 fonts); Lighthouse accessibility, best practices and SEO are 100; fullscreen
 (planet, wireframe and 2D), Escape-close, portrait fit and body picking are
 verified in the browser. The Nocturne Atlas pass adds star-chart rings and
@@ -252,3 +252,5 @@ The audit's 14px floor still flags intentional HUD micro-labels.
 - Penumbra is a contract, not a live connector.
 
 Rev 4 restraint: ink-blue field kept, chroma lowered, plates and diagrams darkened, radius scale unified (16/12/10/999), Atlas inspector restored beside the graph, route-meta cards stacked correctly, Path map gained a Route brief, hover bloom removed. 3D figure internals remain untouched.
+
+Rev 5 lift: ink-blue field kept but plates/surfaces lifted (`#151b2a` → `#0f131e`), text tokens brightened, Syne restored for the APSIS APSIS wordmark and view titles, and all diagrams/tags/donut/graph moved to one dusty palette (clay, sand, periwinkle, slate, sage, dusty sky, heather, brass) with matching per-view accent pairs. Figure3D lighting, emissive and bloom values dimmed ~15–20%; geometry unchanged. Audit 27/27, Lighthouse 100/100/100 on home/Atlas/Path, CSS 170.8KB / 172KB, 19/19 logic tests.

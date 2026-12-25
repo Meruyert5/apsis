@@ -5624,3 +5624,136 @@ body {
 .category.identity { color: var(--accent); }
 .category.compute { color: color-mix(in srgb, var(--accent-2) 55%, var(--muted)); }
 .category.trust { color: var(--muted); }
+/* ================================================================ rev 5: lift the field, restore Syne, one dusty data palette
+Reference: layered deep charcoal with sage, dusty sky, heather, dusty rose, sand and brass
+on midnight navy (Pinterest palette boards: dusty rose / galaxy / dark aurora hex sets).
+Keeps the ink-blue page colour; lifts surfaces and text one notch; unifies data colours. */
+
+:root {
+  --bg: #05070e;
+  --bg-2: #0a0e18;
+  --ink: #f5efe3;
+  --paper: #ece4d4;
+  --gold: #cdaa7c;
+  --text: #ddd6c9;
+  --muted: #b9b2a4;
+  --dim: #9c9689;
+  --line: rgb(214 221 250 / .11);
+  --line-2: rgb(214 221 250 / .19);
+  --line-3: rgb(228 221 204 / .3);
+  --plate-top: #151b2a;
+  --plate-bottom: #0f131e;
+  --plate: #111622;
+  --plate-2: #161c2b;
+  --shadow-plate: 0 22px 58px -36px rgb(0 0 0 / .85), inset 0 1px 0 rgb(255 255 255 / .045);
+  --violet: #a89bcd;
+  --cyan: #8fafc6;
+  --electric: #9acfe0;
+  --mint: #92b7a2;
+  --rose: #c798ab;
+  --amber: #cca779;
+  --blue: #4b628e;
+  --blue-bright: var(--accent);
+}
+
+.app[data-view="overview"]   { --accent: #9acfe0; --accent-2: #d5b58c; }
+.app[data-view="survey"]     { --accent: #a1d3bd; --accent-2: #d4bd8d; }
+.app[data-view="path"]       { --accent: #d6ab84; --accent-2: #cd9ba7; }
+.app[data-view="atlas"]      { --accent: #ab9fd5; --accent-2: #9acfe0; }
+.app[data-view="drift"]      { --accent: #d1a2b8; --accent-2: #d5b58c; }
+.app[data-view="commands"]   { --accent: #a1d3bd; --accent-2: #ab9fd5; }
+.app[data-view="extensions"] { --accent: #ab9fd5; --accent-2: #d5b58c; }
+.app[data-view="blueprint"]  { --accent: #d6ab84; --accent-2: #9acfe0; }
+
+/* brighter ink field and slightly stronger star chart, still matte */
+.app {
+  background:
+    radial-gradient(56% 46% at 86% -10%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 68%),
+    radial-gradient(40% 38% at 2% 102%, color-mix(in srgb, var(--accent-2) 7%, transparent), transparent 72%),
+    linear-gradient(180deg, #090d19 0%, #060912 46%, #05070e 100%);
+}
+.sky-chart { opacity: .74; }
+.sky-chart__rings ellipse { stroke: color-mix(in srgb, var(--accent) 16%, transparent); }
+.sky-chart__rings ellipse:nth-child(2n) { stroke: color-mix(in srgb, var(--gold) 14%, transparent); }
+.sky-chart__rings ellipse:nth-child(4) { stroke: color-mix(in srgb, var(--accent-2) 18%, transparent); }
+.sky-chart__axes line { stroke: rgb(220 216 204 / .075); }
+.sky-chart__stars circle { opacity: .34; }
+.sky-chart__stars circle:nth-child(3n) { opacity: .52; }
+.sky-chart__stars circle:nth-child(4n) { opacity: .46; }
+.sky-chart__marks text { fill: color-mix(in srgb, var(--paper) 26%, transparent); }
+.bg-grid { opacity: .46; }
+
+/* title typography: original Syne for the APSIS APSIS wordmark and every view title */
+.display, .overview-hero .display {
+  font-family: var(--serif);
+  font-weight: 800;
+  letter-spacing: -.045em;
+}
+.view-hero h1:not(.display), .view-head h1:not(.display),
+.view-hero h1 em, .view-head h1 em {
+  font-family: var(--serif);
+  font-weight: 800;
+  letter-spacing: -.04em;
+}
+
+/* shared matte plates lifted a notch */
+.panel, .hero-brief { background: linear-gradient(180deg, var(--plate-top) 0%, var(--plate-bottom) 100%); }
+.panel-head { background: rgb(255 255 255 / .022); }
+.kpi { background: linear-gradient(180deg, #131928 0%, #0e131e 100%); }
+.kpi:hover { background: #161c2b; }
+.kpi.accent, .kpi.accent:hover { background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 14%, #131928) 0%, #0e131e 74%); }
+.kpi.ink, .kpi.ink:hover { background: linear-gradient(180deg, #121826, #0e131e); }
+.hero-brief { background: linear-gradient(180deg, #141a28 0%, #0e131e 100%); }
+.hero-brief::before { opacity: .7; }
+.live-step, .technique-card { background: linear-gradient(180deg, #131928 0%, #0f141f 100%); }
+.live-step:hover, .technique-card:hover { background: #161d2c; }
+.technique-card.is-active, .technique-card.is-active:hover { background: color-mix(in srgb, var(--accent) 9%, #121826); }
+.release-state { background: linear-gradient(180deg, #141a28 0%, #0f141f 100%); }
+.graph-wrap { background: linear-gradient(160deg, #121826 0%, #0d111b 100%); }
+.atlas-workbench.is-graph-full .graph-panel { background: linear-gradient(180deg, #151b29 0%, #0d111b 100%); }
+.atlas-workbench.is-graph-full .atlas-inspector .panel { background: linear-gradient(180deg, #131928 0%, #0e131e 100%); }
+.account-strip button { background: linear-gradient(180deg, #141a28, #0f141f); }
+.account-strip button:hover { background: #161d2c; }
+.account-strip button.is-active { background: linear-gradient(140deg, color-mix(in srgb, var(--accent) 12%, #131928), #0f141f 74%); }
+.graph-legend { background: #0e131e; }
+
+/* controls and quiet surfaces lifted to match */
+.btn { background: linear-gradient(180deg, #161d2c, #111725); }
+.btn:hover { background: #1a2233; }
+.chip, .stage-list button, .arch-item, .scale-metrics > div, .path-toolbar, .stage-list button,
+.command-item.is-active, .technique-top .tag, .contract-row .tag { background-color: #111725; }
+.chip:hover { background: #161d2c; }
+.chip.is-active, .chip[aria-pressed="true"],
+.stage-list button.is-active, .source-list button.is-active, .route-list button.is-active,
+.hop-rail button.is-active, .technique-card.is-active, .command-item.is-active,
+.account-list button.is-active, .route-ledger button.is-active, .speed-control button.is-active, .icon-button.primary {
+  background: color-mix(in srgb, var(--accent) 11%, #121826);
+}
+.field, .select-wrap select, .search-launch { background: #101623; }
+.terminal-panel .panel-body { background: #0a0e17; }
+.arn, .live-step > div > code, .live-step p code { background: #0d121d; }
+
+/* unified dusty data palette: tags, categories, bars, marks and donut */
+.tag { border-color: color-mix(in srgb, currentColor 52%, var(--line)); background: color-mix(in srgb, currentColor 8%, #101623); }
+.tag.ready { color: var(--mint); }
+.tag.contract { color: var(--violet); }
+.tag.delivered { color: var(--cyan); }
+.tag.observed { color: var(--accent); }
+.category.identity { color: var(--accent); }
+.category.compute { color: var(--accent-2); }
+.category.trust { color: var(--mint); }
+.verb-track i, .path-progress i, .rank-bar i { background: linear-gradient(90deg, var(--accent), var(--accent-2)); box-shadow: none; }
+.coverage-spark i { background: linear-gradient(180deg, var(--accent), color-mix(in srgb, var(--accent) 26%, #0d111b)); }
+.case-cut { stroke: var(--rose); }
+.mark.critical, .sev.critical { color: #c59282; }
+.mark.high, .sev.high { color: #cca779; }
+.mark.medium, .sev.medium { color: #94a0ca; }
+.mark.low, .sev.low { color: #73859a; }
+.mark.critical, .mark.high, .mark.medium, .mark.low { box-shadow: none; }
+.mark.critical { background: #c59282; }
+.mark.high { background: #cca779; }
+.mark.medium { background: #94a0ca; }
+.mark.low { background: #73859a; }
+.donut svg { filter: none; }
+.rail-status i { background: var(--mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--mint) 14%, transparent); }
+.brand-mark img { filter: none; }

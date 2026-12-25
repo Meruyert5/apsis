@@ -253,3 +253,35 @@ agree. Rev 4 keeps the ink-blue field but:
 
 Final gate after rev 4: audit green on all 27 view/viewport runs, Lighthouse 100/100/100 on
 home, Atlas and Path, CSS 167.7KB under the 172KB ceiling, 19 logic tests.
+
+### Lift pass (rev 5)
+
+Rev 4 restrained the glow but landed too dim and left several legacy bright tokens driving
+diagrams, so rev 5 lifts the field a notch and unifies the data palette:
+
+- **Brighter, still muted base.** The ink-blue page colour is kept (`#05070e`); plates lift
+  from `#0e121c → #090c14` to `#151b2a → #0f131e`, shared text tokens lift
+  (`--ink #f5efe3`, `--text #ddd6c9`, `--muted #b9b2a4`, `--dim #9c9689`, brass `#cdaa7c`),
+  lines strengthen slightly, and the star-chart rings/stars read a touch clearer.
+- **Pinterest-informed dusty palette.** Reference boards for dusty rose (`#cd8a91`), sage
+  (`#9caf88`), dusty sky (`#5a86ad`), lavender and sand on midnight navy combine into one
+  low-chroma set: clay `#c59282`, sand `#cca779`, periwinkle `#94a0ca`, slate `#73859a`,
+  sage `#92b7a2`, dusty sky `#8fafc6`, heather `#a89bcd`, brass `#cdaa7c`.
+- **Per-view accent pairs.** Overview `#9acfe0` + `#d5b58c`; Survey `#a1d3bd` + `#d4bd8d`;
+  Path `#d6ab84` + `#cd9ba7`; Atlas `#ab9fd5` + `#9acfe0`; Drift `#d1a2b8` + `#d5b58c`;
+  Commands `#a1d3bd` + `#ab9fd5`; Extensions `#ab9fd5` + `#d5b58c`; Blueprint `#d6ab84` +
+  `#9acfe0`. Legacy `--violet/--cyan/--electric/--mint/--rose/--amber/--blue` are remapped
+  onto the same dusty set so no stray neon remains.
+- **One data palette everywhere.** Severity marks, severity labels, donut slices, graph
+  node kinds, category tags, status tags, verb bars, path progress, coverage bars and the
+  drift cut stroke all read from the dusty set; donut and icon glows are removed.
+- **Syne restored.** The `APSIS APSIS` wordmark and every view title (including `<em>`
+  accent words) return to Syne (`var(--serif)`), with Space Grotesk kept for UI labels.
+- **Figure lights dimmed slightly.** Only lighting/bloom values in `Figure3D.tsx` change
+  (key/fill/highlight lights, ambient, emissive intensities, wire/basic/line opacities and
+  bloom strengths, radius `0.55 → 0.48`, threshold `0.24 → 0.30`); geometry is untouched.
+- **Inner surfaces lifted to match.** Technique cards, live-scan steps, release state,
+  graph wrap, account strip, buttons, chips and fields use the same lifted dark recipe.
+
+Final gate after rev 5: audit green on all 27 view/viewport runs, Lighthouse 100/100/100 on
+home, Atlas and Path, CSS 170.8KB under the 172KB ceiling, JS 3,527.6KB, 19 logic tests.

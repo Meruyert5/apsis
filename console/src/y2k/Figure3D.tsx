@@ -66,21 +66,21 @@ function wirePalette(accent: number) {
   };
 }
 
-function wire(color = WHITE, opacity = 0.68) {
+function wire(color = WHITE, opacity = 0.58) {
   return new THREE.MeshBasicMaterial({
     color, wireframe: true, transparent: true, opacity,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
 }
 
-function basic(color = WHITE, opacity = 0.9) {
+function basic(color = WHITE, opacity = 0.8) {
   return new THREE.MeshBasicMaterial({
     color, transparent: true, opacity,
     blending: THREE.AdditiveBlending, depthWrite: false,
   });
 }
 
-function line(points: THREE.Vector3[], color = WHITE, opacity = 0.7) {
+function line(points: THREE.Vector3[], color = WHITE, opacity = 0.62) {
   return new THREE.Line(
     new THREE.BufferGeometry().setFromPoints(points),
     new THREE.LineBasicMaterial({
@@ -1900,13 +1900,13 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
     })));
   }
 
-  const key = new THREE.DirectionalLight(0xe6efff, 3.4);
+  const key = new THREE.DirectionalLight(0xe6efff, 2.7);
   key.position.set(-5, 6, 8);
-  const fill = new THREE.PointLight(accent, 18, 30);
+  const fill = new THREE.PointLight(accent, 13, 30);
   fill.position.set(4, -2, 6);
-  const highlight = new THREE.PointLight(0xffffff, 12, 18);
+  const highlight = new THREE.PointLight(0xffffff, 8, 18);
   highlight.position.set(-3, 3, 7);
-  root.add(key, fill, highlight, new THREE.AmbientLight(0x223055, 0.45));
+  root.add(key, fill, highlight, new THREE.AmbientLight(0x223055, 0.36));
 
   let cutAmount = spec.hole ? 0 : 1;
 
@@ -1939,7 +1939,7 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
         body.halo.scale.setScalar(
           body.base * (active ? 11 : focus ? 8 : 6) * (0.92 + Math.sin(time * 1.6 + index) * 0.08),
         );
-        body.mat.emissiveIntensity = active ? 2.2 : focus ? 1.6 : 0.7;
+        body.mat.emissiveIntensity = active ? 1.7 : focus ? 1.25 : 0.55;
         (body.halo.material as THREE.SpriteMaterial).opacity = active ? 0.85 : focus ? 0.6 : 0.34;
       });
       selectors.forEach((selector, index) => {
@@ -2057,9 +2057,9 @@ function buildHorizon(glow: THREE.Texture, mode: FigureMode, accent: number): Bu
     blending: THREE.AdditiveBlending, depthWrite: false,
   })));
 
-  const key = new THREE.DirectionalLight(0xe6efff, 3.2);
+  const key = new THREE.DirectionalLight(0xe6efff, 2.15);
   key.position.set(-5, 6, 8);
-  root.add(key, new THREE.AmbientLight(0x223055, 0.4));
+  root.add(key, new THREE.AmbientLight(0x223055, 0.33));
 
   return {
     root,
@@ -2135,11 +2135,11 @@ function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
   const pulse = sprite(glow, WHITE, 0.5, 0.85);
   root.add(pulse);
 
-  const key = new THREE.DirectionalLight(0xe6efff, 2.6);
+  const key = new THREE.DirectionalLight(0xe6efff, 2.15);
   key.position.set(-4, 5, 6);
-  const fill = new THREE.PointLight(accent, 18, 26);
+  const fill = new THREE.PointLight(accent, 13, 26);
   fill.position.set(4, -2, 6);
-  root.add(key, fill, new THREE.AmbientLight(0x223055, 0.45));
+  root.add(key, fill, new THREE.AmbientLight(0x223055, 0.37));
 
   return {
     root,
@@ -2155,7 +2155,7 @@ function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
         const mat = mats[index];
         mat.color.setHex(isNew ? accent : isOld ? BONE : VIOLET);
         mat.emissive.setHex(isNew ? accent : isOld ? BONE : VIOLET);
-        mat.emissiveIntensity = isNew ? 1.8 : isOld ? 1.2 : 0.5;
+        mat.emissiveIntensity = isNew ? 1.45 : isOld ? 1.0 : 0.42;
         node.scale.setScalar(1 + Math.sin(time * 1.7 + index) * 0.1);
         (halos[index].material as THREE.SpriteMaterial).opacity = isNew ? 0.8 : isOld ? 0.55 : 0.18;
       });
@@ -2647,9 +2647,9 @@ export function Figure3D({
     composer.addPass(new RenderPass(scene, camera));
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(1, 1),
-      variant === "ascent" ? (mode === "planets" ? 0.52 : 0.26) : variant === "atlas" ? 0.34 : mode === "planets" ? 0.42 : 0.36,
-      0.55,
-      0.24,
+      variant === "ascent" ? (mode === "planets" ? 0.40 : 0.20) : variant === "atlas" ? 0.27 : mode === "planets" ? 0.32 : 0.27,
+      0.48,
+      0.30,
     );
     composer.addPass(bloom);
     composer.addPass(new OutputPass());

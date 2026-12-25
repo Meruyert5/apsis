@@ -337,7 +337,7 @@ export function CircularBadge({ id = "badge" }: { id?: string }) {
   return (
     <svg className="circular-badge" viewBox="0 0 200 200" aria-hidden="true">
       <circle cx="100" cy="100" r="94" fill="none" stroke="rgba(255,255,255,.45)" />
-      <circle cx="100" cy="100" r="84" fill="none" stroke="#2b3cff" strokeWidth="1" strokeDasharray="3 6" />
+      <circle cx="100" cy="100" r="84" fill="none" stroke="var(--accent)" strokeWidth="1" strokeDasharray="3 6" />
       <g className="badge-ring">
         <defs>
           <path id={`${id}-${pathId}`} d="M100,100 m-74,0 a74,74 0 1,1 148,0 a74,74 0 1,1 -148,0" />

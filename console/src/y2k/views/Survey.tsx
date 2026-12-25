@@ -19,10 +19,10 @@ type SortKey = "identities" | "routes" | "cut";
 type SeverityFilter = "all" | "critical" | "high" | "medium";
 
 const SEVERITY_COLOR: Record<Severity, string> = {
-  critical: "#ffb26b",
-  high: "#a78bfa",
-  medium: "#7b86c9",
-  low: "#5f6b7a",
+  critical: "#c59282",
+  high: "#cca779",
+  medium: "#94a0ca",
+  low: "#73859a",
 };
 
 function surveyParam(name: string): string | null {
