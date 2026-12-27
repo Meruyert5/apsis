@@ -52,33 +52,24 @@ before/after comparison with its own selectors and route-aware diff. Each
 pickable node carries an oversized invisible hit sphere, so the target is
 comfortable at any stage size.
 
-Typography is set for reading: 17.5px body, 18px lede, 16px panel titles, 10-11px
-mono micro-labels, `clamp(46px, 4.9vw, 74px)` view titles and an 86-128px
-Overview wordmark. SVG graph labels are 16-18px in the 940 x 500 viewBox.
+Typography is set for reading: 17.5px body, 18px lede, 15.5-16px data and notes,
+13.5-15.5px labels, 12.5-13.5px micro-labels, a 48-80px view title and a
+92-154px wordmark. SVG graph labels are 17px in the fitted 940 x 500 viewBox,
+which renders at 14-15px in the 1440 panel.
 
-## Nocturne Atlas shell
+## Quiet instrument shell
 
-The page is an ink-blue star atlas with a fixed SVG chart: five orbital rings,
-celestial axes, coordinate notes and a star field. Each view owns a spectrum
-pair (`--accent`, `--accent-2`); brass `#e7b666` and ivory are constant.
+The frame keeps square 1px panels, zero-radius tags, badges and matrix cells,
+and a single barcode. Controls, fields, chips, KPI cards and the Drift brief use
+a small radius scale of 6-8px (`--radius-control: 8px`); the 3D figure panels
+keep their own frame treatment inside `.figure-panel`.
 
-The record surfaces use an 18px radius: glass gradient panels with title-case
-Space Grotesk heads and an accent-matter dot. KPI cards are replaced by one
-joined readout band with 1px dividers, large Syne numerals and a draw-on
-spectrum underline. Controls use a 9/12/18/999 radius scale (instrument keys,
-capsules, fields, avatar). The 3D figure panels keep their own square frame and
-internals.
-
-On desktop (over 1000px) the rail is fixed at 228px with a `Workbench` caption
-and compact snapshot card; the topbar is a flush, sticky 64px command bar
-aligned to the workspace column. At 1000px and below the rail becomes a drawer
-and the topbar keeps its two-row mobile layout. Each hero opens with a ringed
-chapter marker; the Overview wordmark reaches 128px. Drift's right column is a
-glass Diff brief. The **Atlas** graph is a 940 x 500 SVG in a fitted panel, with
-a single scrolling account row above it and a **Full screen** dialog (scrim,
-viewport panel, docked inspector, Escape/scrim close, focus return). Blueprint
-opens with a **Live scan** strip covering `apsis collect --dry-run`,
-`apsis collect -o ...`, `apsis policy` and the read-only contract.
+On desktop (over 1000px) the rail is fixed at 216px with a `Workbench` caption
+above the view list and a compact snapshot card. The topbar is a flush, sticky
+58px command bar aligned to the workspace column - crumb, search, Case file,
+Motion and avatar. At 1000px and below the rail becomes a drawer and the topbar
+keeps its two-row mobile layout. Hero copy is limited to two balanced lines at a
+56px ceiling; KPI cards share one matte surface with a single accent tint.
 
 ## Engine features
 
@@ -118,11 +109,14 @@ pair stays below in the figure panel.
 ### Atlas workbench
 
 The identity graph is no longer a narrow centre column. The page uses a
-full-width account strip (four cards per row, then two), a graph panel at 940x600
-with 15px labels, distinct node shapes, straight edges within a kind and curved
-edges across kinds, hover/selection labels and a 340px inspector. Selecting a node
-dims the unrelated edges, lights its own and runs a travelling dash along them.
-On small screens the graph keeps a 720px minimum and scrolls inside its panel, so
+full-width account strip (four cards per row, then two), a graph panel fitted to a
+940 x 500 canvas with 15-19px labels, distinct node shapes, straight edges within
+a kind and curved edges across kinds, hover/selection labels and a 320px
+inspector. Selecting a node dims the unrelated edges, lights its own and runs a
+travelling dash along them. The panel header carries a **Full screen** control:
+the graph opens as a dialog over a scrim with the inspector docked right, closes
+on Escape or scrim click, locks body scroll and returns focus to the toggle.
+On small screens the graph keeps a 680px minimum and scrolls inside its panel, so
 labels never shrink to unreadable.
 
 ### 2D fallback
@@ -230,27 +224,18 @@ and the report pack included; 1 LocalStack test is opt-in); contracts valid
 against both schemas; no horizontal overflow on any of the eight views or the
 case workspace at 390, 768 or 1440 (a dedicated text-overflow scan); the audit
 gate reports no contrast, heading, unnamed-control, small-target or overflow
-failures across all views; the ship budget passes (3.53MB JS, 170.8KB CSS, 93KB
+failures across all views; the ship budget passes (3.52MB JS, 136KB CSS, 93KB
 fonts); Lighthouse accessibility, best practices and SEO are 100; fullscreen
 (planet, wireframe and 2D), Escape-close, portrait fit and body picking are
-verified in the browser. The Nocturne Atlas pass adds star-chart rings and
-reveals, a joined readout band, the 940 x 500 identity graph with a full-screen
-dialog (Escape, scrim, focus return) and the Blueprint Live scan strip. Rev 4
-restraint keeps the ink-blue field but lowers chroma, darkens plates and
-diagrams, unifies the 16/12/10/999 radius scale, shows the Atlas inspector beside
-the graph, fixes the route-meta cards, adds a Route brief to Path map and removes
-hover bloom. Extra checks at 1024 and 1280 confirm no command-bar collision or
-overflow. The 3D figure components and their styles (`Figure3D.tsx`, `.figure-*`)
-are unchanged.
-The audit's 14px floor still flags intentional HUD micro-labels.
+verified in the browser. The identity graph's fitted 940 x 500 canvas, visible
+inspector, full-screen dialog (Escape, scrim and focus return) and 1024/390
+layouts are verified. The quiet-instrument pass also checks 1024 and 1280 for
+command-bar collisions; the 3D figure components and their styles are
+unchanged. The audit's 14px floor still flags intentional HUD micro-labels.
 
 ## Boundaries
 
-- Static fixtures by default. The core engine has no AWS SDK; `apsis collect`
-  uses optional boto3 for one read-only IAM call, and `apsis import --from-aws`
-  shells out to the AWS CLI for a live or saved IAM dump.
+- Static fixtures by default. The engine has no AWS SDK; the optional
+  `apsis import --from-aws` shells out to the AWS CLI for a live or saved IAM
+  dump.
 - Penumbra is a contract, not a live connector.
-
-Rev 4 restraint: ink-blue field kept, chroma lowered, plates and diagrams darkened, radius scale unified (16/12/10/999), Atlas inspector restored beside the graph, route-meta cards stacked correctly, Path map gained a Route brief, hover bloom removed. 3D figure internals remain untouched.
-
-Rev 5 lift: ink-blue field kept but plates/surfaces lifted (`#151b2a` → `#0f131e`), text tokens brightened, Syne restored for the APSIS APSIS wordmark and view titles, and all diagrams/tags/donut/graph moved to one dusty palette (clay, sand, periwinkle, slate, sage, dusty sky, heather, brass) with matching per-view accent pairs. Figure3D lighting, emissive and bloom values dimmed ~15–20%; geometry unchanged. Audit 27/27, Lighthouse 100/100/100 on home/Atlas/Path, CSS 170.8KB / 172KB, 19/19 logic tests.

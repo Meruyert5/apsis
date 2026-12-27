@@ -69,79 +69,65 @@ the toggle never dead-ends.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Sky | `#05070e` | Page field, star-chart ground |
-| Plate | `#0c101b` | Glass record panels and KPI cells |
-| Ivory | `#f6f0e4` | Primary ink, display, admin |
-| Paper | `#efe5d1` | Primary button, display echo |
-| Brass | `#e7b666` | Constant gold accent: stars, dots, meta rules |
-| Text | `#d8d1c3` | Hero lede and reading copy |
-| Muted | `#aca598` | Secondary copy, labels |
-| Dim | `#8f8a80` | Metadata and captions |
-| Line | `rgb(223 226 255 / .10)` | Hairlines; `.18` controls; `.34` hover |
-| Overview pair | `#7ce7ff` + `#ffbd73` | Cyan / gold |
-| Survey pair | `#9ff0c8` + `#ffd26a` | Mint / warm gold |
-| Path pair | `#ffb26b` + `#ff7f9c` | Amber / coral rose |
-| Atlas pair | `#a78bfa` + `#7ce7ff` | Violet / cyan |
-| Drift pair | `#ff9ecb` + `#ffb86b` | Rose / amber |
-| Commands pair | `#9ff0c8` + `#a78bfa` | Mint / violet |
-| Extensions pair | `#a78bfa` + `#ffb86b` | Violet / amber |
-| Blueprint pair | `#ffb26b` + `#7ce7ff` | Amber / cyan |
+| Void | `#07080a` | Page field and shell |
+| Panel | `#0b0d11` | Matte instrument and data surfaces |
+| Bone | `#f3efe6` | Primary ink, display, admin |
+| Paper | `#eee6d2` | Primary button, display echo |
+| Text | `#d6d1c5` | Hero lede and reading copy |
+| Muted | `#aaa59b` | Secondary copy, labels |
+| Dim | `#918d84` | Metarows and captions (still ≥ 4.5:1 on panels) |
+| Amber | `#ffb26b` | Path/Blueprint accent |
+| Cyan | `#7ce7ff` | Overview accent |
+| Violet | `#a78bfa` | Atlas/Extensions accent |
+| Mint | `#9ff0c8` | Survey/Commands accent |
+| Rose | `#ff9ecb` | Drift accent |
+| Periwinkle | `#7b86c9` | Roles, planet-scene structure |
+| Line | `rgb(236 231 218 / .09)` | Hairline rules; `.17` for controls, `.28` on hover |
 
-The field is ink-blue, not warm black. Each view now owns a **two-colour
-spectrum pair** (`--accent`, `--accent-2`): the primary drives selection, hero
-type, graph nodes and UI state; the companion paints gradients, secondary marks,
-sky-chart rings and highlighted cells. Brass `#e7b666` and ivory stay constant
-across all eight views so the world reads as one atlas. Blue is only one body
-colour among the spectrum; it never owns the whole surface.
+The field is warm black, not blue. One accent is active per view: it drives the
+hero aura, the figure rim, the rail selection and the interactive states. Blue
+is now one body colour among several; it never owns the whole surface.
 
 ## Type
 
-- **Syne** - wordmark, view titles, accent words and KPI numerals. Weight 700-800; the size, weight and tight tracking do the work. No serif is added.
+- **Syne** - display, view titles and accent words. Weight 700-800; the size,
+  weight and tight tracking do the work.
 - **Space Grotesk** - reading copy, controls, panel titles.
 - **IBM Plex Mono** - HUD labels, figures, commands, ledgers, every number.
 
-Scale: 17.5px body, 18px hero lede, `clamp(46px, 4.9vw, 74px)` view titles
-balanced with `text-wrap: balance`, `clamp(86px, 8.6vw, 128px)` Overview
-wordmark, 16px panel titles, 10-11px mono labels. Reading copy uses a 51ch
-measure and `text-wrap: pretty`. Small caps use .2em tracking only for labels;
-panel titles are now title case so they read as editorial headings, not chips.
+Scale: 17px body, 17px hero lede, `clamp(38px, 3.9vw, 56px)` view
+titles balanced to two lines, `clamp(64px, 6.4vw, 92px)` Overview wordmark,
+11.5-14px data and metadata. The HUD floor is 10.5px; reading copy never sits
+below 16.5px. View titles use `text-wrap: balance`; hero copy uses a 54ch
+measure and `text-wrap: pretty`. The calm pass raised muted/dim contrast and
+reduced tracking on labels from .15em to .12-.15em so small caps stay legible
+without shouting.
 
 ## Surface and geometry
 
-- **One editorial cover per view.** A ring chapter marker (`01`-`08` inside a
-  dashed orbit mark), oversized balanced Syne title, 18px lede and instrument
-  actions sit on the star-chart field. The Overview opens with the
-  solid/outline `APSIS` wordmark at up to 128px.
-- **Star-chart field.** A fixed SVG layer carries five concentric orbital rings,
-  celestial axes, coordinate notes and small stars; rings turn slowly (220s)
-  and stars breathe (9s). A faint 92px grid gives measure. No image, no blur
-  background, no glow haze over copy.
-- **Glass record plates.** Data panels use 18px radii, 1px hairlines, a
-  translucent ink-blue gradient and a soft offset shadow. Panel titles are
-  title-case Space Grotesk with a small accent-matter dot. 3D figure panels are
-  deliberately left square and untouched as the "instrument" family.
-- **One readout band.** KPIs are no longer six cards. They are one joined band
-  with 1px dividers, 20px cell padding, 10.5px tracked mono labels with accent
-  matter dots, 38-52px Syne numerals, a 2px accent underline that draws in on
-  hover and one spectrum-tinted highlighted cell. Mobile reflows the same
-  band to 2 or 3 columns.
-- **Controls.** Buttons are 12px-radius instrument keys (44px high; primary is
-  warm paper with ink type), chips are capsules, fields are 12px wells, topbar
-  search/case/motion are capsules, and the avatar is a ringed circle. Radii
-  are a scale (`9 / 12 / 18 / 999`), not one-off values.
-- **Drift brief.** Its right hero column stays a real DOM card, now glass:
-  Before/After counts at up to 60px, four delta facts, status capsule and a
-  plain-language note. The 3D Drift pair remains below.
-- **Atlas graph.** The SVG viewBox is `940 x 500` (was `940 x 600`), the
-  account strip is a single scrolling row of compact pills, and the graph
-  panel tops out so the whole graph fits when the panel is in view. A
-  **Full screen** button opens a modal dialog: scrim, graph panel filling the
-  viewport, inspector docked at the right, Escape/scrim close and focus return.
-  The graph uses the view pair: accent roles, companion-colour users.
-- **Live scan panel.** Blueprint now opens with a `Live scan` strip that names
-  the three new commands (`apsis collect --dry-run`, `apsis collect -o ...`,
-  `apsis policy && apsis scan -s ...`), the single permitted action, the test
-  count and a link to the live-collection contract.
+- The shell keeps square 1px instrument frames and 0px tags. Interactive
+  controls, fields, chips, KPI cards and the Drift brief use 6-8px radii
+  (`--radius-control: 8px`) so touch and focus feel smoother without turning
+  the console into a card grid.
+- Matte `#0B0D11` instrument surfaces over `#07080A`; 1px bone at 9%.
+- On desktop the rail is fixed at 216px and the topbar is a flush, sticky 58px
+  command bar aligned to the workspace column: no floating pill, no redundant
+  Snapshot chip, no glow. The rail groups views under a quiet `Workbench`
+  caption, with a compact snapshot card (date, time, 0 writes, read-only dot)
+  above the fleet totals. The case file still opens full-screen.
+- One accent per view marks selection, live state and the cut. Severity is a
+  label plus weight, not a second rainbow. KPI cards share one matte family;
+  only the highlighted card is tinted with the view accent, and accent numerals
+  replace neon glows.
+- Hero rhythm: view titles, ledes and actions are tighter (22px view top pad,
+  balanced two-line titles, 15px lede gap, 22px action gap). Path map uses a
+  two-column head with its action aligned to the baseline. Drift fills its
+  right column with a non-3D **Diff brief** (before/after route counts and four
+  delta facts from the real comparator); the 3D Drift pair stays below.
+- Texture: an 88px survey grid and two faint stratum lines. No scanlines, grain,
+  ribbon, aurora or CRT layer.
+- View actions sit under the lede; selected evidence lives inside the case
+  file, not in a persistent side dock.
 
 ## Mark
 
@@ -157,18 +143,12 @@ combined-fleet metrics.
 Motion explains state, never decorates a static claim:
 
 - auto-rotating instruments with a visible `Auto` badge and a `Paused` state;
-- sky chart rings turn over 220s and stars breathe over 9s; both stop under
-  Motion off / reduced motion;
-- each view enters with a 620ms page rise, hero copy cascades in 780ms beats
-  (60ms apart), the figure/brief arrives at 860ms and KPI cells settle in 55ms
-  steps; panel groups rise at 700ms. Entrances use translate/opacity and
-  `cubic-bezier(.16, 1, .3, 1)`; there is no looping page animation;
-- buttons lift 2px, account pills 1px, live-scan tiles 2px; KPI cells draw a
-  2px spectrum underline; the selected graph node pulses; the full-screen
-  graph opens with a 340ms scale/translate; inputs light their border and a 3px
-  accent focus wash;
-- the topbar motion toggle is a quiet gold/accent dot, and it still pauses
-  every CSS and 3D clock;
+- the calm shell entrance: hero copy rises in a 50ms sequence, the Drift brief
+  arrives 100ms later, and KPI cards settle in 52ms steps; buttons lift 1px on
+  hover (0px when pressed), cards lift 2px, and controls transition border,
+  fill and focus ring in 160-200ms;
+- the topbar motion toggle is a quiet accent ring instead of a pulsing dot, and
+  it still pauses every CSS and 3D clock;
 - the Path map advances hops, carries a pulse and crossfades its star into a
   black hole on cut; Blueprint carries the same horizon as a closing plate;
 - Atlas bodies pulse, the focus ring turns, edges flow;
@@ -191,97 +171,50 @@ Motion explains state, never decorates a static claim:
   `aria-expanded`, table captions and focus-visible rings.
 - Full-screen and 2D fallbacks are keyboard operable.
 - Contrast, target size and overflow are gated across all eight views at 1440,
-  768 and 390. The Nocturne Atlas pass also checks 1024 and 1280 for command
-  bar collisions and 390 for the joined KPI band and Live scan stack. Lighthouse
-  gates accessibility, best practices and SEO.
+  768 and 390. The quiet-instrument pass also checks 1024 and 1280 for command
+  bar collisions. Lighthouse gates accessibility, best practices and SEO.
 
-## Nocturne Atlas refinement (2026-12-24)
+## Quiet-instrument refinement (2026-12-24)
 
-This is the third and current visual pass. The earlier subtle "quiet instrument"
-pass was rejected as too close to the old dashboard, so the Nocturne Atlas pass
-replaces its CSS block in the same commit. The pre-scanner, pre-design state
-remains on the remote branch `backup/pre-scanner-design-2026-12-24`; every pass
-is a separate commit, so the redesign can be reverted without losing the
-collector.
+A reversible refinement pass, isolated in its own commit. The previous state is
+also preserved on the remote branch `backup/pre-scanner-design-2026-12-24`; to
+drop only this pass, revert its commit or check out the backup branch.
 
-The identity is built from the product's own subject: an account is a sky, a
-route is an orbit, and each chapter is a plate in a nocturnal atlas. It is
-editorial and smooth like a designed publication, but nothing is borrowed from
-the eclipse world: no serif display, no coral/sunset palette, no cut-corner
-plates, no eclipse mark.
+The visual world is unchanged: warm-black observatory, one accent per view, the
+same 3D planet scenes and the same data. The pass smooths the shell around them:
 
-| Area | Before (flat console) | Nocturne Atlas |
+| Area | Was | Now |
 | --- | --- | --- |
-| Field | warm-black gradient, faint grid, faint strata | ink-blue sky with a fixed star-chart SVG: five orbital rings, celestial axes, stars, coordinate notes and a turning ring layer |
-| Type | 48-63px compact titles, tiny mono page furniture | 46-74px Syne cover titles, 86-128px `APSIS` solid/outline wordmark; a ringed chapter index replaces the boxed eyebrow |
-| Colour | one accent, flat dark surfaces | two-colour spectrum pair per view plus constant brass `#e7b666`; accent-2 paints secondary marks and gradients |
-| KPI row | six independent cards | one joined readout band with 1px dividers, 38-52px Syne numerals, matter dots and a draw-on spectrum underline; one spectrum-tinted cell |
-| Record surfaces | 1px square matte panels | 18px glass record plates with gradient fill, inner highlight, soft offset shadow and title-case Space Grotesk heads; 3D figure instruments stay square |
-| Controls | square-ish 1-4px controls | a radius scale of 9/12/18/999: 44px instrument buttons, capsule filters, 12px fields, 38px rounded search |
-| Drift | empty right half | real glass Diff brief with 60px Before/After counts, four delta facts and a status capsule |
-| Atlas graph | wide 940x600 SVG, down-page crop; multi-row account grid | 940x500 SVG, single-row scrolling account pills, fitted panel, **Full screen** dialog with scrim, docked inspector, Escape/scrim close and focus return; accent roles + companion-colour users |
-| Live scan | CLI/docs only, invisible on the site | `Live scan` strip at the top of Blueprint exposing the three collector commands, the single IAM action, test count and contract link |
-| Motion | quiet fade | 220s sky turn, 9s star breath, 780ms hero cascade, 860ms figure arrival, 55ms KPI stagger, 2px control lifts, node pulse and 340ms graph dialog |
+| Command bar | floating glass pill with a redundant Snapshot chip | flush sticky 58px bar aligned to the workspace; crumb, search, case file, motion, avatar |
+| Rail | 208px, heavy active glow, date card plus separate status row | 216px, `Workbench` caption, calmer accent selection, compact snapshot card with read-only dot |
+| Hero | view titles up to 64px and uneven wrapping | 56px max, balanced two-line titles, tighter lede and actions; two-column Path head |
+| Drift | one-column head leaving half the hero empty | head + real **Diff brief** (00 → 02 routes, +2 routes, +1 edge, Worsened) |
+| KPIs | mixed gradients, stripes and soft glow | one matte card family; accent used on the value or tinted highlight only |
+| Controls | 1-4px radii, glowy hovers | 6-8px radii, quiet border/fill transitions, accent focus rings, 1px lift |
+| Motion | per-view fade only | sequenced hero rise, brief arrival, staggered KPIs; still gated by Motion and reduced-motion |
+| Budgets | CSS ceiling 130KB | 136KB for the 132.7KB added shell polish; JS/fonts unchanged |
 
-3D figure components and their art (`Figure3D.tsx`, `.figure-*`, `.figure-stage`,
-`.figure-panel` internals) were not edited. The changed wrapper layout only
-gives the hero and Drift columns new proportions. Lighthouse accessibility,
-best-practices and SEO remain 100; the audit passes all 8 views plus the case
-file at 1440, 768 and 390, with extra overflow checks at 1024 and 1280. The CSS
-ship ceiling moved from 130KB to 160KB for the 152KB built stylesheet.
+3D figure components and their styles (`Figure3D.tsx`, `.figure-*`, controls
+inside the figure panel) were not edited. The Drift brief is a normal DOM card
+outside the figure.
 
-### Restraint pass (rev 4)
+## Identity graph fix (2026-12-27)
 
-After the first Nocturne Atlas build the palette still read too bright and the new shapes did not
-agree. Rev 4 keeps the ink-blue field but:
+The Nocturne Atlas visual passes were rolled back to the quiet-instrument base:
+per-view accent colours, Syne titles, Space Grotesk reading face, 1px panels and
+the original 3D figure lighting are restored. Only the identity graph keeps its
+changes, re-fitted to the restored palette and corners:
 
-- swaps the spectrum pairs for lower-chroma dusty tones (for example Overview becomes
-  `#8fc7d9` + `#d1ae84` instead of neon cyan/amber) and keeps brass at `#c5a070`;
-- moves every plate, KPI cell, chart, diagram, tile and graph to dark matte gradients
-  (`#0e121c` → `#090c14`) with no glass glare, no hover bloom and lower-opacity sky-chart rings;
-- unifies geometry to `16px` outer plates (including the figure wrapper, not the figure),
-  `12px` inner boxes, `10px` controls and `999px` pills; KPI cells remain one joined band;
-- reveals the Atlas inspector again in normal layout (a legacy `display:none` rule had left a
-  blank 320px column) and fixes `.route-meta` so labels stack above values in the Snapshot and
-  Fleet readout cards instead of colliding;
-- adds a Route brief (source → hops → administrator, hops / conditional / observed) to the
-  Path map hero, so every view opens with copy + a right-hand instrument brief or figure;
-- tones down hover/press: 1px or no lift, border-only feedback, no glow, no scale bounce;
-- follows the Pinterest references logged at the top of this pass: layered deep charcoal,
-  slate/teal/neutral accents, restrained chroma. No new showpiece is added; the star chart stays
-  the single borrowed idea.
+- the graph canvas is a fitted 940 x 500 viewBox with a 320px inspector visible
+  at desktop, two inspector columns at 901-1180px and one column below 620px;
+- the panel header has a **Full screen** toggle that opens the graph as a dialog
+  over a scrim with the inspector docked right; Escape, scrim click and the
+  toggle close it, body scroll locks and focus returns to the toggle;
+- the graph keeps straight intra-kind edges, curved cross-kind edges, distinct
+  node shapes and the travelling active edge dash;
+- below 900px the graph scrolls horizontally inside its panel with a 680px
+  minimum so labels stay readable.
 
-Final gate after rev 4: audit green on all 27 view/viewport runs, Lighthouse 100/100/100 on
-home, Atlas and Path, CSS 167.7KB under the 172KB ceiling, 19 logic tests.
-
-### Lift pass (rev 5)
-
-Rev 4 restrained the glow but landed too dim and left several legacy bright tokens driving
-diagrams, so rev 5 lifts the field a notch and unifies the data palette:
-
-- **Brighter, still muted base.** The ink-blue page colour is kept (`#05070e`); plates lift
-  from `#0e121c → #090c14` to `#151b2a → #0f131e`, shared text tokens lift
-  (`--ink #f5efe3`, `--text #ddd6c9`, `--muted #b9b2a4`, `--dim #9c9689`, brass `#cdaa7c`),
-  lines strengthen slightly, and the star-chart rings/stars read a touch clearer.
-- **Pinterest-informed dusty palette.** Reference boards for dusty rose (`#cd8a91`), sage
-  (`#9caf88`), dusty sky (`#5a86ad`), lavender and sand on midnight navy combine into one
-  low-chroma set: clay `#c59282`, sand `#cca779`, periwinkle `#94a0ca`, slate `#73859a`,
-  sage `#92b7a2`, dusty sky `#8fafc6`, heather `#a89bcd`, brass `#cdaa7c`.
-- **Per-view accent pairs.** Overview `#9acfe0` + `#d5b58c`; Survey `#a1d3bd` + `#d4bd8d`;
-  Path `#d6ab84` + `#cd9ba7`; Atlas `#ab9fd5` + `#9acfe0`; Drift `#d1a2b8` + `#d5b58c`;
-  Commands `#a1d3bd` + `#ab9fd5`; Extensions `#ab9fd5` + `#d5b58c`; Blueprint `#d6ab84` +
-  `#9acfe0`. Legacy `--violet/--cyan/--electric/--mint/--rose/--amber/--blue` are remapped
-  onto the same dusty set so no stray neon remains.
-- **One data palette everywhere.** Severity marks, severity labels, donut slices, graph
-  node kinds, category tags, status tags, verb bars, path progress, coverage bars and the
-  drift cut stroke all read from the dusty set; donut and icon glows are removed.
-- **Syne restored.** The `APSIS APSIS` wordmark and every view title (including `<em>`
-  accent words) return to Syne (`var(--serif)`), with Space Grotesk kept for UI labels.
-- **Figure lights dimmed slightly.** Only lighting/bloom values in `Figure3D.tsx` change
-  (key/fill/highlight lights, ambient, emissive intensities, wire/basic/line opacities and
-  bloom strengths, radius `0.55 → 0.48`, threshold `0.24 → 0.30`); geometry is untouched.
-- **Inner surfaces lifted to match.** Technique cards, live-scan steps, release state,
-  graph wrap, account strip, buttons, chips and fields use the same lifted dark recipe.
-
-Final gate after rev 5: audit green on all 27 view/viewport runs, Lighthouse 100/100/100 on
-home, Atlas and Path, CSS 170.8KB under the 172KB ceiling, JS 3,527.6KB, 19 logic tests.
+Verification: 27/27 view/viewport audit runs, 19/19 logic tests, CSS budget
+140KB ceiling (136.2KB shipped), and Lighthouse 100 across accessibility, best
+practices and SEO.

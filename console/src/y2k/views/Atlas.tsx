@@ -8,16 +8,16 @@ import { Chip, FigurePanel, Icon, Panel } from "../ui";
 type KindFilter = "all" | "user" | "role" | "group" | "admin";
 
 const KIND_COLOR: Record<string, string> = {
-  admin: "#f0eadf",
-  role: "var(--accent)",
-  user: "var(--accent-2)",
-  group: "#7f8fa6",
-  lambda: "#93a0b4",
-  ec2: "#93a0b4",
-  ecs: "#93a0b4",
-  glue: "#93a0b4",
-  sagemaker: "#93a0b4",
-  cloudformation: "#93a0b4",
+  admin: "#f4efe3",
+  role: "#7b86c9",
+  user: "#a78bfa",
+  group: "#5f6b7a",
+  lambda: "#8a8f96",
+  ec2: "#8a8f96",
+  ecs: "#8a8f96",
+  glue: "#8a8f96",
+  sagemaker: "#8a8f96",
+  cloudformation: "#8a8f96",
 };
 
 type Point = { x: number; y: number };
@@ -101,6 +101,7 @@ export function Atlas({
     setSelectedId(bundle.nodes[0]?.id ?? null);
     setQuery("");
     setKind("all");
+    setExpanded(false);
   }, [account]);
 
   useEffect(() => {
@@ -361,10 +362,10 @@ export function Atlas({
                 Identity trust graph for {bundle.scenario.title}
               </title>
               <defs>
-                <radialGradient id="graph-field" cx="52%" cy="48%" r="68%">
-                  <stop offset="0" stopColor="var(--accent)" stopOpacity=".085" />
-                  <stop offset=".55" stopColor="var(--accent-2)" stopOpacity=".025" />
-                  <stop offset="1" stopColor="#05070e" stopOpacity="0" />
+                <radialGradient id="graph-field" cx="58%" cy="50%" r="64%">
+                  <stop offset="0" stopColor="#a78bfa" stopOpacity=".12" />
+                  <stop offset=".55" stopColor="#ffb26b" stopOpacity=".035" />
+                  <stop offset="1" stopColor="#08090b" stopOpacity="0" />
                 </radialGradient>
                 <marker
                   id="graph-arrow"
@@ -386,7 +387,7 @@ export function Atlas({
                   markerHeight="7"
                   orient="auto-start-reverse"
                 >
-                  <path d="M0 0 L8 4 L0 8 Z" fill="var(--accent)" />
+                  <path d="M0 0 L8 4 L0 8 Z" fill="#a78bfa" />
                 </marker>
               </defs>
               <rect width="940" height="500" fill="url(#graph-field)" />
@@ -520,10 +521,10 @@ export function Atlas({
               </g>
             </svg>
             <div className="graph-legend">
-              <span><i style={{ background: "#f0eadf" }} />admin <b>{kindCounts.admin ?? 0}</b></span>
-              <span><i style={{ background: "var(--accent)" }} />role <b>{kindCounts.role ?? 0}</b></span>
-              <span><i style={{ background: "var(--accent-2)" }} />user <b>{kindCounts.user ?? 0}</b></span>
-              <span><i style={{ background: "#7f8fa6" }} />group <b>{kindCounts.group ?? 0}</b></span>
+              <span><i style={{ background: "#f4efe3" }} />admin <b>{kindCounts.admin ?? 0}</b></span>
+              <span><i style={{ background: "#7b86c9" }} />role <b>{kindCounts.role ?? 0}</b></span>
+              <span><i style={{ background: "#a78bfa" }} />user <b>{kindCounts.user ?? 0}</b></span>
+              <span><i style={{ background: "#5f6b7a" }} />group <b>{kindCounts.group ?? 0}</b></span>
               <span className="graph-legend-note">diamond admin · hex role · circle user · square group · triangle resource</span>
             </div>
           </div>
