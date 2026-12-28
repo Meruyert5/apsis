@@ -8,6 +8,7 @@ import {
   generatedLabel,
 } from "./model";
 import type { ViewId } from "./model";
+import { Ambient } from "./Ambient";
 import { Atlas } from "./views/Atlas";
 import { Blueprint } from "./views/Blueprint";
 import { Commands } from "./views/Commands";
@@ -56,7 +57,12 @@ export function App() {
   const [rail, setRail] = useState(false);
   const [palette, setPalette] = useState(false);
   const [note, setNote] = useState("");
+  const [progress, setProgress] = useState(0);
   const timer = useRef<number | undefined>(undefined);
+
+  const resetScroll = () => {
+    window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+  };
 
   useEffect(() => {
     const onHash = () => {
@@ -64,13 +70,39 @@ export function App() {
       const nextAccount = readAccountParam();
       if (nextAccount) setAccountKey(nextAccount);
       setCaseOpen(readCaseParam());
+      resetScroll();
     };
-    window.addEventListener("hashchange", onHash);    window.addEventListener("popstate", onHash);
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("popstate", onHash);
     return () => {
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("popstate", onHash);
     };
   }, []);
+
+  useEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const root = document.documentElement;
+      const max = root.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0);
+    };
+    const request = () => {
+      if (!frame) frame = window.requestAnimationFrame(measure);
+    };
+    measure();
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(request) : null;
+    observer?.observe(document.body);
+    return () => {
+      if (frame) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+      observer?.disconnect();
+    };
+  }, [view]);
 
   useEffect(() => {
     const current = modules.find((module) => module.id === view);
@@ -118,7 +150,7 @@ export function App() {
     if (window.location.hash !== `#/${next}`) {
       window.history.pushState(null, "", `#/${next}`);
     }
-    window.scrollTo(0, 0);
+    resetScroll();
   };
 
   const openCase = () => {
@@ -153,6 +185,8 @@ export function App() {
 
   return (
     <div className={`app ${motion ? "" : "motion-off"}`} data-view={view}>
+      <div className="bg-aurora" aria-hidden="true" />
+      <Ambient motion={motion} view={view} />
       <div className="bg-grid" aria-hidden="true" />
       <div className="bg-strata" aria-hidden="true" />
 
@@ -256,6 +290,7 @@ export function App() {
             </button>
             <span className="avatar" aria-hidden="true">MO</span>
           </div>
+          <span className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
         </header>
 
         <div className="workspace">

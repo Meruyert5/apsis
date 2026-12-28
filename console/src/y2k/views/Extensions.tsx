@@ -105,9 +105,9 @@ export function Extensions({
           variant="bloom"
           index="FIG. 07"
           title="Primitive bloom"
-          meta="18 nodes / six rings"
+          meta="18 petals / phyllotaxis bloom"
           tags={[`${techniqueCount} primitives`, `${fleet.length} accounts`, `${Math.round((coveredCells / totalCells) * 100)}% covered`]}
-          note="Auto: rings counter-rotate / click a body"
+          note="Auto: petals breathe / click one"
           foot={selected.mitre}
           motion={motion}
           focus={focus}

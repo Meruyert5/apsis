@@ -86,9 +86,9 @@ export function Overview({
           variant="orb"
           index="FIG. 01"
           title="Fleet orrery"
-          meta="Smooth planet / seven-node orbit"
+          meta="Glass globe / signal grid"
           tags={["64 accounts", "1,024 identities", "500,000 events"]}
-          note="Auto: seven bodies trace the orbit"
+          note="Auto: satellites cross the globe"
           foot="Read-only"
           motion={motion}
           badge

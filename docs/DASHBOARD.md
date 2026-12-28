@@ -1,23 +1,26 @@
 # Fleet dashboard
 
 The dashboard at `/` is the single Vite entry. It reads the static Apsis export
-and renders eight views, each with a glossy planet scene and a wireframe
-instrument. A `Planets` / `Wire` switch on every figure changes the language
-without changing the data, the camera or the interactions. Every wire scene is
-tinted to the view accent, so the schematic changes colour with the page.
+and renders eight views, each with a bespoke 3D instrument and a wireframe
+schematic. A `Planets` / `Wire` switch on every figure changes the language
+without changing the data or the interactions; wire scenes are tinted to the
+view accent, so the schematic changes colour with the page. Every 3D scene is
+modelled for its view rather than reusing one planet: the fleet globe, survey
+dish, helix ramp, constellation cage, split pair, command prism, phyllotaxis
+bloom, layer stack and event horizon are nine distinct builders.
 
 ## View map
 
-| # | View | Question | Planet scene | Wireframe |
+| # | View | Question | 3D instrument | Wireframe |
 | --- | --- | --- | --- | --- |
-| 01 | Overview | What is the fleet posture and where do I go? | Graphite planet, seven glossy bodies, two orbits | Wire globe + 7-node orbit |
-| 02 | Survey | Which accounts carry the exposure? | Ringed planet, 16 contacts, radar sweep | Wire bowl + sweep |
-| 03 | Path map | How does one escalation walk, hop by hop? | Solar system: ivory star, eight planets, route thread; the cut collapses the star into a black hole | Ascent ladder |
-| 04 | Atlas | Which identity, role and trust edges connect? | Ivory star, 16 glossy account bodies, trust arcs | 16-node constellation |
-| 05 | Drift | What changed between two snapshots? | Two planets joined by the changed edge stream | Before/after wire panels |
-| 06 | Commands | What did the engine actually run? | Dark core, data ring, beam, ten moons | Monolith + scan plane |
-| 07 | Extensions | Which primitives, coverage, contracts and cases exist? | Ringed planet with 18 moons | Six rings + 18 nodes |
-| 08 | Blueprint | What is the whole system and is it ready? | Planet with five orbital planes, plus the event-horizon plate | Five stacked layers |
+| 01 | Overview | What is the fleet posture and where do I go? | Navy glass fleet globe with data-dot continents, lat/long grid, equator ticks, seven satellites on three tilted orbits and signal links | Wire globe + 7-node orbit |
+| 02 | Survey | Which accounts carry the exposure? | Parabolic metal dish on a pedestal and radar deck, tripod feed, sweep wedge that wakes 16 contacts, transmit rings | Wire bowl + sweep |
+| 03 | Path map | How does one escalation walk, hop by hop? | Ascending helix ribbon ramp with eight numbered beacons and hoops around a small sun; the cut crossfades the sun into the horizon | Ascent ladder |
+| 04 | Atlas | Which identity, role and trust edges connect? | Faceted icosahedron core inside a 16-node Fibonacci constellation cage with nearest-neighbour edges, travelling pulses and focus rings | 16-node constellation |
+| 05 | Drift | What changed between two snapshots? | Two faceted bodies on a wire floor, a seam of seven nodes linked to both, drifting shards, scan ring and seam pulse | Before/after wire panels |
+| 06 | Commands | What did the engine actually run? | Tilted hexagonal glass crystal with rune rings, an incoming beam, four spectral rays (one per verb) and orbiting glyph shards | Monolith + scan plane |
+| 07 | Extensions | Which primitives, coverage, contracts and cases exist? | Golden-angle phyllotaxis bloom of 18 petals around a seed head, on a stem with rising pollen and ground rings | Six rings + 18 nodes |
+| 08 | Blueprint | What is the whole system and is it ready? | Five floating hexagonal slabs around a beam and twin helix on a blueprint base, plus the event horizon with an infall stream | Five stacked layers |
 
 
 Each figure supports drag, scroll zoom, double-click reset, a **fullscreen**
@@ -29,28 +32,30 @@ adds an autoplaying hop sequence and a cut state. A small `Auto` / `Paused` badg
 in the figure header reports the current motion state, and the footer names the
 animation that is playing.
 
-Every figure renders through an `EffectComposer` with `UnrealBloomPass` and
-`OutputPass`. The planet scenes use a key light, a cobalt fill and two point
-lights, so the sphere has a terminator and a specular highlight rather than a
-flat matte surface. Build details:
+Every figure renders through an `EffectComposer` with `UnrealBloomPass`,
+`OutputPass`, ACES tone mapping and a seeded starfield. Each 3D scene has its
+own studio rig (directional key, accent fill, white rim, low ambient), bloom
+strength, camera framing and animation beat, with physical materials for glass,
+metal, slabs and crystal and additive line work for grids, ticks and links.
+Build details:
 
-| Instrument | Planet scene | Wireframe | Motion |
+| Instrument | 3D instrument | Wireframe | Motion |
 | --- | --- | --- | --- |
-| Orb | Graphite sphere, rim shell, two orbits, seven glossy bodies, comet | Shader core, Fresnel atmosphere, orbit tube, dust | Comet travels; halos breathe |
-| Dish | Ringed planet, broad band, 16 contacts, rotating sweep arc | Lathe bowl, rim, feed, 28 contacts | Sweep wakes contacts |
-| Ascent | Ivory star, eight planets on eight orbits, cyan route thread, black-hole state | Eight gates, S-curve, beacon, shock rings | Hops advance; the cut crossfades to the horizon |
-| Atlas | Ivory star, 16 account bodies, trust arcs | Sixteen nodes, tube arcs, orbital ring | Bodies pulse; focus ring swells |
-| Drift | Two planets, changed-edge stream, base grid, scan bar | Two vertical wire plates, seam | Added bodies pale rose; scan reads both sides |
-| Prism | Dark core, data ring, beam, ten moons | Glass monolith, scan plane, rings | Beam breathes; rings counter-rotate |
-| Bloom | Ringed planet, six moon orbits, 18 glossy nodes | Six rings, eighteen nodes | Rings counter-rotate; focus body swells |
-| Stack | Planet, five orbital planes, beam | Five wire layers, outlines | Planes turn; beam rises |
-| Horizon | Black hole, accretion disk, photon ring, one moon | Wire sphere, three rings | Disk turns; photon ring breathes |
+| Orb | Glass globe, dot continents, grid, equator band, mast beacon, 3 orbits, 7 satellites, signal arcs, dust | Shader core, Fresnel atmosphere, orbit tube, dust | Globe turns, satellites orbit, link pulses travel |
+| Dish | Lathe dish with ribs and rim, yoke mount, feed horn, radar deck, sweep wedge, 16 blips, transmit rings | Lathe bowl, rim, feed, 28 contacts | Sweep wakes contacts; feed glows; head sways |
+| Ascent | Helix ribbon ramp, edge line, 8 numbered beacons, height hoops, sun, horizon cut state, dust | Eight gates, S-curve, beacon, shock rings | Pulse climbs to active hop; cut crossfades to horizon |
+| Atlas | Faceted icosahedron core, 16 octahedron nodes, cage edges, travelling pulses, armillary tick bands | Sixteen nodes, tube arcs, orbital ring | Nodes pulse, focus rings turn, edge pulses travel |
+| Drift | Two faceted bodies, seam nodes, bowed links, shards, scan ring, seam pulse, wire floor | Two vertical wire plates, seam | Scan reads both bodies; added/removed nodes colour the seam |
+| Prism | Hex crystal with clearcoat and iridescence, edge lines, inner octahedron, rune rings, beam, photon, 4 rays, glyph orbit, hex bench | Glass monolith, scan plane, rings | Rune rings turn; beam breathes; focused ray brightens |
+| Bloom | 18 phyllotaxis petals, seed head and stamens, stem, focus ring, ground rings, pollen points, dust | Six rings, eighteen nodes | Petals breathe; focus petal lifts and brightens; pollen rises |
+| Stack | 5 hex slabs with edges, rims, etches, rivets and markers, guide pillars, beam, tip, twin helix, ticked base, motes | Five wire layers, outlines | Slabs bob and counter-turn; beam breathes; motes rise |
+| Horizon | Black hole, shader accretion disk, photon rings, lensing arc, halo, moon, outer ring, 64-point infall stream | Wire sphere, three rings | Disk turns; photons breathe; stream falls in |
 
-Clickable figures: the Path map ascent jumps to a hop, the Atlas constellation
-switches account, and the Bloom node selects a primitive. The Drift split is a
-before/after comparison with its own selectors and route-aware diff. Each
-pickable node carries an oversized invisible hit sphere, so the target is
-comfortable at any stage size.
+Clickable figures: the Path map ramp beacons jump to a hop, the Atlas
+constellation switches account, and each bloom petal selects a primitive. The
+Drift split is a before/after comparison with its own selectors and route-aware
+diff. Pickable hit spheres are oversized so the target is comfortable at any
+stage size.
 
 Typography is set for reading: 17.5px body, 18px lede, 15.5-16px data and notes,
 13.5-15.5px labels, 12.5-13.5px micro-labels, a 48-80px view title and a
@@ -98,13 +103,16 @@ keeps its two-row mobile layout. Hero copy is limited to two balanced lines at a
   because the instruments are WebGL.
 
 On desktop the topbar is a flush sticky command bar aligned to the workspace;
-the rail carries the 34px orbital mark beside the wordmark. A cropped Canvas2D
-body - comet, ringed planet, star, galaxy, pulsar, nebula, binary or black hole
-- sits at the page edge and takes the view accent. The page field is `#07080a`;
-one accent is active per view (cyan, mint, amber, violet or rose). Hero copy
-settles in with a short staggered rise, KPI cards follow, and the Drift hero
-includes a DOM Diff brief (before/after routes and delta facts) while its 3D
-pair stays below in the figure panel.
+the rail carries the 34px orbital mark beside the wordmark. Behind the
+workbench sit a living aurora nebula, a canvas starfield with seeded stars,
+orbital tracks and the occasional shooting star, all tinted by the view accent;
+an animated beam runs along the hero horizon, a soft aura sits behind display
+type, glass sheen crosses the figure stage and panels answer on hover. The page
+field is `#07080a`; one accent is active per view (cyan, mint, amber, violet or
+rose). Hero copy settles in with a short staggered rise, KPI cards follow, and
+the Drift hero includes a DOM Diff brief (before/after routes and delta facts)
+while its 3D pair stays below in the figure panel. All of these loops honour
+the Motion toggle and `prefers-reduced-motion`.
 
 ### Atlas workbench
 
@@ -159,14 +167,14 @@ above; see [SCALE.md](SCALE.md).
 
 - `App.tsx` — hash routing (`#/survey`), rail, sticky topbar, motion toggle,
   toasts and the command palette.
-- `BackgroundFX.tsx` — a 2D particle field with pointer parallax; CSS grid and
-  aurora sit behind it.
+- `Ambient.tsx` — a canvas starfield with nebula, orbit tracks and shooting
+  stars behind the workbench; the CSS aurora layer sits with it.
 - `CommandPalette.tsx` — `Cmd/Ctrl+K`; searches views, accounts, commands and
   techniques; arrow keys and Enter navigate.
 - `ui.tsx` — icons, count-up, panels, figure frame, chips, tabs, donut, badge.
-- `Figure3D.tsx` - one renderer over nine variants, each with a planet scene and
-  a wireframe builder. State (active hop, cut, focus body) is passed through a
-  ref so scenes update without remounting.
+- `Figure3D.tsx` - one renderer over nine variants, each with a bespoke 3D
+  instrument and a wireframe builder. State (active hop, cut, focus index) is
+  passed through a ref so scenes update without remounting.
 - `views/CaseDrawer.tsx` - the full-screen case workspace: report tabs, reading
   pane, citation lattice, triage, timeline scrubber, cut simulator and case-pack export.
 - `views/*` — one file per view.
@@ -222,16 +230,15 @@ Last verification: build pass; 19/19 logic tests; 137 Python tests (contracts,
 conditions, import, live collection, overlay, ledger, the 64-account scale tier
 and the report pack included; 1 LocalStack test is opt-in); contracts valid
 against both schemas; no horizontal overflow on any of the eight views or the
-case workspace at 390, 768 or 1440 (a dedicated text-overflow scan); the audit
-gate reports no contrast, heading, unnamed-control, small-target or overflow
-failures across all views; the ship budget passes (3.52MB JS, 136KB CSS, 93KB
-fonts); Lighthouse accessibility, best practices and SEO are 100; fullscreen
-(planet, wireframe and 2D), Escape-close, portrait fit and body picking are
-verified in the browser. The identity graph's fitted 940 x 500 canvas, visible
-inspector, full-screen dialog (Escape, scrim and focus return) and 1024/390
-layouts are verified. The quiet-instrument pass also checks 1024 and 1280 for
-command-bar collisions; the 3D figure components and their styles are
-unchanged. The audit's 14px floor still flags intentional HUD micro-labels.
+case workspace at 390, 768 or 1440; 27/27 audit runs (nine views at 1440, 768
+and 390) report no contrast, heading, unnamed-control, small-target or overflow
+failures; the ship budget passes (3.56MB JS, 136.3KB CSS, 92.6KB fonts);
+Lighthouse accessibility, best practices and SEO are 100 on home, Atlas and Path
+map; fullscreen, Escape-close, portrait fit, atlas node picking, wire toggle and
+the 2D fallback are verified in the browser. The identity graph's fitted 940 x
+500 canvas, visible inspector, full-screen dialog (Escape, scrim and focus
+return) and 1024/390 layouts are verified. The audit's 14px floor still flags
+intentional HUD micro-labels.
 
 ## Boundaries
 

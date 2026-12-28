@@ -117,9 +117,9 @@ export function Commands({
           variant="prism"
           index="FIG. 06"
           title="Command core"
-          meta="Recorded output / read-only"
+          meta="Prism core / four verbs"
           tags={[`${commands.length} runs`, `${commandVerbs.length} verbs`, `${commandScenarios.length} scenarios`]}
-          note="Auto: the beam reads the core"
+          note="Auto: the beam splits into verbs"
           foot={current?.format ?? "text"}
           motion={motion}
           focus={commandVerbs.indexOf(current?.verb ?? "scan")}
