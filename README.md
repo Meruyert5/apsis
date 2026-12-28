@@ -305,6 +305,9 @@ read-only export. Every loop sits behind the Motion toggle and
 
 ![Event horizon: the black hole, accretion disk and infalling stream on the Blueprint page](docs/img/dashboard-horizon.png)
 
+A cinematic 16:9 walkthrough deck with speaker notes is in
+[`docs/apsis-deck.pptx`](docs/apsis-deck.pptx) (11 slides).
+
 The workbench replaces every earlier console and design-lab iteration.
 
 ## Data and scope
