@@ -699,3 +699,25 @@ body { background: var(--bg); color: var(--text); font-family: var(--sans); font
 .app .case-tools { display: flex; flex-wrap: wrap; gap: 6px; }
 
 
+
+/* legible mobile type floor (Lighthouse font-size audit) */
+@media (max-width: 760px) {
+  .app .ticker-group > span, .app .app-foot, .app .kpi-label, .app .kpi-foot, .app .meta-line, .app .eyebrow,
+  .app .figure-title p, .app .figure-tags span, .app .fig-modes button, .app .fig-controls > button,
+  .app .dock button b, .app .dock button span, .app .chip, .app .tabs button, .app .panel-meta, .app .mini-note,
+  .app .text-link, .app .topbar-index, .app .search-launch, .app .case-launch, .app .motion-toggle,
+  .app .field input, .app .field-label, .app .select-wrap select, .app select, .app .data-table thead th,
+  .app .data-table tbody th, .app .data-table tbody td, .app .ledger-table thead th, .app .ledger-table tbody td,
+  .app .rank-index, .app .rank-name em, .app .severity-legend li, .app .fleet-matrix-foot, .app .hero-brief__head > span,
+  .app .hero-brief__head em, .app .hero-brief__pair > div span, .app .hero-brief__pair small, .app .hero-brief__facts dt,
+  .app .hero-brief__note, .app .strip-label, .app .account-index, .app .account-copy em, .app .contract-code,
+  .app .contract-owner, .app .stage-detail span, .app .stage-detail p, .app .arch-item span, .app .arch-item em,
+  .app .path-toolbar label, .app .path-toolbar-meta, .app .diff-tag, .app .panel-body p, .app .panel-body li,
+  .app .case-head-copy em, .app .case-kicker, .app .case-select span, .app .case-select select, .app .case-facts span,
+  .app .case-facts b, .app .case-table th, .app .case-table td, .app .case-section p, .app .case-tabs button,
+  .app .case-note-actions span, .app .case-timeline-foot, .app .case-event span, .app .case-event b, .app .rail-note p,
+  .app .label, .app label, .app small, .app dt, .app th, .app td { font-size: 12px !important; letter-spacing: .04em !important; }
+  .app .figure-tags span, .app .fig-modes button, .app .fig-controls > button, .app .chip { height: 26px; }
+  .app .figure-tags { top: 62px; }
+  .app .kpi { min-height: 104px; }
+}
