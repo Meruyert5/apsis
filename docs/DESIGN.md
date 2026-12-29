@@ -285,7 +285,20 @@ Verification: 27/27 audit runs, 19/19 logic tests, ship budget pass, Lighthouse
 Atlas node picking and wire toggle exercised in the browser, motion-off and
 reduced-motion runs clean.
 
-## Deep Field redesign (2026-12-29, supersedes the short-lived Orbital Almanac)
+## Turning Point redesign (final, 2026-12-29)
+
+The layout template itself was replaced. **Apsis — Turning Point** drops the
+left sidebar and card grid entirely: a compact glass brand bar and telemetry
+ticker sit above a **full-bleed cinematic hero** where the rendered planet
+occupies the whole stage behind an oversized gradient wordmark and scrim. A
+floating **orbital dock** at the bottom centre replaces the rail (eight numbered
+planet nodes on an orbit line). KPI cells fuse into an overlapping instrument
+tape; the orrery planets use the banded procedural shader, fresnel atmosphere
+and calibrated bloom; camera framing shifts the planet right on wide stages.
+The ambient layer is DOM/SVG/CSS only (no canvas loop). All audit, Lighthouse,
+budget and test gates pass.
+
+## Deep Field redesign (2026-12-29, superseded)
 
 The editorial "almanac" pass was replaced because it read as stiff and
 disconnected from the instruments. The current system is **Deep Field**: a

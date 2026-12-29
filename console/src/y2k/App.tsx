@@ -267,131 +267,42 @@ export function App() {
 
       <a className="skip" href="#main">Skip to workbench</a>
 
-      <aside className={`rail ${rail ? "is-open" : ""}`} aria-label="Primary">
-        <div className="rail-head">
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              <img src="./favicon.svg" alt="" width={34} height={34} />
-              <i />
-            </span>
-            <div>
-              <b>Apsis</b>
-              <span>Orbital identity almanac</span>
-            </div>
-          </div>
-          <button type="button" className="rail-close" onClick={() => setRail(false)} aria-label="Close navigation">
-            <Icon name="close" />
-          </button>
-        </div>
-
-        <div className="rail-edition" aria-hidden="true">
-          <span>Vol. 01</span>
-          <i />
-          <span>Eight plates</span>
-        </div>
-
-        <p className="rail-caption">Index / plates</p>
-        <nav className="rail-nav" aria-label="Views">
-          {modules.map((module) => (
-            <button
-              key={module.id}
-              type="button"
-              className={module.id === view ? "is-active" : undefined}
-              aria-current={module.id === view ? "page" : undefined}
-              onClick={() => navigate(module.id as ViewId)}
-            >
-              <span>{module.index}</span>
-              <Icon name={module.id as IconName} size={15} />
-              <span className="rail-label">
-                <b>{module.label}</b>
-                <em>{RAIL_SUB[module.id] ?? module.detail}</em>
-              </span>
-              <i className="rail-node" aria-hidden="true" />
-            </button>
-          ))}
-        </nav>
-
-        <div className="rail-orbit" aria-hidden="true">
-          <span className="rail-orbit-dial">
-            <i />
-            <b>{current.index}</b>
-          </span>
-          <div>
-            <small>Now reading</small>
-            <strong>{current.label}</strong>
-            <span>{current.detail}</span>
-          </div>
-        </div>
-
-        <div className="rail-note">
-          <div className="rail-note__top">
-            <span>Ephemeris</span>
-            <em><i aria-hidden="true" />Read-only</em>
-          </div>
-          <b>{generatedLabel.split(" / ")[0]}</b>
-          <em className="rail-note__time">{generatedLabel.split(" / ")[1]} / 0 writes</em>
-          <p>The workbench never writes to an account.</p>
-        </div>
-
-        <div className="rail-foot">
-          <div className="rail-metrics">
-            <div><b>{snapshot.accounts}</b><span>accounts</span></div>
-            <div><b>{snapshot.identities.toLocaleString("en-US")}</b><span>identities</span></div>
-          </div>
-          <Barcode />
-          <div className="rail-foot-row">
-            <span>Synthetic fleet</span>
-            <span>Apsis 0.2.0</span>
-          </div>
-        </div>
-      </aside>
-
-      {rail ? (
-        <button type="button" className="rail-scrim" onClick={() => setRail(false)} aria-label="Close navigation overlay" />
-      ) : null}
-
       <div className="app-main">
         <div className="top-stack">
-        <header className="topbar">
-          <div className="crumb">
-            <button type="button" className="rail-toggle" onClick={() => setRail(true)} aria-label="Open navigation">
-              <Icon name="menu" />
+                  <header className="topbar">
+            <button type="button" className="brand-button" onClick={() => navigate("overview")} aria-label="Apsis, overview">
+              <span className="brand-mark" aria-hidden="true"><img src="./favicon.svg" alt="" width={30} height={30} /></span>
+              <span className="brand-copy"><b>Apsis</b><em>Orbital identity atlas</em></span>
             </button>
-            <b>Apsis</b>
-            <span className="crumb-sep">/</span>
-            <span className="crumb-index">{current.index}</span>
-            <span>{current.label}</span>
-          </div>
-
-          <button type="button" className="search-launch" onClick={() => setPalette(true)}>
-            <Icon name="search" size={15} />
-            <span>Search or jump…</span>
-            <kbd>⌘K</kbd>
-          </button>
-
-          <div className="top-actions">
-            <button type="button" className="case-launch" onClick={openCase} aria-label="Open case file reports">
-              <Icon name="reports" size={15} />
-              <span>Case file</span>
+            <span className="topbar-index" aria-hidden="true">{current.index} <i>/</i> {current.label}</span>
+            <button type="button" className="search-launch" onClick={() => setPalette(true)}>
+              <Icon name="search" size={15} />
+              <span>Search the atlas:</span>
+              <kbd>K</kbd>
             </button>
-            <button
-              type="button"
-              className={`motion-toggle ${motion ? "is-on" : ""}`}
-              aria-pressed={motion}
-              aria-label={motion ? "Pause motion" : "Enable motion"}
-              onClick={() => {
-                const next = !motion;
-                setMotion(next);
-                notify(next ? "Motion on" : "Motion paused");
-              }}
-            >
-              <i />
-              <span>Motion</span>
-            </button>
-            <span className="avatar" aria-hidden="true">MO</span>
-          </div>
-          <span className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
-        </header>
+            <div className="top-actions">
+              <button type="button" className="case-launch" onClick={openCase} aria-label="Open case file reports">
+                <Icon name="reports" size={15} />
+                <span>Case file</span>
+              </button>
+              <button
+                type="button"
+                className={`motion-toggle ${motion ? "is-on" : ""}`}
+                aria-pressed={motion}
+                aria-label={motion ? "Pause motion" : "Enable motion"}
+                onClick={() => {
+                  const next = !motion;
+                  setMotion(next);
+                  notify(next ? "Motion on" : "Motion paused");
+                }}
+              >
+                <i />
+                <span>Motion</span>
+              </button>
+              <span className="avatar" aria-hidden="true">MO</span>
+            </div>
+            <span className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
+          </header>
         <div className="ticker" aria-hidden="true">
           <div className="ticker-track">
             {[0, 1].map((copy) => (
@@ -442,6 +353,23 @@ export function App() {
           </main>
 
         </div>
+
+        <nav className="dock" aria-label="Views">
+          <span className="dock-line" aria-hidden="true" />
+          {modules.map((module) => (
+            <button
+              key={module.id}
+              type="button"
+              className={module.id === view ? "is-active" : undefined}
+              aria-current={module.id === view ? "page" : undefined}
+              onClick={() => navigate(module.id as ViewId)}
+            >
+              <i aria-hidden="true" />
+              <span>{module.index}</span>
+              <b>{module.label}</b>
+            </button>
+          ))}
+        </nav>
 
         <footer className="app-foot">
           <span>Apsis / Cloud identity workbench / 2026</span>

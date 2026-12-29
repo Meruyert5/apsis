@@ -2930,12 +2930,13 @@ export function Figure3D({
       built.root.rotation.y = autoY + rotY;
       stars.rotation.y = (starSeed % 7) + time * 0.011 - parallaxX * 0.045;
       stars.rotation.x = 0.16 - parallaxY * 0.03;
+      const stageShift = mode === "planets" ? -Math.min(1.45, Math.max(0, camera.aspect - 1.18) * 1.08) : 0;
       camera.position.set(
-        (preset.position[0] / zoom + parallaxX * 0.42) * fitScale,
+        (preset.position[0] / zoom + parallaxX * 0.42) * fitScale + stageShift,
         (preset.position[1] / zoom + parallaxY * 0.28) * fitScale,
         (preset.position[2] / zoom) * fitScale,
       );
-      camera.lookAt(...preset.look);
+      camera.lookAt(preset.look[0] + stageShift, preset.look[1], preset.look[2]);
       built.update(time, state);
       composer.render();
     };
