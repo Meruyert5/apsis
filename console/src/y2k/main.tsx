@@ -1,8 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { App } from "./App";
-import "./y2k.css";
-import "./deck.css";
+import "./nocturne.css";
+import "./nocturne-views.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

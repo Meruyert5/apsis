@@ -5,6 +5,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
+import { buildNocturneOrb } from "./Figure3DNocturne";
 
 export type FigureVariant =
   | "orb"
@@ -33,25 +34,26 @@ interface Built {
   pickables?: THREE.Object3D[];
 }
 
-const BLUE = 0x7b86c9;
-const WHITE = 0xf2eee4;
+const BLUE = 0x7fb8ff;
+const WHITE = 0xeef3fb;
 
+/* Nocturne spectral accents — one per act, shared by rim lights, orbits and wire passes. */
 const VARIANT_ACCENT: Record<FigureVariant, number> = {
-  orb: 0x7ce7ff,
-  dish: 0x9ff0c8,
-  ascent: 0xffb26b,
-  atlas: 0xa78bfa,
-  drift: 0xff9ecb,
-  prism: 0x9ff0c8,
-  bloom: 0xa78bfa,
-  stack: 0xffb26b,
-  horizon: 0xffb26b,
+  orb: 0x6fe3e1,
+  dish: 0x7fe3be,
+  ascent: 0x7fb8ff,
+  atlas: 0xa99bff,
+  drift: 0xe3a6ff,
+  prism: 0xe2b47c,
+  bloom: 0xb5e48c,
+  stack: 0xc9d6ff,
+  horizon: 0xff9a6b,
 };
 
-const BONE = 0xf2eee4;
-const MINT = 0x9ff0c8;
-const AMBER = 0xffb26b;
-const VIOLET = 0xa78bfa;
+const BONE = 0xeef3fb;
+const MINT = 0x7fe3be;
+const AMBER = 0xff8a5c;
+const VIOLET = 0xa99bff;
 
 /**
  * The wire pass is tinted to the view accent: `base` for structure, `pale` for
@@ -1533,7 +1535,7 @@ const PLANET_CAMERA: Record<FigureVariant, Partial<{
   auto: number;
   span: number;
 }>> = {
-  orb: { position: [0, 1.4, 10.6], look: [0, 0.1, 0] },
+  orb: { position: [0, 1.1, 11.6], look: [0, 0.05, 0], span: 4.3 },
   dish: { position: [0, 1.9, 9.4], look: [0, 0.1, 0] },
   ascent: { position: [0, 1.2, 9.6], look: [0, 0, 0], span: 3.4 },
   atlas: { position: [0, 2.8, 7.2], look: [0, 0.1, 0], span: 3.3 },
@@ -2539,7 +2541,7 @@ function Fallback({ variant }: { variant: FigureVariant }) {
 
 /* ---------------------------------------------------------------- camera */
 const CAMERA: Record<FigureVariant, { position: [number, number, number]; look: [number, number, number]; fov: number; auto: number; span: number }> = {
-  orb: { position: [0, 1.1, 10.4], look: [0, 0.1, 0], fov: 40, auto: 0.0008, span: 3.2 },
+  orb: { position: [0, 1.1, 11.6], look: [0, 0.05, 0], fov: 40, auto: 0, span: 4.3 },
   dish: { position: [0, 1.8, 8.2], look: [0, 0.55, 0], fov: 40, auto: 0.0004, span: 2.9 },
   ascent: { position: [0, 0.45, 9.0], look: [0, 0.05, 0], fov: 40, auto: 0.0005, span: 2.9 },
   atlas: { position: [0, 3.1, 6.2], look: [0, 0.1, 0], fov: 42, auto: 0.0005, span: 3.55 },
@@ -2630,13 +2632,13 @@ export function Figure3D({
       return;
     }
 
-    renderer.setClearColor(0x08090b, 1);
+    renderer.setClearColor(0x05070e, 0);
     renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x08090b);
-    scene.fog = new THREE.FogExp2(0x08090b, 0.012);
+    scene.background = null;
+    scene.fog = new THREE.FogExp2(0x05070e, 0.008);
     const preset = { ...CAMERA[variant], ...(mode === "planets" ? PLANET_CAMERA[variant] : {}) };
     const camera = new THREE.PerspectiveCamera(preset.fov, 1, 0.1, 100);
     camera.position.set(...preset.position);
@@ -2645,11 +2647,14 @@ export function Figure3D({
     const composer = new EffectComposer(renderer);
     composer.setPixelRatio(Math.min(1.2, window.devicePixelRatio || 1));
     composer.addPass(new RenderPass(scene, camera));
+    const nocturneOrb = variant === "orb" && mode === "planets";
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(1, 1),
-      variant === "ascent" ? (mode === "planets" ? 0.52 : 0.26) : variant === "atlas" ? 0.34 : mode === "planets" ? 0.42 : 0.36,
-      0.55,
-      0.24,
+      nocturneOrb
+        ? 0.24
+        : variant === "ascent" ? (mode === "planets" ? 0.34 : 0.22) : variant === "atlas" ? 0.26 : mode === "planets" ? 0.28 : 0.26,
+      0.44,
+      nocturneOrb ? 0.46 : 0.46,
     );
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
@@ -2659,7 +2664,8 @@ export function Figure3D({
     const accent = VARIANT_ACCENT[variant];
     let built: Built;
     if (mode === "planets") {
-      if (variant === "drift") built = buildDriftPlanets(glow, accent);
+      if (variant === "orb") built = buildNocturneOrb(glow, star, accent) as unknown as Built;
+      else if (variant === "drift") built = buildDriftPlanets(glow, accent);
       else if (variant === "horizon") built = buildHorizon(glow, "planets", accent);
       else built = buildOrrery(variant, glow, accent);
     } else if (variant === "horizon") built = buildHorizon(glow, "wireframe", accent);
@@ -2756,8 +2762,27 @@ export function Figure3D({
 
     const onDouble = () => reset();
 
+    // gentle pointer parallax (never while dragging, never under reduced motion)
+    let hoverX = 0;
+    let hoverY = 0;
+    let hoverTX = 0;
+    let hoverTY = 0;
+    const onHover = (event: PointerEvent) => {
+      if (dragging || !stateRef.current.motion) return;
+      const rect = canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      hoverTX = ((event.clientX - rect.left) / rect.width - 0.5) * 0.085;
+      hoverTY = ((event.clientY - rect.top) / rect.height - 0.5) * 0.05;
+    };
+    const onLeave = () => {
+      hoverTX = 0;
+      hoverTY = 0;
+    };
+
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
+    canvas.addEventListener("pointermove", onHover);
+    canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointercancel", onUp);
     canvas.addEventListener("wheel", onWheel, { passive: false });
@@ -2775,8 +2800,15 @@ export function Figure3D({
       autoY += state.motion ? preset.auto : 0;
       rotX += (targetX - rotX) * 0.07;
       rotY += (targetY - rotY) * 0.07;
-      built.root.rotation.x = 0.12 + rotX;
-      built.root.rotation.y = autoY + rotY;
+      if (state.motion) {
+        hoverX += (hoverTX - hoverX) * 0.05;
+        hoverY += (hoverTY - hoverY) * 0.05;
+      } else {
+        hoverX = 0;
+        hoverY = 0;
+      }
+      built.root.rotation.x = 0.12 + rotX + hoverY;
+      built.root.rotation.y = autoY + rotY + hoverX;
       camera.position.set(
         (preset.position[0] / zoom) * fitScale,
         (preset.position[1] / zoom) * fitScale,
@@ -2816,6 +2848,8 @@ export function Figure3D({
       resizeObserver.disconnect();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointermove", onHover);
+      canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("wheel", onWheel);

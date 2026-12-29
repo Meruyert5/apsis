@@ -78,46 +78,57 @@ export function Extensions({
   };
 
   return (
-    <>
-      <section className="view-hero extensions-hero">
-        <div className="hero-copy">
-          <p className="eyebrow"><span>07</span> Extensions / Registry + contracts</p>
-          <h1>Everything the engine <em>knows.</em></h1>
-          <p className="lede">
-            Eighteen escalation primitives, a 16 × 18 coverage field, the evidence contract and the
-            observed-path case. Every layer keeps its source and its owner.
-          </p>
-          <div className="actions">
-            <button type="button" className="btn primary" onClick={() => { setTab("coverage"); }}>
-              <Icon name="extensions" />Inspect coverage
-            </button>
-            <button type="button" className="btn" onClick={() => { setTab("cases"); }}>
-              <Icon name="shield" />Open the case
-            </button>
-          </div>
-          <div className="meta-line">
-            <span><i />{techniqueCount} primitives</span>
-            <span>{coveredCells} / {totalCells} cells</span>
-            <span>{contracts.length} contracts</span>
+    <div className="act-view act-view--extensions">
+      <section className="act act--extensions" aria-labelledby="extensions-title">
+        <div className="act-stage">
+          <ul className="act-notes" aria-hidden="true">
+            <li><b>{techniqueCount}</b><span>primitives</span></li>
+            <li><b>{coveredCells} / {totalCells}</b><span>coverage cells</span></li>
+            <li><b>{contracts.length}</b><span>contracts</span></li>
+            <li><b>1</b><span>observed case</span></li>
+          </ul>
+          <FigurePanel
+            variant="bloom"
+            index="FIG. 07"
+            title="Primitive bloom"
+            meta="18 nodes / six rings"
+            tags={[`${techniqueCount} primitives`, `${fleet.length} accounts`, `${Math.round((coveredCells / totalCells) * 100)}% covered`]}
+            note="Auto: rings counter-rotate / click a body"
+            foot={selected.mitre}
+            motion={motion}
+            focus={focus}
+            onPick={(index) => {
+              const next = techniqueRows[index];
+              if (next) setTechniqueId(next.id);
+            }}
+          />
+          <div className="act-copy act-copy--statement">
+            <p className="act-kicker"><span>Act 07</span> Registry + contracts</p>
+            <h1 id="extensions-title" className="act-title act-title--statement">
+              Everything the engine <em>knows.</em>
+            </h1>
+            <p className="lede">
+              Eighteen escalation primitives, a 16 × 18 coverage field, the evidence contract and the
+              observed-path case. Every layer keeps its source and its owner.
+            </p>
+            <div className="actions">
+              <button type="button" className="btn primary" onClick={() => { setTab("coverage"); }}>
+                <Icon name="extensions" />Inspect coverage
+              </button>
+              <button type="button" className="btn" onClick={() => { setTab("cases"); }}>
+                <Icon name="shield" />Open the case
+              </button>
+            </div>
+            <p className="meta-line">
+              <span><i />{techniqueCount} primitives</span>
+              <span>{coveredCells} / {totalCells} cells</span>
+              <span>{contracts.length} contracts</span>
+            </p>
           </div>
         </div>
-        <FigurePanel
-          variant="bloom"
-          index="FIG. 07"
-          title="Primitive bloom"
-          meta="18 nodes / six rings"
-          tags={[`${techniqueCount} primitives`, `${fleet.length} accounts`, `${Math.round((coveredCells / totalCells) * 100)}% covered`]}
-          note="Auto: rings counter-rotate / click a body"
-          foot={selected.mitre}
-          motion={motion}
-          focus={focus}
-          onPick={(index) => {
-            const next = techniqueRows[index];
-            if (next) setTechniqueId(next.id);
-          }}
-        />
       </section>
 
+      <div className="view-body">
       <Tabs
         items={[
           { id: "techniques", label: "Techniques", count: techniqueCount },
@@ -211,18 +222,19 @@ export function Extensions({
             <div className="matrix">
               <div className="matrix-row matrix-head">
                 <span className="matrix-label">Primitive</span>
-                {fleet.map((row) => (
+                {fleet.map((row, index) => (
                   <button
                     key={row.key}
                     type="button"
                     className="matrix-account"
                     title={row.title}
+                    aria-label={row.title}
                     onClick={() => {
                       setAccount(row.key);
                       navigate("path");
                     }}
                   >
-                    {row.short.slice(0, 3)}
+                    {index % 4 === 0 ? String(index + 1).padStart(2, "0") : ""}
                   </button>
                 ))}
               </div>
@@ -240,7 +252,7 @@ export function Extensions({
                         key={`${technique.id}-${row.key}`}
                         type="button"
                         className={`matrix-cell ${count === 0 ? "is-zero" : ""}`}
-                        style={{ background: count === 0 ? undefined : `rgba(43,60,255,${alpha})` }}
+                        style={{ background: count === 0 ? undefined : `rgba(111,227,225,${alpha})` }}
                         title={`${technique.name} · ${row.title} · ${count} edge${count === 1 ? "" : "s"}`}
                         aria-label={`${technique.name}, ${row.title}, ${count} edges`}
                         onClick={() => setTechniqueId(technique.id)}
@@ -252,9 +264,9 @@ export function Extensions({
             </div>
           </div>
           <div className="matrix-legend">
-            <span><i style={{ background: "rgba(43,60,255,.2)" }} />1</span>
-            <span><i style={{ background: "rgba(43,60,255,.55)" }} />2</span>
-            <span><i style={{ background: "rgba(43,60,255,.95)" }} />3+</span>
+            <span><i style={{ background: "rgba(111,227,225,.2)" }} />1</span>
+            <span><i style={{ background: "rgba(111,227,225,.55)" }} />2</span>
+            <span><i style={{ background: "rgba(111,227,225,.95)" }} />3+</span>
             <span className="push">Click a row to focus it / an account to open its path</span>
           </div>
         </Panel>
@@ -319,7 +331,8 @@ export function Extensions({
           </Panel>
         </div>
       ) : null}
-    </>
+      </div>
+    </div>
   );
 }
 

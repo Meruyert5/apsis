@@ -55,41 +55,52 @@ export function Blueprint({
   const active = pipeline[stage];
 
   return (
-    <>
-      <section className="view-hero blueprint-hero">
-        <div className="hero-copy">
-          <p className="eyebrow"><span>08</span> Blueprint / Whole system</p>
-          <h1>The whole plan, <em>one page.</em></h1>
-          <p className="lede">
-            Five pipeline stages, eight dashboard views, one evidence contract. This is the
-            complete system as built, with the release state and the published URLs in plain sight.
-          </p>
-          <div className="actions">
-            <button type="button" className="btn primary" onClick={() => navigate("overview")}>
-              <Icon name="overview" />Back to the console
-            </button>
-            <button type="button" className="btn" onClick={() => navigate("extensions")}>
-              <Icon name="extensions" />Open contracts
-            </button>
-          </div>
-          <div className="meta-line">
-            <span><i />{snapshot.accounts} accounts</span>
-            <span>{techniqueCount} primitives</span>
-            <span>Live / GitHub Pages</span>
+    <div className="act-view act-view--blueprint">
+      <section className="act act--blueprint" aria-labelledby="blueprint-title">
+        <div className="act-stage">
+          <ul className="act-notes" aria-hidden="true">
+            <li><b>{pipeline.length}</b><span>pipeline stages</span></li>
+            <li><b>{modules.length}</b><span>views</span></li>
+            <li><b>{snapshot.cut}</b><span>edges cut</span></li>
+            <li><b>{snapshot.writes}</b><span>writes</span></li>
+          </ul>
+          <FigurePanel
+            variant="stack"
+            index="FIG. 08"
+            title="System stack"
+            meta="Five layers / one export"
+            tags={["5 stages", "8 views", "case file"]}
+            note="Auto: layers breathe and the beam rises"
+            foot="Published / live"
+            motion={motion}
+          />
+          <div className="act-copy act-copy--statement">
+            <p className="act-kicker"><span>Act 08</span> Whole system</p>
+            <h1 id="blueprint-title" className="act-title act-title--statement">
+              The whole plan, <em>one page.</em>
+            </h1>
+            <p className="lede">
+              Five pipeline stages, eight dashboard views, one evidence contract. This is the
+              complete system as built, with the release state and the published URLs in plain sight.
+            </p>
+            <div className="actions">
+              <button type="button" className="btn primary" onClick={() => navigate("overview")}>
+                <Icon name="overview" />Back to the console
+              </button>
+              <button type="button" className="btn" onClick={() => navigate("extensions")}>
+                <Icon name="extensions" />Open contracts
+              </button>
+            </div>
+            <p className="meta-line">
+              <span><i />{snapshot.accounts} accounts</span>
+              <span>{techniqueCount} primitives</span>
+              <span>GitHub Pages</span>
+            </p>
           </div>
         </div>
-        <FigurePanel
-          variant="stack"
-          index="FIG. 08"
-          title="System stack"
-          meta="Five layers / one export"
-          tags={["5 stages", "8 views", "case file"]}
-          note="Auto: layers breathe and the beam rises"
-          foot="Published / live"
-          motion={motion}
-        />
       </section>
 
+      <div className="view-body">
       <div className="blueprint-top">
         <div className="blueprint-left">
           <Panel title="Pipeline" meta={`${stage + 1} / ${pipeline.length}`} glow>
@@ -300,7 +311,8 @@ export function Blueprint({
           <div><span>03</span><b>Live import</b><p><code>apsis import --from-aws</code> reads <code>GetAccountAuthorizationDetails</code> through the AWS CLI; the console runs on the combined 64-account fleet, with the sixteen-account fixture retained for regression.</p></div>
         </div>
       </Panel>
-    </>
+      </div>
+    </div>
   );
 }
 
