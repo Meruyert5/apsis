@@ -257,6 +257,16 @@ export function App() {
             <span className="avatar" aria-hidden="true">MO</span>
           </div>
         </header>
+          <div className="tp-hud" aria-hidden="true">
+            <b>SYS {current.index}</b>
+            <span>Orbit lock · {current.label}</span>
+            <em>RA 17h 45m / Dec −29°</em>
+            <span>64 accounts</span>
+            <em>1,024 identities</em>
+            <span>512 routes</span>
+            <em>0 writes</em>
+            <span>Live telemetry</span>
+          </div>
 
         <div className="workspace">
           <main id="main" key={view} className="view-wrap">
