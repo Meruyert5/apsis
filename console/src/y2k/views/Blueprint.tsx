@@ -168,7 +168,7 @@ export function Blueprint({
           title="Event horizon"
           meta="0 routes remain / the cut held"
           tags={["128 edges cut", "512 routes closed", "0 writes"]}
-          note="Auto: the disk turns / the stream falls in"
+          note="Auto: the disk turns / the horizon holds"
           foot="Verified"
           motion={motion}
         />

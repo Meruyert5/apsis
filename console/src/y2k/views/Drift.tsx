@@ -114,7 +114,7 @@ export function Drift({
             title="Drift pair"
             meta={`${summary.beforeTitle} → ${summary.afterTitle}`}
             tags={[`+${summary.added.length} edges`, `-${summary.removed.length} edges`, `${summary.newRoutes.length} new routes`]}
-            note="Auto: the scan reads both bodies / the seam carries changes"
+            note="Auto: the scan reads both planets / the seam carries changes"
             foot={`${summary.beforeRoutes} → ${summary.afterRoutes} routes`}
             motion={motion}
             count={summary.added.length}

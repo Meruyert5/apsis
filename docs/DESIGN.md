@@ -285,7 +285,25 @@ Verification: 27/27 audit runs, 19/19 logic tests, ship budget pass, Lighthouse
 Atlas node picking and wire toggle exercised in the browser, motion-off and
 reduced-motion runs clean.
 
-## Orbital Almanac redesign (2026-12-29)
+## Deep Field redesign (2026-12-29, supersedes the short-lived Orbital Almanac)
+
+The editorial "almanac" pass was replaced because it read as stiff and
+disconnected from the instruments. The current system is **Deep Field**: a
+compact, immersive orbital cockpit. The glossy orrery planets returned (restored
+`buildOrrery`, `buildDriftPlanets`, `buildHorizon`) and were upgraded with a
+banded procedural planet shader, fresnel atmosphere and specular highlight,
+calibrated bloom (threshold 0.62, strength 0.32) and ACES exposure 1.04. Each
+figure fills a full-bleed 446px viewport with overlaid plate title, tags,
+reticles, and pill controls. Layouts are denser (54px bar, 24px ticker, 104px
+KPI cells, 212px rail), the rail uses glass cards, Drift's brief is a glass
+instrument, and typography is Syne display + Space Grotesk + IBM Plex Mono with
+no serif or paper tickets. The canvas animation loop was replaced by a
+lightweight DOM/SVG ambient layer (84 CSS stars, orbit ellipses, planet limb
+with two rings, two shooting stars) and CSS transforms; backdrop-filter blurs
+were removed. Shipped budget: CSS 132.2KB, JS 3.53MB, fonts 136.5KB; audit
+27/27, Lighthouse 100/100/100, 19/19 logic tests.
+
+## Orbital Almanac redesign (2026-12-29, superseded)
 
 A total in-place redesign of the interface around the kept and sharpened 3D
 instruments, derived from the name: an apsis is the turning point of an orbit,

@@ -153,7 +153,7 @@ export function Survey({
           variant="dish"
           index="FIG. 02"
           title="Survey dish"
-          meta="Parabolic array / contacts"
+          meta="Ringed planet / 16 contacts"
           tags={[`${snapshot.accounts} accounts`, `${techniqueCount} primitives`, `${snapshot.deepest} deep`]}
           note="Auto: the sweep wakes each contact"
           foot={scanning ? "Scanning" : "Idle"}

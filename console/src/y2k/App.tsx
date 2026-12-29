@@ -121,6 +121,60 @@ export function App() {
   }, [view]);
 
   useEffect(() => {
+    let frame = 0;
+    let last: PointerEvent | null = null;
+    const apply = () => {
+      frame = 0;
+      const event = last;
+      if (!event) return;
+      const target = (event.target as Element | null)?.closest?.(".panel, .kpi") as HTMLElement | null;
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty("--mx", `${Math.round(event.clientX - rect.left)}px`);
+      target.style.setProperty("--my", `${Math.round(event.clientY - rect.top)}px`);
+    };
+    const onMove = (event: PointerEvent) => {
+      last = event;
+      if (!frame) frame = window.requestAnimationFrame(apply);
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => {
+      window.removeEventListener("pointermove", onMove);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  useEffect(() => {
+    const panels = Array.from(document.querySelectorAll<HTMLElement>("#main .panel"));
+    if (!panels.length) return;
+    if (!motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      panels.forEach((panel) => panel.classList.add("is-in"));
+      return;
+    }
+    panels.forEach((panel) => panel.classList.add("reveal"));
+    let frame = 0;
+    const showVisible = () => {
+      frame = 0;
+      panels.forEach((panel) => {
+        if (panel.classList.contains("is-in")) return;
+        const rect = panel.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.94 && rect.bottom > 0) panel.classList.add("is-in");
+      });
+    };
+    const request = () => {
+      if (!frame) frame = window.requestAnimationFrame(showVisible);
+    };
+    request();
+    window.addEventListener("scroll", request, { passive: true });
+    window.addEventListener("resize", request);
+    return () => {
+      window.removeEventListener("scroll", request);
+      window.removeEventListener("resize", request);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [view, motion]);
+
+  useEffect(() => {
     try {
       window.localStorage.setItem("apsis-motion", motion ? "on" : "off");
     } catch {

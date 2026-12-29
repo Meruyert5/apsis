@@ -246,14 +246,16 @@ own 3D instrument and a wireframe mode. The **case file** opens full-screen over
 any view and pairs the argument with selected evidence. One Vite entry, one
 shell, no legacy console. Every figure carries a `Planets` / `Wire` switch.
 
-The identity is the **Orbital Almanac** (Vol. 01, eight plates): a cold-light
-observatory star atlas. Deep ink field with a glowing planet limb, orbit tracks,
-a canvas starfield and a per-view accent; a numbered index rail with an orbit
-dial and a cream ephemeris ticket; a luminous ticker strip under the command
-bar; editorial headlines that pair wide uppercase Syne with Instrument Serif
-italics; mono telemetry; cream paper tickets on Drift and in the rail; and nine
-bespoke 3D instruments framed as telescope plates with reticles, coordinate
-grids and live tags. One Motion switch pauses every loop.
+The identity is the **Deep Field** edition: an immersive orbital cockpit on a
+deep-ink field with a glowing planet limb, orbit arcs, CSS star layers and a
+shooting star, all tinted by the per-view accent. A compact glass rail indexes
+the eight views; a slim telemetry ticker runs under the command bar; and each
+view opens on a full-bleed, glossy planet viewport with banded procedural
+surfaces, atmospheric rims, rings, moons and overlay HUD tags. Planets are
+rendered by the restored orrery engine with richer shaders; KPI cells, panels,
+tickets and the case file share one glass instrumentation language. Every
+loop is lightweight CSS/DOM motion paused by the Motion toggle and reduced
+motion — there is no canvas animation loop.
 
 - **Overview** - fleet globe; glass sphere with data-dot continents, measuring
   band, beacon and seven satellites on three orbits; fleet figures, module map,

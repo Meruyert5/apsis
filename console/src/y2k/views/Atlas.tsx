@@ -281,7 +281,7 @@ export function Atlas({
           variant="atlas"
           index="FIG. 04"
           title="Account system"
-          meta="16 bodies / one fleet"
+          meta="16 bodies / one star"
           tags={[`${fleet.length} accounts`, `${bundle.stats.identities} in focus`, `${bundle.edges.length} edges`]}
           note="Auto: bodies orbit / click one to switch account"
           foot={bundle.scenario.title}

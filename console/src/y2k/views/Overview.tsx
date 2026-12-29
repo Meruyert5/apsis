@@ -75,6 +75,12 @@ export function Overview({
               <Icon name="survey" />Run the survey
             </button>
           </div>
+          <div className="orbit-scale" aria-hidden="true">
+            <span>Periapsis</span>
+            <i><b /></i>
+            <span>Apoapsis</span>
+            <em>the turning point</em>
+          </div>
           <div className="meta-line">
             <span><i />Snapshot {generatedLabel}</span>
             <span>{engineLabel}</span>
@@ -86,9 +92,9 @@ export function Overview({
           variant="orb"
           index="FIG. 01"
           title="Fleet orrery"
-          meta="Glass globe / signal grid"
+          meta="Smooth planet / seven-body orbit"
           tags={["64 accounts", "1,024 identities", "500,000 events"]}
-          note="Auto: satellites cross the globe"
+          note="Auto: seven bodies trace the orbit"
           foot="Read-only"
           motion={motion}
           badge

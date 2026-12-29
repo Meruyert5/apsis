@@ -232,7 +232,7 @@ and the report pack included; 1 LocalStack test is opt-in); contracts valid
 against both schemas; no horizontal overflow on any of the eight views or the
 case workspace at 390, 768 or 1440; 27/27 audit runs (nine views at 1440, 768
 and 390) report no contrast, heading, unnamed-control, small-target or overflow
-failures; the ship budget passes (3.56MB JS, 136.5KB CSS, 136.5KB fonts);
+failures; the ship budget passes (3.53MB JS, 132.2KB CSS, 136.5KB fonts);
 Lighthouse accessibility, best practices and SEO are 100 on home, Atlas and Path
 map; fullscreen, Escape-close, portrait fit, atlas node picking, wire toggle and
 the 2D fallback are verified in the browser. The Orbital Almanac redesign

@@ -1545,7 +1545,60 @@ function buildDrift(glow: THREE.Texture, accent: number): Built {
 }
 
 /* ---------------------------------------------------------------- orrery */
-/* ---------------------------------------------------------------- planets */
+interface OrrerySpec {
+  core: number;
+  body: number;
+  rings: number[];
+  bodies: number;
+  star?: boolean;
+  hole?: boolean;
+  band?: boolean;
+  links?: boolean;
+  dust?: number;
+  tilt?: number;
+  stack?: boolean;
+  sweep?: boolean;
+  beam?: boolean;
+  pulsar?: boolean;
+}
+
+const ORRERY: Record<Exclude<FigureVariant, "drift" | "horizon">, OrrerySpec> = {
+  orb: { core: 1.72, body: 0.1, rings: [2.55, 3.05], bodies: 7, dust: 90, tilt: 0.38 },
+  dish: { core: 1.5, body: 0.085, rings: [2.15], bodies: 16, band: true, dust: 50, tilt: 0.34, sweep: true },
+  ascent: {
+    core: 0.34,
+    body: 0.13,
+    rings: [1.05, 1.35, 1.65, 1.95, 2.25, 2.55, 2.85, 3.15],
+    bodies: 8,
+    star: true,
+    hole: true,
+    links: true,
+    dust: 70,
+    tilt: 0.3,
+  },
+  atlas: { core: 0.34, body: 0.13, rings: [1.2, 1.8, 2.4], bodies: 16, star: true, links: true, dust: 80, tilt: 0.34 },
+  prism: { core: 0.5, body: 0.075, rings: [1.95, 2.45], bodies: 10, pulsar: true, dust: 40, tilt: 0.16 },
+  bloom: {
+    core: 1.15,
+    body: 0.075,
+    rings: [1.55, 1.85, 2.15, 2.45, 2.75, 3.05],
+    bodies: 18,
+    band: true,
+    dust: 60,
+    tilt: 0.4,
+  },
+  stack: {
+    core: 0.95,
+    body: 0.09,
+    rings: [1.4, 1.8, 2.2, 2.6, 3.0],
+    bodies: 5,
+    stack: true,
+    dust: 55,
+    tilt: 0.12,
+    beam: true,
+  },
+};
+
 const PLANET_CAMERA: Record<FigureVariant, Partial<{
   position: [number, number, number];
   look: [number, number, number];
@@ -1553,27 +1606,16 @@ const PLANET_CAMERA: Record<FigureVariant, Partial<{
   auto: number;
   span: number;
 }>> = {
-  orb: { position: [0, 1.1, 8.5], look: [0, 0.04, 0], span: 2.85, auto: 0.0006 },
-  dish: { position: [0.7, 1.45, 8.8], look: [0, 0.1, 0], span: 2.95, auto: 0.00028 },
-  ascent: { position: [0, 1.0, 7.9], look: [0, -0.02, 0], span: 2.8, auto: 0.00042 },
-  atlas: { position: [0, 1.45, 8.0], look: [0, 0.04, 0], span: 3.05, auto: 0.00036 },
-  drift: { position: [0, 0.8, 7.6], look: [0, 0.0, 0], span: 3.05, auto: 0.00024 },
-  prism: { position: [0, 0.8, 8.25], look: [0, -0.04, 0], span: 3.05, auto: 0.0003 },
-  bloom: { position: [0, 1.85, 7.9], look: [0, -0.02, 0], span: 2.9, auto: 0.00032 },
-  stack: { position: [0, 1.35, 8.1], look: [0, 0.0, 0], span: 2.95, auto: 0.00036 },
-  horizon: { position: [0, 1.25, 7.9], look: [0, 0, 0], span: 2.85, auto: 0.00028 },
+  orb: { position: [0, 1.4, 10.6], look: [0, 0.1, 0] },
+  dish: { position: [0, 1.9, 9.4], look: [0, 0.1, 0] },
+  ascent: { position: [0, 1.2, 9.6], look: [0, 0, 0], span: 3.4 },
+  atlas: { position: [0, 2.8, 7.2], look: [0, 0.1, 0], span: 3.3 },
+  drift: { position: [0, 0.5, 7.6], look: [0, 0, 0] },
+  prism: { position: [0, 0.9, 8.4], look: [0, 0, 0] },
+  bloom: { position: [0, 1.6, 9.6], look: [0, 0, 0], span: 3.3 },
+  stack: { position: [0, 1.0, 8.8], look: [0, 0, 0], span: 3.0 },
+  horizon: { position: [0, 1.4, 8.4], look: [0, 0, 0], span: 2.8 },
 };
-
-function physical(color: number, opts: THREE.MeshPhysicalMaterialParameters = {}) {
-  return new THREE.MeshPhysicalMaterial({
-    color,
-    roughness: 0.26,
-    metalness: 0.3,
-    clearcoat: 0.75,
-    clearcoatRoughness: 0.18,
-    ...opts,
-  });
-}
 
 function gloss(color: number, roughness = 0.26, metalness = 0.28) {
   return new THREE.MeshStandardMaterial({
@@ -1627,29 +1669,9 @@ function ringLine(radius: number, color: number, opacity: number, y = 0) {
   return line(points, color, opacity);
 }
 
-function edgeLines(geometry: THREE.BufferGeometry, color: number, opacity: number) {
-  return new THREE.LineSegments(
-    new THREE.EdgesGeometry(geometry),
-    new THREE.LineBasicMaterial({
-      color, transparent: true, opacity,
-      blending: THREE.AdditiveBlending, depthWrite: false,
-    }),
-  );
-}
-
-function strut(a: THREE.Vector3, b: THREE.Vector3, radius: number, material: THREE.Material) {
-  const dir = b.clone().sub(a);
-  const length = dir.length();
-  const mesh = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, length, 8), material);
-  mesh.position.copy(a).add(b).multiplyScalar(0.5);
-  mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
-  return mesh;
-}
-
 function curveLink(a: THREE.Vector3, b: THREE.Vector3, bulge: number, color: number, opacity: number) {
   const mid = a.clone().add(b).multiplyScalar(0.5);
-  const outward = mid.clone().setY(0);
-  if (outward.lengthSq() > 0.0001) outward.normalize().multiplyScalar(bulge);
+  const outward = mid.clone().setY(0).normalize().multiplyScalar(bulge);
   const curve = new THREE.QuadraticBezierCurve3(a.clone(), mid.add(outward), b.clone());
   return new THREE.Line(
     new THREE.BufferGeometry().setFromPoints(curve.getPoints(24)),
@@ -1764,1506 +1786,335 @@ function holeBody(radius: number, glow: THREE.Texture, accent: number) {
   disk.rotation.z = 0.22;
   disk.renderOrder = 2;
 
-  const halo = sprite(glow, BONE, 0.45, radius * 6.5);
+  const halo = sprite(glow, BONE, 0.55, radius * 9);
   group.add(halo, disk, horizon, photon, photonCyan, lens);
   return { group, disk, diskMats, diskShader, halo, horizon, photon, photonCyan, lens };
 }
 
-function dustCloud(count: number, seed: number, accent: number, inner = 3.3, spread = 3.4) {
-  const rand = seeded(seed);
-  const positions = new Float32Array(count * 3);
-  for (let i = 0; i < count; i += 1) {
-    const r = inner + rand() * spread;
-    const theta = rand() * Math.PI * 2;
-    const phi = Math.acos(2 * rand() - 1);
-    positions[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
-    positions[i * 3 + 1] = Math.cos(phi) * r * 0.6;
-    positions[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r;
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  return new THREE.Points(geometry, new THREE.PointsMaterial({
-    color: accent, size: 0.035, transparent: true, opacity: 0.55,
-    blending: THREE.AdditiveBlending, depthWrite: false,
-  }));
-}
+function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow: THREE.Texture, accent: number): Built {
+  const spec = ORRERY[variant];
+  const root = new THREE.Group();
+  const system = new THREE.Group();
+  system.rotation.x = spec.tilt ?? 0.32;
+  root.add(system);
 
-function studioLights(root: THREE.Object3D, accent: number, fillColor = accent) {
+  const rings = spec.rings.map((radius, index) => {
+    const y = spec.stack ? -1.0 + index * 0.5 : 0;
+    const ring = ringLine(radius, index % 2 === 0 ? accent : BONE, spec.stack ? 0.2 : 0.13, y);
+    if (spec.stack) ring.rotation.x = (index % 2 === 0 ? 1 : -1) * 0.18;
+    system.add(ring);
+    return ring;
+  });
+
+  if (spec.band) {
+    for (let i = 0; i < 3; i += 1) {
+      const mat = basic(i % 2 ? accent : BONE, 0.09 - i * 0.02);
+      const mesh = new THREE.Mesh(
+        new THREE.RingGeometry(spec.core * 1.85 + i * 0.14, spec.core * 2.15 + i * 0.14, 160),
+        mat,
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      system.add(mesh);
+    }
+    for (let i = 0; i < 7; i += 1) {
+      if (i === 3) continue;
+      const radius = spec.core * (1.62 + i * 0.13);
+      const mesh = new THREE.Mesh(
+        new THREE.RingGeometry(radius, radius + 0.007, 160),
+        basic(i % 2 ? accent : BONE, 0.18 - i * 0.018),
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      system.add(mesh);
+    }
+  }
+
+  let coreMesh: THREE.Mesh | null = null;
+  let sun: ReturnType<typeof sunBody> | null = null;
+  let hole: ReturnType<typeof holeBody> | null = null;
+  let pulsar: THREE.Group | null = null;
+
+  if (spec.pulsar) {
+    pulsar = new THREE.Group();
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(spec.core, 48, 32),
+      basic(0xfffdf6, 1),
+    );
+    const halo = sprite(glow, accent, 0.85, spec.core * 7.5);
+    pulsar.add(core, halo);
+    for (const dir of [-1, 1]) {
+      const beam = new THREE.Mesh(
+        new THREE.ConeGeometry(spec.core * 0.72, 6.4, 24, 1, true),
+        basic(dir > 0 ? BONE : accent, 0.18),
+      );
+      beam.position.y = dir * 3.2;
+      beam.rotation.z = dir > 0 ? Math.PI : 0;
+      pulsar.add(beam);
+    }
+    for (let i = 0; i < 2; i += 1) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(spec.core * (1.6 + i * 0.55), 0.008, 5, 96),
+        basic(i === 0 ? accent : BONE, 0.3),
+      );
+      ring.rotation.x = 1.1 + i * 0.28;
+      ring.rotation.z = 0.4 - i * 0.2;
+      pulsar.add(ring);
+    }
+    system.add(pulsar);
+  } else if (spec.star) {
+    sun = sunBody(spec.core, glow);
+    system.add(sun.group);
+  } else {
+    const planetMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uAccent: { value: new THREE.Color(accent) },
+        uLight: { value: new THREE.Vector3(-0.55, 0.62, 0.72).normalize() },
+      },
+      vertexShader: `
+        varying vec3 vN;
+        varying vec3 vP;
+        void main() {
+          vN = normalize(normalMatrix * normal);
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vP = mv.xyz;
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uAccent;
+        uniform vec3 uLight;
+        varying vec3 vN;
+        varying vec3 vP;
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
+        }
+        void main() {
+          vec3 N = normalize(vN);
+          vec3 V = normalize(-vP);
+          vec3 L = normalize(uLight);
+          float ndl = max(dot(N, L), 0.0);
+          float n = noise(vec2(N.x * 2.6 + N.y * 1.4, N.z * 2.8 - N.y * 1.2));
+          float band = 0.5 + 0.5 * sin(N.y * 10.0 + n * 2.8 + 0.5);
+          vec3 deep = vec3(0.025, 0.055, 0.14);
+          vec3 mid = mix(vec3(0.06, 0.14, 0.32), uAccent * 0.62, 0.5);
+          vec3 surf = mix(deep, mid, clamp(band * 0.7 + n * 0.3, 0.0, 1.0));
+          vec3 col = surf * (0.2 + ndl * 0.95);
+          float spec = pow(max(dot(reflect(-L, N), V), 0.0), 26.0);
+          col += vec3(1.0, 0.94, 0.84) * spec * 0.32;
+          float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.7);
+          col += uAccent * fres * 0.58;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    coreMesh = new THREE.Mesh(new THREE.SphereGeometry(spec.core, 96, 64), planetMat);
+    const atmosphere = sprite(glow, accent, 0.14, spec.core * 4.4);
+    system.add(coreMesh, rimShell(spec.core * 1.015, accent, 3.0), atmosphere);
+  }
+  if (spec.hole) {
+    hole = holeBody(spec.core * 1.5, glow, accent);
+    hole.group.visible = false;
+    system.add(hole.group);
+  }
+
+  const beam = spec.beam
+    ? new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 5.6, 10), basic(accent, 0.26))
+    : null;
+  if (beam) system.add(beam);
+
+  const bodies: Array<{
+    mesh: THREE.Mesh;
+    mat: THREE.MeshStandardMaterial;
+    halo: THREE.Sprite;
+    base: number;
+  }> = [];
+  const selectors: THREE.Mesh[] = [];
+  const positions: THREE.Vector3[] = [];
+  const pickables: THREE.Object3D[] = [];
+
+  for (let i = 0; i < spec.bodies; i += 1) {
+    const ringIndex = i % spec.rings.length;
+    const radius = spec.rings[ringIndex];
+    const angle = (i / spec.bodies) * Math.PI * 2 + ringIndex * 0.7;
+    const y = spec.stack ? -1.0 + ringIndex * 0.5 : 0;
+    const pos = new THREE.Vector3(Math.cos(angle) * radius, y, Math.sin(angle) * radius);
+    positions.push(pos);
+
+    const color = i === 0 && !spec.star ? BONE : [accent, BONE, VIOLET, MINT, AMBER, 0x7b86c9][i % 6];
+    const mat = gloss(color, 0.28, 0.24);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(spec.body, 24, 18), mat);
+    mesh.position.copy(pos);
+    const halo = sprite(glow, color, 0.4, spec.body * 6);
+    halo.position.copy(pos);
+    const hit = hitSphere(spec.body * 2.8, i);
+    hit.position.copy(pos);
+    const selector = new THREE.Mesh(
+      new THREE.TorusGeometry(spec.body * 2.4, 0.008, 6, 48),
+      basic(0xffffff, 0.9),
+    );
+    selector.position.copy(pos);
+    selector.rotation.x = Math.PI / 2;
+    selector.visible = false;
+    system.add(mesh, halo, hit, selector);
+    pickables.push(hit);
+    selectors.push(selector);
+    bodies.push({ mesh, mat, halo, base: spec.body });
+  }
+
+  const numbers: THREE.Sprite[] = [];
+  if (variant === "ascent") {
+    positions.forEach((pos, index) => {
+      const badge = numberSprite(index + 1, accent);
+      badge.position.copy(pos).add(new THREE.Vector3(0, 0.34, 0));
+      system.add(badge);
+      numbers.push(badge);
+    });
+  }
+
+  let sweep: THREE.Mesh | null = null;
+  let routeCurve: THREE.CatmullRomCurve3 | null = null;
+  let routePulse: THREE.Sprite | null = null;
+  if (spec.links) {
+    if (variant === "ascent" && positions.length > 2) {
+      routeCurve = new THREE.CatmullRomCurve3(positions);
+      const tube = new THREE.Mesh(
+        new THREE.TubeGeometry(routeCurve, 160, 0.022, 6, false),
+        basic(accent, 0.8),
+      );
+      system.add(tube);
+      routePulse = sprite(glow, BONE, 0.9, 0.4);
+      system.add(routePulse);
+    } else {
+      for (let i = 0; i < positions.length - 1; i += 1) {
+        system.add(curveLink(positions[i], positions[i + 1], 0.4, VIOLET, 0.24));
+      }
+    }
+  }
+  if (spec.sweep) {
+    sweep = new THREE.Mesh(
+      new THREE.RingGeometry(spec.rings[0] * 0.88, spec.rings[0], 64, 1, 0, Math.PI / 3),
+      basic(accent, 0.32),
+    );
+    sweep.rotation.x = -Math.PI / 2;
+    system.add(sweep);
+  }
+
+  if (spec.dust) {
+    const dustPositions = new Float32Array(spec.dust * 3);
+    for (let i = 0; i < spec.dust; i += 1) {
+      const r = 3.3 + Math.random() * 3.4;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      dustPositions[i * 3] = Math.sin(phi) * Math.cos(theta) * r;
+      dustPositions[i * 3 + 1] = Math.cos(phi) * r * 0.6;
+      dustPositions[i * 3 + 2] = Math.sin(phi) * Math.sin(theta) * r;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
+    root.add(new THREE.Points(geo, new THREE.PointsMaterial({
+      color: accent, size: 0.035, transparent: true, opacity: 0.55,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    })));
+  }
+
   const key = new THREE.DirectionalLight(0xe6efff, 3.4);
   key.position.set(-5, 6, 8);
-  const fill = new THREE.PointLight(fillColor, 22, 32);
-  fill.position.set(4, -1.5, 6);
-  const rim = new THREE.PointLight(0xffffff, 14, 20);
-  rim.position.set(-3, 3, 7);
-  root.add(key, fill, rim, new THREE.AmbientLight(0x223055, 0.55));
-}
+  const fill = new THREE.PointLight(accent, 18, 30);
+  fill.position.set(4, -2, 6);
+  const highlight = new THREE.PointLight(0xffffff, 12, 18);
+  highlight.position.set(-3, 3, 7);
+  root.add(key, fill, highlight, new THREE.AmbientLight(0x223055, 0.45));
 
-/* ---- orb: fleet command globe ------------------------------------------- */
-function buildFleetGlobe(glow: THREE.Texture, accent: number): Built {
-  const root = new THREE.Group();
-  const system = new THREE.Group();
-  system.rotation.set(0.08, 0, -0.18);
-  root.add(system);
-
-  const R = 1.26;
-
-  // Navy glass globe
-  const globe = new THREE.Group();
-  const core = new THREE.Mesh(
-    new THREE.SphereGeometry(R, 64, 48),
-    physical(0x0b1c34, {
-      roughness: 0.3, metalness: 0.75, clearcoat: 1, clearcoatRoughness: 0.1,
-      emissive: 0x08203d, emissiveIntensity: 0.9,
-    }),
-  );
-  globe.add(core);
-
-  // Lat/long grid
-  const gridMat = new THREE.LineBasicMaterial({
-    color: accent, transparent: true, opacity: 0.26,
-    blending: THREE.AdditiveBlending, depthWrite: false,
-  });
-  for (let m = 0; m < 6; m += 1) {
-    const pts: THREE.Vector3[] = [];
-    for (let j = 0; j <= 72; j += 1) {
-      const phi = (j / 72) * Math.PI * 2;
-      pts.push(new THREE.Vector3(Math.cos(phi) * R * 1.004, Math.sin(phi) * R * 1.004, 0));
-    }
-    const meridian = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat);
-    meridian.rotation.y = (m / 6) * Math.PI;
-    globe.add(meridian);
-  }
-  for (let p = -2; p <= 2; p += 1) {
-    const lat = (p / 6) * Math.PI;
-    const y = Math.sin(lat) * R * 1.004;
-    const rr = Math.cos(lat) * R * 1.004;
-    const pts: THREE.Vector3[] = [];
-    for (let j = 0; j <= 72; j += 1) {
-      const a = (j / 72) * Math.PI * 2;
-      pts.push(new THREE.Vector3(Math.cos(a) * rr, y, Math.sin(a) * rr));
-    }
-    globe.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), gridMat));
-  }
-
-  // Clustered data dots reading as continents
-  const dotCount = 260;
-  const clusters = 16;
-  const perCluster = Math.ceil(dotCount / clusters);
-  const dotPos = new Float32Array(dotCount * 3);
-  const dotCol = new Float32Array(dotCount * 3);
-  const rand = seeded(771);
-  const cDim = new THREE.Color(0x2c5f92);
-  const cBright = new THREE.Color(accent);
-  const cWarm = new THREE.Color(BONE);
-  const up = new THREE.Vector3(0, 1, 0);
-  let written = 0;
-  for (let c = 0; c < clusters && written < dotCount; c += 1) {
-    const cy = 1 - ((c + 0.5) / clusters) * 2;
-    const cr = Math.sqrt(Math.max(0, 1 - cy * cy));
-    const ca = c * 2.39996;
-    const center = new THREE.Vector3(Math.cos(ca) * cr, cy, Math.sin(ca) * cr);
-    const t1 = new THREE.Vector3().crossVectors(center, up);
-    if (t1.lengthSq() < 0.01) t1.set(1, 0, 0);
-    t1.normalize();
-    const t2 = new THREE.Vector3().crossVectors(center, t1).normalize();
-    for (let k = 0; k < perCluster && written < dotCount; k += 1) {
-      const a = (rand() * 2 - 1) * 0.3 + (rand() * 2 - 1) * 0.12;
-      const b = (rand() * 2 - 1) * 0.3 + (rand() * 2 - 1) * 0.12;
-      const dir = center.clone().addScaledVector(t1, a).addScaledVector(t2, b).normalize().multiplyScalar(R * 1.018);
-      dotPos[written * 3] = dir.x;
-      dotPos[written * 3 + 1] = dir.y;
-      dotPos[written * 3 + 2] = dir.z;
-      const pick = rand();
-      const tint = pick > 0.88 ? cWarm : pick > 0.34 ? cBright : cDim;
-      const k2 = 0.55 + rand() * 0.6;
-      dotCol[written * 3] = tint.r * k2;
-      dotCol[written * 3 + 1] = tint.g * k2;
-      dotCol[written * 3 + 2] = tint.b * k2;
-      written += 1;
-    }
-  }
-  const dotGeo = new THREE.BufferGeometry();
-  dotGeo.setAttribute("position", new THREE.BufferAttribute(dotPos, 3));
-  dotGeo.setAttribute("color", new THREE.BufferAttribute(dotCol, 3));
-  const dots = new THREE.Points(dotGeo, new THREE.PointsMaterial({
-    size: 0.105, map: glow, vertexColors: true, transparent: true, opacity: 0.95,
-    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
-  }));
-  globe.add(dots);
-  globe.add(rimShell(R * 1.12, accent, 2.3));
-  system.add(globe);
-
-  const aura = sprite(glow, accent, 0.2, 5.6);
-  system.add(aura);
-
-  // Measuring band around the equator
-  const band = new THREE.Group();
-  band.rotation.x = 0.06;
-  const bandLine1 = new THREE.Mesh(new THREE.TorusGeometry(1.9, 0.011, 6, 180), basic(0xe4eeff, 0.5));
-  const bandLine2 = new THREE.Mesh(new THREE.TorusGeometry(2.12, 0.007, 6, 180), basic(accent, 0.35));
-  bandLine1.rotation.x = Math.PI / 2;
-  bandLine2.rotation.x = Math.PI / 2;
-  band.add(bandLine1, bandLine2);
-  for (let k = 0; k < 36; k += 1) {
-    const a = (k / 36) * Math.PI * 2;
-    const major = k % 3 === 0;
-    const tick = new THREE.Mesh(
-      new THREE.BoxGeometry(0.01, 0.055, major ? 0.14 : 0.07),
-      basic(major ? BONE : accent, major ? 0.55 : 0.3),
-    );
-    tick.position.set(Math.cos(a) * 1.92, 0, Math.sin(a) * 1.92);
-    tick.rotation.y = -a;
-    band.add(tick);
-  }
-  system.add(band);
-
-  // Pole mast and beacon
-  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.62, 8), basic(0xe4eeff, 0.55));
-  mast.position.y = R + 0.27;
-  const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(0.07, 0), physical(0xfff1d6, {
-    emissive: 0xffe1b0, emissiveIntensity: 1.6, roughness: 0.2, clearcoat: 1,
-  }));
-  beacon.position.y = R + 0.6;
-  const beaconHalo = sprite(glow, 0xfff1d6, 0.7, 0.85);
-  beaconHalo.position.copy(beacon.position);
-  system.add(mast, beacon, beaconHalo);
-
-  // Tilted satellite orbits
-  const orbitDefs = [
-    { radius: 2.42, tiltX: 0.34, tiltZ: 0.12, color: BONE, speed: 0.26, op: 0.24, bodies: [0, 1, 2], phase: [0.2, 2.3, 4.3] },
-    { radius: 2.86, tiltX: -0.42, tiltZ: 0.3, color: accent, speed: -0.19, op: 0.22, bodies: [3, 4, 5], phase: [0.9, 3.2, 5.1] },
-    { radius: 3.22, tiltX: 0.74, tiltZ: -0.34, color: VIOLET, speed: 0.14, op: 0.16, bodies: [6], phase: [1.6] },
-  ];
-  const satPalette = [BONE, accent, 0xff9ecb, MINT, accent, AMBER, VIOLET];
-  const satellites: Array<{ sat: THREE.Group; hull: THREE.Mesh; halo: THREE.Sprite; radius: number; speed: number; angle: number }> = [];
-  orbitDefs.forEach((def) => {
-    const orbit = new THREE.Group();
-    orbit.rotation.set(def.tiltX, 0, def.tiltZ);
-    orbit.add(ringLine(def.radius, def.color, def.op));
-    // dashed outer echo
-    const echo = ringLine(def.radius + 0.07, def.color, def.op * 0.45);
-    orbit.add(echo);
-    system.add(orbit);
-    def.bodies.forEach((bodyIndex, k) => {
-      const color = satPalette[bodyIndex % satPalette.length];
-      const sat = new THREE.Group();
-      const hull = new THREE.Mesh(
-        new THREE.OctahedronGeometry(0.115, 0),
-        physical(color, { roughness: 0.2, metalness: 0.65, clearcoat: 1, emissive: color, emissiveIntensity: 0.45 }),
-      );
-      const panelMat = physical(0xcfdcff, {
-        roughness: 0.25, metalness: 0.85, clearcoat: 0.5, emissive: 0x1a2c55, emissiveIntensity: 0.6,
-      });
-      const panelL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.014, 0.12), panelMat);
-      panelL.position.x = 0.2;
-      const panelR = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.014, 0.12), panelMat);
-      panelR.position.x = -0.2;
-      const halo = sprite(glow, color, 0.6, 0.68);
-      sat.add(hull, panelL, panelR, halo);
-      orbit.add(sat);
-      satellites.push({
-        sat, hull, halo, radius: def.radius, speed: def.speed,
-        angle: def.phase[k % def.phase.length],
-      });
-    });
-  });
-
-  // Signal links from the globe to the inner satellite
-  const linkCurves: Array<{ curve: THREE.QuadraticBezierCurve3; line: THREE.Line; pulse: THREE.Sprite }> = [];
-  for (let k = 0; k < 2; k += 1) {
-    const from = new THREE.Vector3(k === 0 ? 0.9 : -0.6, k === 0 ? 0.7 : -0.55, k === 0 ? 0.7 : 0.85).normalize().multiplyScalar(R * 1.02);
-    const to = new THREE.Vector3(k === 0 ? 2.0 : -2.2, k === 0 ? 1.1 : -0.6, k === 0 ? 0.9 : 0.6);
-    const mid = from.clone().add(to).multiplyScalar(0.5).add(new THREE.Vector3(0, 0.55, 0.35));
-    const curve = new THREE.QuadraticBezierCurve3(from, mid, to);
-    const ln = new THREE.Line(
-      new THREE.BufferGeometry().setFromPoints(curve.getPoints(26)),
-      new THREE.LineBasicMaterial({
-        color: accent, transparent: true, opacity: 0.28,
-        blending: THREE.AdditiveBlending, depthWrite: false,
-      }),
-    );
-    const pulse = sprite(glow, BONE, 0.85, 0.26);
-    system.add(ln, pulse);
-    linkCurves.push({ curve, line: ln, pulse });
-  }
-
-  root.add(dustCloud(80, 91, accent));
-  studioLights(root, accent);
+  let cutAmount = spec.hole ? 0 : 1;
 
   return {
     root,
+    pickables,
     update: (time, state) => {
-      globe.rotation.y = time * 0.085;
-      band.rotation.y = -time * 0.035;
-      beacon.rotation.y = time * 0.5;
-      beaconHalo.scale.setScalar(0.8 + Math.sin(time * 1.7) * 0.14);
-      aura.scale.setScalar(5.4 + Math.sin(time * 0.9) * 0.25);
-      satellites.forEach((item, index) => {
-        const angle = item.angle + time * item.speed;
-        item.sat.position.set(Math.cos(angle) * item.radius, 0, Math.sin(angle) * item.radius);
-        item.hull.rotation.y = time * (0.5 + (index % 3) * 0.22);
-        item.hull.rotation.x = Math.sin(time * 0.6 + index) * 0.3;
-        const mat = item.halo.material as THREE.SpriteMaterial;
-        mat.opacity = 0.45 + Math.sin(time * 1.5 + index * 1.3) * 0.18;
-        item.sat.scale.setScalar(1 + Math.sin(time * 1.1 + index) * 0.05);
+      system.rotation.y = time * (spec.stack ? 0.05 : 0.085);
+      rings.forEach((ring, index) => {
+        const mat = ring.material as THREE.LineBasicMaterial;
+        mat.opacity = (spec.stack ? 0.18 : 0.11) + Math.sin(time * 0.8 + index) * 0.04;
       });
-      linkCurves.forEach((link, index) => {
-        (link.line.material as THREE.LineBasicMaterial).opacity = 0.2 + Math.sin(time * 0.8 + index) * 0.07;
-        const u = (time * 0.24 + index * 0.45) % 1;
-        link.pulse.position.copy(link.curve.getPoint(u));
-        (link.pulse.material as THREE.SpriteMaterial).opacity = 0.35 + Math.sin(u * Math.PI) * 0.55;
-        link.pulse.scale.setScalar(0.2 + Math.sin(u * Math.PI) * 0.12);
-      });
-      if (state.motion === false) {
-        // static frame still reads as a composed instrument
-        linkCurves.forEach((link, index) => link.pulse.position.copy(link.curve.getPoint(index === 0 ? 0.55 : 0.6)));
+      if (coreMesh) coreMesh.rotation.y = time * 0.06;
+      if (sun) {
+        sun.halo.scale.setScalar(spec.core * (7.2 + Math.sin(time * 1.2) * 0.3));
+        sun.inner.scale.setScalar(spec.core * (3.2 + Math.sin(time * 1.8) * 0.14));
       }
-    },
-  };
-}
-
-/* ---- dish: parabolic survey array --------------------------------------- */
-function buildSurveyDish(glow: THREE.Texture, accent: number): Built {
-  const root = new THREE.Group();
-
-  // Radar deck the dish stands on
-  const radar = new THREE.Group();
-  radar.position.y = -1.62;
-  root.add(radar);
-  for (const rr of [1.05, 1.8, 2.5]) radar.add(ringLine(rr, rr === 1.8 ? accent : BONE, rr === 1.8 ? 0.24 : 0.13));
-  const crossPts: THREE.Vector3[][] = [
-    [new THREE.Vector3(-2.5, 0, 0), new THREE.Vector3(2.5, 0, 0)],
-    [new THREE.Vector3(0, 0, -2.5), new THREE.Vector3(0, 0, 2.5)],
-    [new THREE.Vector3(-1.77, 0, -1.77), new THREE.Vector3(1.77, 0, 1.77)],
-    [new THREE.Vector3(-1.77, 0, 1.77), new THREE.Vector3(1.77, 0, -1.77)],
-  ];
-  crossPts.forEach((pts) => radar.add(line(pts, accent, 0.1)));
-
-  // Rotating sweep wedge
-  const sweepPivot = new THREE.Group();
-  const sweepMesh = new THREE.Mesh(
-    new THREE.RingGeometry(0.42, 2.5, 48, 1, 0, 0.72),
-    basic(accent, 0.22),
-  );
-  sweepMesh.rotation.x = -Math.PI / 2;
-  sweepPivot.add(sweepMesh);
-  radar.add(sweepPivot);
-  const sweepEdge = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.008, 0.014), basic(BONE, 0.55));
-  sweepEdge.position.set(1.45, 0.01, 0);
-  sweepPivot.add(sweepEdge);
-
-  // Contact blips
-  const blipRand = seeded(441);
-  const blips: Array<{ angle: number; mat: THREE.MeshBasicMaterial; dot: THREE.Mesh; halo: THREE.Sprite; haloMat: THREE.SpriteMaterial }> = [];
-  for (let i = 0; i < 16; i += 1) {
-    const angle = blipRand() * Math.PI * 2;
-    const radius = 0.65 + Math.sqrt(blipRand()) * 1.8;
-    const color = i % 5 === 0 ? BONE : accent;
-    const mat = basic(color, 0.4);
-    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), mat);
-    dot.position.set(Math.cos(angle) * radius, 0.035, Math.sin(angle) * radius);
-    const haloMat = new THREE.SpriteMaterial({
-      map: glow, color, transparent: true, opacity: 0.3,
-      blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    const halo = new THREE.Sprite(haloMat);
-    halo.position.copy(dot.position);
-    halo.position.y = 0.05;
-    halo.scale.setScalar(0.55);
-    radar.add(dot, halo);
-    blips.push({ angle, mat, dot, halo, haloMat });
-  }
-
-  // Mount
-  const metal = physical(0x33465e, { metalness: 0.88, roughness: 0.28, clearcoat: 0.45 });
-  const lightMetal = physical(0xa9bcd2, { metalness: 0.9, roughness: 0.22, clearcoat: 0.6 });
-  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.4, 0.64, 24), metal);
-  pedestal.position.y = -1.36;
-  const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.68, 0.1, 28), metal);
-  foot.position.y = -1.7;
-  const footRing = new THREE.Mesh(new THREE.TorusGeometry(0.69, 0.016, 6, 80), basic(accent, 0.5));
-  footRing.rotation.x = Math.PI / 2;
-  footRing.position.y = -1.69;
-  root.add(pedestal, foot, footRing);
-  for (const side of [-1, 1]) {
-    root.add(strut(new THREE.Vector3(side * 0.46, -1.14, 0), new THREE.Vector3(side * 0.46, 0.14, 0), 0.045, metal));
-  }
-  const axle = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.085, 1.1, 16), metal);
-  axle.rotation.z = Math.PI / 2;
-  axle.position.y = 0.12;
-  const hub = new THREE.Mesh(new THREE.SphereGeometry(0.2, 24, 18), physical(0x3b4f6b, { metalness: 0.9, roughness: 0.22, clearcoat: 0.5 }));
-  hub.position.y = 0.12;
-  root.add(axle, hub);
-
-  // Dish head
-  const head = new THREE.Group();
-  head.position.set(0, 0.22, 0);
-  head.rotation.set(0.95, 0, -0.42);
-  root.add(head);
-
-  const profile: THREE.Vector2[] = [];
-  for (let i = 0; i <= 44; i += 1) {
-    const r = (i / 44) * 1.55;
-    profile.push(new THREE.Vector2(Math.max(0.001, r), 0.36 * r * r));
-  }
-  const dishGeo = new THREE.LatheGeometry(profile, 72);
-  const dishMat = physical(0x1c3344, {
-    metalness: 0.92, roughness: 0.24, clearcoat: 0.5, clearcoatRoughness: 0.3,
-    side: THREE.DoubleSide, emissive: 0x0a2b2a, emissiveIntensity: 0.65,
-    flatShading: false,
-  });
-  const dish = new THREE.Mesh(dishGeo, dishMat);
-  head.add(dish);
-
-  // Ribs across the reflector
-  for (let k = 1; k <= 4; k += 1) {
-    const rr = (k / 4.4) * 1.55;
-    const rib = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.006, 4, 90), basic(accent, 0.3 - k * 0.04));
-    rib.rotation.x = Math.PI / 2;
-    rib.position.y = 0.36 * rr * rr + 0.008;
-    head.add(rib);
-  }
-  for (let k = 0; k < 8; k += 1) {
-    const a = (k / 8) * Math.PI * 2;
-    const pts: THREE.Vector3[] = [];
-    for (let j = 0; j <= 10; j += 1) {
-      const rr = (j / 10) * 1.55;
-      pts.push(new THREE.Vector3(Math.cos(a) * rr, 0.36 * rr * rr + 0.012, Math.sin(a) * rr));
-    }
-    head.add(line(pts, accent, 0.2));
-  }
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.034, 10, 120), lightMetal);
-  rim.rotation.x = Math.PI / 2;
-  rim.position.y = 0.36 * 1.55 * 1.55;
-  head.add(rim);
-
-  // Back ribs / hub behind the reflector
-  const rearHub = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.22, 0.24, 20), metal);
-  rearHub.position.y = -0.12;
-  head.add(rearHub);
-  for (let k = 0; k < 6; k += 1) {
-    const a = (k / 6) * Math.PI * 2 + 0.3;
-    const tip = new THREE.Vector3(Math.cos(a) * 1.2, 0.36 * 1.2 * 1.2 - 0.06, Math.sin(a) * 1.2);
-    head.add(strut(new THREE.Vector3(Math.cos(a) * 0.2, -0.2, Math.sin(a) * 0.2), tip, 0.018, metal));
-  }
-
-  // Feed horn with tripod
-  const focusY = 1.42;
-  const feed = new THREE.Group();
-  feed.position.y = focusY;
-  const horn = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.3, 18, 1, true), lightMetal);
-  horn.position.y = -0.15;
-  const receiver = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.085, 0.3, 14), metal);
-  receiver.position.y = 0.1;
-  const feedTip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), basic(0xffffff, 1));
-  const feedGlow = sprite(glow, accent, 0.62, 1.25);
-  feed.add(horn, receiver, feedTip, feedGlow);
-  head.add(feed);
-  for (let k = 0; k < 3; k += 1) {
-    const a = (k / 3) * Math.PI * 2 + Math.PI / 6;
-    const from = new THREE.Vector3(Math.cos(a) * 1.47, 0.36 * 1.47 * 1.47, Math.sin(a) * 1.47);
-    const to = new THREE.Vector3(Math.cos(a) * 0.13, focusY - 0.22, Math.sin(a) * 0.13);
-    head.add(strut(from, to, 0.017, lightMetal));
-  }
-  head.add(strut(new THREE.Vector3(0, 0.36 * 0.16, 0), new THREE.Vector3(0, 0.36 * 0.16 + 0.1, 0), 0.03, metal));
-
-  // Transmit rings leaving the opening
-  const pulses: Array<{ mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial; delay: number }> = [];
-  for (let k = 0; k < 3; k += 1) {
-    const mat = basic(accent, 0.3);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.011, 5, 64), mat);
-    ring.rotation.x = Math.PI / 2;
-    head.add(ring);
-    pulses.push({ mesh: ring, mat, delay: k / 3 });
-  }
-
-  root.add(dustCloud(55, 133, accent));
-  studioLights(root, accent);
-
-  return {
-    root,
-    update: (time, state) => {
-      const motion = state.motion;
-      const sweepAngle = motion ? (time * 0.82) % (Math.PI * 2) : 0.9;
-      sweepPivot.rotation.y = -(sweepAngle + 0.36);
-      blips.forEach((blip, index) => {
-        let d = (sweepAngle - blip.angle) % (Math.PI * 2);
-        if (d < 0) d += Math.PI * 2;
-        const wake = d < 2.4 ? Math.exp(-d * 1.35) : 0.03;
-        blip.mat.opacity = 0.22 + wake * 0.78;
-        blip.dot.scale.setScalar(0.75 + wake * 1.4);
-        blip.haloMat.opacity = 0.14 + wake * 0.66;
-        blip.halo.scale.setScalar(0.5 + wake * 0.8 + (motion ? Math.sin(time * 2 + index) * 0.04 : 0));
-      });
-      (sweepMesh.material as THREE.MeshBasicMaterial).opacity = 0.17 + (motion ? Math.sin(time * 1.4) * 0.04 : 0);
-      pulses.forEach((pulse) => {
-        const phase = motion ? (time * 0.34 + pulse.delay) % 1 : (0.25 + pulse.delay * 0.3) % 1;
-        pulse.mesh.scale.setScalar(0.55 + phase * 2.55);
-        pulse.mat.opacity = (1 - phase) * 0.42;
-        pulse.mesh.position.y = 0.78 + phase * 0.66;
-      });
-      feedGlow.scale.setScalar(1.2 + (motion ? Math.sin(time * 2.1) * 0.14 : 0));
-      head.rotation.x = 0.95 + (motion ? Math.sin(time * 0.2) * 0.025 : 0);
-      head.rotation.z = -0.42 + (motion ? Math.sin(time * 0.27) * 0.035 : 0);
-    },
-  };
-}
-
-
-/* ---- ascent: spiral escalation ramp ------------------------------------- */
-function buildAscentPlanets(glow: THREE.Texture, accent: number): Built {
-  const root = new THREE.Group();
-  const system = new THREE.Group();
-  system.rotation.x = 0.14;
-  root.add(system);
-
-  const HOPS = 8;
-  const R_IN = 0.72;
-  const R_OUT = 2.74;
-  const Y_BOT = -1.28;
-  const Y_TOP = 1.18;
-  const hopPos: THREE.Vector3[] = [];
-  for (let i = 0; i < HOPS; i += 1) {
-    const t = i / (HOPS - 1);
-    const r = R_IN + (R_OUT - R_IN) * t;
-    const a = -0.55 + i * 0.86;
-    hopPos.push(new THREE.Vector3(Math.cos(a) * r, Y_BOT + (Y_TOP - Y_BOT) * t, Math.sin(a) * r));
-  }
-
-  // Core singularity
-  const sun = sunBody(0.34, glow);
-  sun.group.position.set(0, -0.12, 0);
-  system.add(sun.group);
-  const hole = holeBody(0.46, glow, accent);
-  hole.group.position.set(0, -0.12, 0);
-  hole.group.visible = false;
-  system.add(hole.group);
-
-  // Helical ramp ribbon
-  const curve = new THREE.CatmullRomCurve3(hopPos, false, "catmullrom", 0.5);
-  const SEGS = 220;
-  const HALF_W = 0.115;
-  const pos = new Float32Array((SEGS + 1) * 2 * 3);
-  const col = new Float32Array((SEGS + 1) * 2 * 3);
-  const idx: number[] = [];
-  const edgePts: THREE.Vector3[] = [];
-  const cA = new THREE.Color(accent);
-  const cB = new THREE.Color(BONE);
-  for (let i = 0; i <= SEGS; i += 1) {
-    const u = i / SEGS;
-    const p = curve.getPointAt(u);
-    const tan = curve.getTangentAt(u);
-    const outward = new THREE.Vector3(p.x, 0, p.z);
-    if (outward.lengthSq() < 0.0001) outward.set(1, 0, 0);
-    outward.normalize();
-    const side = new THREE.Vector3().crossVectors(tan, outward).normalize().multiplyScalar(HALF_W);
-    const left = p.clone().add(side);
-    const right = p.clone().sub(side);
-    pos.set([left.x, left.y, left.z, right.x, right.y, right.z], i * 6);
-    const cc = cA.clone().lerp(cB, 0.22 + 0.3 * Math.sin(u * Math.PI));
-    col.set([cc.r, cc.g, cc.b, cc.r, cc.g, cc.b], i * 6);
-    edgePts.push(right);
-    if (i < SEGS) {
-      const k = i * 2;
-      idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2);
-    }
-  }
-  const ribbonGeo = new THREE.BufferGeometry();
-  ribbonGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-  ribbonGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
-  ribbonGeo.setIndex(idx);
-  const ribbonMat = new THREE.MeshBasicMaterial({
-    vertexColors: true, transparent: true, opacity: 0.34,
-    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide,
-  });
-  system.add(new THREE.Mesh(ribbonGeo, ribbonMat));
-  const edgeMat = new THREE.LineBasicMaterial({
-    color: accent, transparent: true, opacity: 0.5,
-    blending: THREE.AdditiveBlending, depthWrite: false,
-  });
-  system.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(edgePts), edgeMat));
-
-  // Hoops tied to each beacon height
-  const hoops: Array<{ mesh: THREE.Mesh; mat: THREE.MeshBasicMaterial }> = [];
-  hopPos.forEach((p, i) => {
-    const rr = Math.hypot(p.x, p.z) + 0.26;
-    const mat = basic(i % 2 ? BONE : accent, 0.2);
-    const hoop = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.008, 4, 96), mat);
-    hoop.rotation.x = Math.PI / 2;
-    hoop.position.y = p.y;
-    system.add(hoop);
-    hoops.push({ mesh: hoop, mat });
-  });
-
-  // Hop beacons
-  const beaconColors = [accent, BONE, accent, BONE, VIOLET, MINT, accent, BONE];
-  const beacons: Array<{
-    mesh: THREE.Mesh;
-    mat: THREE.MeshStandardMaterial;
-    halo: THREE.Sprite;
-    haloMat: THREE.SpriteMaterial;
-    num: THREE.Sprite;
-    numMat: THREE.SpriteMaterial;
-    base: THREE.Vector3;
-  }> = [];
-  const pickables: THREE.Object3D[] = [];
-  hopPos.forEach((p, i) => {
-    const color = beaconColors[i % beaconColors.length];
-    const mat = gloss(color, 0.24, 0.3);
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.145, 24, 18), mat);
-    mesh.position.copy(p);
-    const halo = sprite(glow, color, 0.5, 0.9);
-    halo.position.copy(p);
-    const hit = hitSphere(0.36, i);
-    hit.position.copy(p);
-    const num = numberSprite(i + 1, accent);
-    num.position.copy(p).add(new THREE.Vector3(0, 0.42, 0));
-    system.add(mesh, halo, hit, num);
-    pickables.push(hit);
-    beacons.push({ mesh, mat, halo, haloMat: halo.material as THREE.SpriteMaterial, num, numMat: num.material as THREE.SpriteMaterial, base: p.clone() });
-  });
-
-  const pulse = sprite(glow, BONE, 0.95, 0.42);
-  system.add(pulse);
-
-  root.add(dustCloud(70, 207, accent));
-  studioLights(root, accent);
-
-  let cutAmount = 0;
-  return {
-    root,
-    pickables,
-    update: (time, state) => {
-      system.rotation.y = time * 0.05;
-      const live = Math.max(1, Math.min(HOPS, state.count));
-      const active = Math.max(0, Math.min(live - 1, state.active));
-      beacons.forEach((b, i) => {
-        const isLive = i < live;
-        const isActive = i === active && isLive;
-        const isFocus = i === state.focus;
-        const target = isActive ? 1.95 : isFocus ? 1.5 : isLive ? 1.08 : 0.76;
-        b.mesh.scale.setScalar(target * (1 + Math.sin(time * 1.6 + i) * 0.04));
-        b.mat.emissiveIntensity = (isLive ? (isActive ? 2.4 : 1.1) : 0.25) * (1 - cutAmount * 0.6);
-        b.haloMat.opacity = (isActive ? 0.95 : isLive ? 0.55 : 0.15) * (0.85 + 0.15 * Math.sin(time * 2 + i)) * (1 - cutAmount * 0.5);
-        b.halo.scale.setScalar(0.9 * (isActive ? 1.7 : isLive ? 1 : 0.65));
-        b.numMat.opacity = (isLive ? 0.98 : 0.32) * (1 - cutAmount * 0.55);
-        b.num.scale.setScalar(isActive ? 0.5 : 0.38);
-      });
-      hoops.forEach((hoop, i) => {
-        hoop.mat.opacity = (i < live ? 0.32 : 0.11) * (0.85 + 0.15 * Math.sin(time * 0.9 + i)) * (1 - cutAmount * 0.4);
-      });
-      ribbonMat.opacity = (0.24 + 0.09 * Math.sin(time * 0.8)) * (1 - cutAmount * 0.7);
-      edgeMat.opacity = (0.5 - 0.25 * cutAmount) * (0.9 + 0.1 * Math.sin(time * 1.1));
-      const liveU = Math.min(0.985, active / (HOPS - 1));
-      const u = ((time * 0.2) % 1) * liveU;
-      pulse.position.copy(curve.getPointAt(u));
-      (pulse.material as THREE.SpriteMaterial).opacity = (0.68 + Math.sin(time * 3) * 0.2) * (1 - cutAmount * 0.5);
-      pulse.scale.setScalar(0.42 + Math.sin(time * 3.2) * 0.05);
-      sun.halo.scale.setScalar(0.34 * (7.2 + Math.sin(time * 1.2) * 0.3));
-      sun.inner.scale.setScalar(0.34 * (3.2 + Math.sin(time * 1.8) * 0.14));
-      cutAmount += ((state.cut ? 1 : 0) - cutAmount) * 0.08;
-      hole.group.visible = cutAmount > 0.02;
-      hole.group.scale.setScalar(0.55 + cutAmount * 0.45);
-      hole.disk.rotation.y = time * 0.6;
-      hole.diskShader.uniforms.uTime.value = time;
-      hole.diskMats.forEach((mat, index) => {
-        mat.opacity = (0.28 - index * 0.045) * cutAmount;
-      });
-      (hole.photon.material as THREE.MeshBasicMaterial).opacity = 0.95 * cutAmount;
-      (hole.photonCyan.material as THREE.MeshBasicMaterial).opacity = 0.6 * cutAmount;
-      (hole.lens.material as THREE.MeshBasicMaterial).opacity = 0.5 * cutAmount;
-      (hole.halo.material as THREE.SpriteMaterial).opacity = 0.5 * cutAmount;
-      sun.group.visible = cutAmount < 0.9;
-      sun.group.scale.setScalar(Math.max(0.05, 1 - cutAmount));
-    },
-  };
-}
-
-/* ---- atlas: constellation cage ------------------------------------------ */
-function buildAtlasPlanets(glow: THREE.Texture, accent: number): Built {
-  const root = new THREE.Group();
-  const system = new THREE.Group();
-  root.add(system);
-
-  // Faceted core
-  const core = new THREE.Mesh(
-    new THREE.IcosahedronGeometry(0.9, 1),
-    physical(0x241d52, {
-      roughness: 0.2, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.1,
-      emissive: 0x3a2a9a, emissiveIntensity: 0.55, flatShading: true,
-    }),
-  );
-  system.add(core);
-  const coreEdges = edgeLines(new THREE.IcosahedronGeometry(0.95, 1), accent, 0.55);
-  system.add(coreEdges);
-  const coreRim = rimShell(1.04, 0x8f7dff, 2.3);
-  system.add(coreRim);
-  const coreHalo = sprite(glow, accent, 0.4, 3.6);
-  system.add(coreHalo);
-
-  // Sixteen nodes on a Fibonacci shell
-  const N = 16;
-  const SHELL = 2.32;
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  const pts: THREE.Vector3[] = [];
-  for (let i = 0; i < N; i += 1) {
-    const y = 1 - (i / (N - 1)) * 2;
-    const rr = Math.sqrt(Math.max(0, 1 - y * y));
-    const theta = golden * i;
-    pts.push(new THREE.Vector3(Math.cos(theta) * rr * SHELL, y * SHELL * 0.8, Math.sin(theta) * rr * SHELL));
-  }
-
-  // Nearest-neighbour cage edges
-  const edgeSet = new Set<string>();
-  const pairs: Array<[number, number]> = [];
-  for (let i = 0; i < N; i += 1) {
-    const sorted = pts
-      .map((p, j) => ({ j, d: i === j ? Infinity : p.distanceTo(pts[i]) }))
-      .sort((a, b) => a.d - b.d);
-    for (let k = 0; k < 2; k += 1) {
-      const j = sorted[k].j;
-      const key = i < j ? `${i}-${j}` : `${j}-${i}`;
-      if (!edgeSet.has(key)) {
-        edgeSet.add(key);
-        pairs.push([Math.min(i, j), Math.max(i, j)]);
+      if (pulsar) {
+        pulsar.rotation.y = time * 0.65;
+        pulsar.children.forEach((child, index) => {
+          if (index < 2) return;
+          const mat = (child as THREE.Mesh).material as THREE.MeshBasicMaterial;
+          mat.opacity = 0.12 + Math.abs(Math.sin(time * 0.9 + index)) * 0.16;
+        });
       }
-    }
-  }
-  const edgeMats: THREE.LineBasicMaterial[] = [];
-  pairs.forEach(([i, j]) => {
-    const a = pts[i];
-    const b = pts[j];
-    const mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(SHELL * 1.04);
-    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-    const mat = new THREE.LineBasicMaterial({
-      color: accent, transparent: true, opacity: 0.2,
-      blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    system.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(10)), mat));
-    edgeMats.push(mat);
-  });
-
-  // Pulses travelling along a few cage edges
-  const pulses: Array<{ sprite: THREE.Sprite; curve: THREE.QuadraticBezierCurve3; offset: number; speed: number; mat: THREE.SpriteMaterial }> = [];
-  pairs.forEach(([i, j], index) => {
-    if (index % 3 !== 0) return;
-    const a = pts[i];
-    const b = pts[j];
-    const mid = a.clone().add(b).multiplyScalar(0.5).normalize().multiplyScalar(SHELL * 1.04);
-    const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
-    const sp = sprite(glow, BONE, 0.85, 0.28);
-    system.add(sp);
-    pulses.push({ sprite: sp, curve, offset: (index * 0.13) % 1, speed: 0.16 + (index % 5) * 0.025, mat: sp.material as THREE.SpriteMaterial });
-  });
-
-  // Nodes
-  const palette = [accent, 0x7ce7ff, BONE, MINT, AMBER, 0xff9ecb, 0x7b86c9, 0xd6ecff];
-  const nodes: Array<{
-    mesh: THREE.Mesh;
-    mat: THREE.MeshStandardMaterial;
-    halo: THREE.Sprite;
-    haloMat: THREE.SpriteMaterial;
-    ring: THREE.Mesh;
-    ring2: THREE.Mesh;
-    ringMat: THREE.MeshBasicMaterial;
-    ring2Mat: THREE.MeshBasicMaterial;
-    base: THREE.Vector3;
-  }> = [];
-  const pickables: THREE.Object3D[] = [];
-  pts.forEach((p, i) => {
-    const color = palette[i % palette.length];
-    const mat = gloss(color, 0.22, 0.36);
-    const mesh = new THREE.Mesh(new THREE.OctahedronGeometry(0.155, 0), mat);
-    mesh.position.copy(p);
-    const halo = sprite(glow, color, 0.45, 0.85);
-    halo.position.copy(p);
-    const ringMat = basic(color, 0.8);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.01, 4, 42), ringMat);
-    ring.position.copy(p);
-    ring.visible = false;
-    const ring2Mat = basic(BONE, 0.65);
-    const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.008, 4, 42), ring2Mat);
-    ring2.position.copy(p);
-    ring2.rotation.y = Math.PI / 2;
-    ring2.visible = false;
-    const hit = hitSphere(0.38, i);
-    hit.position.copy(p);
-    system.add(mesh, halo, ring, ring2, hit);
-    pickables.push(hit);
-    nodes.push({ mesh, mat, halo, haloMat: halo.material as THREE.SpriteMaterial, ring, ring2, ringMat, ring2Mat, base: p.clone() });
-  });
-
-  // Armillary tick bands
-  const bandDefs = [
-    { radius: 2.96, tilt: [0.44, 0, 0.22], color: accent, op: 0.24, dir: 1 },
-    { radius: 3.14, tilt: [-0.52, 0, -0.3], color: 0xdfe9ff, op: 0.13, dir: -1 },
-  ];
-  const bandSpinners: Array<{ group: THREE.Group; dir: number }> = [];
-  bandDefs.forEach((def) => {
-    const pivot = new THREE.Group();
-    pivot.rotation.set(def.tilt[0], def.tilt[1], def.tilt[2]);
-    const spinner = new THREE.Group();
-    spinner.add(ringLine(def.radius, def.color, def.op));
-    const tickCount = def.dir > 0 ? 36 : 18;
-    for (let k = 0; k < tickCount; k += 1) {
-      const a = (k / tickCount) * Math.PI * 2;
-      const major = def.dir > 0 && k % 3 === 0;
-      const tick = new THREE.Mesh(
-        new THREE.BoxGeometry(major ? 0.12 : 0.06, 0.012, 0.012),
-        basic(major ? BONE : def.color, major ? 0.45 : 0.28),
-      );
-      tick.position.set(Math.cos(a) * def.radius, 0, Math.sin(a) * def.radius);
-      tick.rotation.y = -a;
-      spinner.add(tick);
-    }
-    pivot.add(spinner);
-    system.add(pivot);
-    bandSpinners.push({ group: spinner, dir: def.dir });
-  });
-
-  root.add(dustCloud(80, 317, accent));
-  studioLights(root, accent, 0x8f7dff);
-
-  return {
-    root,
-    pickables,
-    update: (time, state) => {
-      system.rotation.y = time * 0.07;
-      core.rotation.y = -time * 0.16;
-      core.rotation.x = time * 0.05;
-      coreEdges.rotation.y = core.rotation.y;
-      coreEdges.rotation.x = core.rotation.x;
-      coreHalo.scale.setScalar(3.5 + Math.sin(time * 1.1) * 0.22);
-      const focus = Math.max(0, Math.min(N - 1, state.focus));
-      nodes.forEach((node, i) => {
-        const isFocus = i === focus;
-        const isActive = i === state.active && state.active !== state.focus;
-        node.mesh.rotation.y = time * 0.5 + i;
-        node.mesh.rotation.x = Math.sin(time * 0.5 + i * 0.7) * 0.35;
-        const target = isFocus ? 1.95 : isActive ? 1.4 : 1;
-        node.mesh.scale.setScalar(target * (1 + Math.sin(time * 1.5 + i * 0.8) * 0.05));
-        node.mat.emissiveIntensity = isFocus ? 2.4 : isActive ? 1.6 : 0.7;
-        node.haloMat.opacity = (isFocus ? 0.9 : isActive ? 0.65 : 0.36) * (0.88 + 0.12 * Math.sin(time * 1.8 + i));
-        node.halo.scale.setScalar(0.85 * (isFocus ? 1.9 : 1));
-        node.ring.visible = isFocus;
-        node.ring2.visible = isFocus;
-        if (isFocus) {
-          node.ring.rotation.set(Math.PI / 2 + Math.sin(time * 0.8) * 0.3, time * 0.9, 0);
-          node.ring2.rotation.set(0, Math.PI / 2, time * -0.8);
-          const sc = 1 + Math.sin(time * 2.4) * 0.12;
-          node.ring.scale.setScalar(sc);
-          node.ring2.scale.setScalar(sc);
-          node.ringMat.opacity = 0.85;
-          node.ring2Mat.opacity = 0.6;
-        }
-      });
-      edgeMats.forEach((mat, i) => {
-        mat.opacity = 0.15 + 0.06 * Math.sin(time * 0.8 + i * 0.9);
-      });
-      pulses.forEach((pulse) => {
-        const u = (time * pulse.speed + pulse.offset) % 1;
-        pulse.sprite.position.copy(pulse.curve.getPoint(u));
-        pulse.mat.opacity = 0.25 + Math.sin(u * Math.PI) * 0.6;
-        pulse.sprite.scale.setScalar(0.22 + Math.sin(u * Math.PI) * 0.12);
-      });
-      bandSpinners.forEach((band) => {
-        band.group.rotation.y = time * 0.12 * band.dir;
-      });
-    },
-  };
-}
-
-/* ---- drift: split comparison with drifting shards ----------------------- */
-function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
-  const root = new THREE.Group();
-
-  // Wire floor
-  const floorMat = wire(accent, 0.1);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(6.6, 2.6, 10, 4), floorMat);
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -1.72;
-  root.add(floor);
-
-  const makeBody = (x: number, color: number, flip: boolean) => {
-    const group = new THREE.Group();
-    group.position.set(x, 0.16, 0);
-    const core = new THREE.Mesh(
-      new THREE.IcosahedronGeometry(0.84, 2),
-      physical(0x191f33, {
-        roughness: 0.3, metalness: 0.55, clearcoat: 1, clearcoatRoughness: 0.14,
-        flatShading: true, emissive: color, emissiveIntensity: 0.14,
-      }),
-    );
-    const shell = edgeLines(new THREE.IcosahedronGeometry(0.9, 1), color, 0.4);
-    const rim = rimShell(0.99, color, 2.2);
-    const ringMat = basic(color, 0.5);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.26, 0.012, 6, 110), ringMat);
-    ring.rotation.set(Math.PI / 2 + (flip ? 0.38 : -0.3), flip ? 0.35 : -0.28, 0);
-    const extraMat = basic(BONE, 0.26);
-    const extra = new THREE.Mesh(new THREE.TorusGeometry(1.08, 0.006, 4, 90), extraMat);
-    extra.rotation.set(0.45, flip ? -0.5 : 0.5, 0.28);
-    const halo = sprite(glow, color, 0.24, 3.0);
-    group.add(core, shell, rim, ring, extra, halo);
-    return { group, core, shell, ring, ringMat, extra, extraMat, halo };
-  };
-  const before = makeBody(-1.62, 0x8f9ee8, false);
-  const after = makeBody(1.62, accent, true);
-  root.add(before.group, after.group);
-
-  // Seam nodes
-  const NODE_COUNT = 7;
-  const nodePalette = [accent, BONE, VIOLET];
-  const seamPos: THREE.Vector3[] = [];
-  const nodes: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial; halo: THREE.Sprite; haloMat: THREE.SpriteMaterial }> = [];
-  for (let i = 0; i < NODE_COUNT; i += 1) {
-    const y = 1.3 - i * 0.43;
-    const p = new THREE.Vector3(Math.sin(i * 0.95) * 0.3, y, Math.cos(i * 0.75) * 0.16);
-    seamPos.push(p);
-    const mat = gloss(VIOLET, 0.28, 0.24);
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), mat);
-    mesh.position.copy(p);
-    const halo = sprite(glow, VIOLET, 0.4, 0.8);
-    halo.position.copy(p);
-    root.add(mesh, halo);
-    nodes.push({ mesh, mat, halo, haloMat: halo.material as THREE.SpriteMaterial });
-  }
-  // Curved links from the seam to both bodies
-  const linkMats: THREE.LineBasicMaterial[] = [];
-  seamPos.forEach((p) => {
-    [-1.62, 1.62].forEach((x) => {
-      const target = new THREE.Vector3(x, 0.16, 0);
-      const from = p.clone();
-      const mid = from.clone().add(target).multiplyScalar(0.5);
-      mid.y += (p.y - 0.16) * 0.28;
-      mid.z += 0.34;
-      const curve = new THREE.QuadraticBezierCurve3(from, mid, target);
-      const mat = new THREE.LineBasicMaterial({
-        color: x < 0 ? 0x8f9ee8 : accent, transparent: true, opacity: 0.16,
-        blending: THREE.AdditiveBlending, depthWrite: false,
-      });
-      root.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(16)), mat));
-      linkMats.push(mat);
-    });
-  });
-
-  // Drifting shards in the seam
-  const shardRand = seeded(523);
-  const shards: Array<{ mesh: THREE.Mesh; phase: number; radius: number; y: number; speed: number; spin: number }> = [];
-  for (let i = 0; i < 20; i += 1) {
-    const color = i % 3 === 0 ? BONE : i % 3 === 1 ? accent : 0x8f9ee8;
-    const mesh = new THREE.Mesh(
-      new THREE.TetrahedronGeometry(0.05 + (i % 3) * 0.02, 0),
-      physical(color, { roughness: 0.3, metalness: 0.5, clearcoat: 0.8, emissive: color, emissiveIntensity: 0.25 }),
-    );
-    root.add(mesh);
-    shards.push({
-      mesh,
-      phase: shardRand() * Math.PI * 2,
-      radius: 0.52 + (i % 4) * 0.17,
-      y: -1.2 + shardRand() * 2.5,
-      speed: 0.55 + (i % 4) * 0.16,
-      spin: 0.6 + shardRand() * 0.9,
-    });
-  }
-
-  // Scan ring and pulse travelling up the seam
-  const scanRingMat = basic(WHITE, 0.3);
-  const scanRing = new THREE.Mesh(new THREE.TorusGeometry(0.74, 0.012, 5, 72), scanRingMat);
-  scanRing.rotation.x = Math.PI / 2;
-  root.add(scanRing);
-  const seamPulse = sprite(glow, WHITE, 0.5, 0.85);
-  root.add(seamPulse);
-
-  studioLights(root, accent, 0x8f9ee8);
-
-  return {
-    root,
-    update: (time, state) => {
-      before.core.rotation.y = time * 0.2;
-      before.core.rotation.x = Math.sin(time * 0.3) * 0.14;
-      after.core.rotation.y = -time * 0.17;
-      after.core.rotation.x = Math.sin(time * 0.26 + 1) * 0.14;
-      before.shell.rotation.copy(before.core.rotation);
-      after.shell.rotation.copy(after.core.rotation);
-      before.ring.rotation.z = time * 0.12;
-      after.ring.rotation.z = -time * 0.1;
-      before.extra.rotation.z = -time * 0.08;
-      after.extra.rotation.z = time * 0.09;
-      before.halo.scale.setScalar(2.9 + Math.sin(time * 1.1) * 0.18);
-      after.halo.scale.setScalar(2.9 + Math.sin(time * 1.1 + 1.4) * 0.18);
-      before.ringMat.opacity = 0.4 + Math.sin(time * 0.9) * 0.1;
-      after.ringMat.opacity = 0.42 + Math.sin(time * 0.9 + 1) * 0.1;
-
-      const added = Math.max(0, Math.min(NODE_COUNT, state.count));
-      const removed = Math.max(0, Math.min(NODE_COUNT - added, state.focus));
-      nodes.forEach((node, i) => {
-        const isNew = i < added;
-        const isOld = i >= NODE_COUNT - removed;
-        const color = isNew ? accent : isOld ? BONE : VIOLET;
-        node.mat.color.setHex(color);
-        node.mat.emissive.setHex(color);
-        node.mat.emissiveIntensity = isNew ? 1.9 : isOld ? 1.2 : 0.5;
-        node.haloMat.color.setHex(color);
-        node.haloMat.opacity = isNew ? 0.82 : isOld ? 0.58 : 0.2;
-        node.mesh.scale.setScalar(1 + Math.sin(time * 1.7 + i) * 0.1);
-        node.halo.scale.setScalar(0.8 * (isNew ? 1.35 : isOld ? 1.1 : 0.8));
-      });
-      linkMats.forEach((mat, i) => {
-        mat.opacity = 0.1 + Math.abs(Math.sin(time * 0.8 + i * 0.7)) * 0.1;
-      });
-      shards.forEach((shard) => {
-        const angle = shard.phase + time * shard.speed;
-        const yy = ((shard.y + 1.2 + time * 0.18) % 2.5) - 1.2;
-        shard.mesh.position.set(Math.cos(angle) * shard.radius, yy, Math.sin(angle) * 0.42);
-        shard.mesh.rotation.set(time * shard.spin, angle, time * shard.spin * 0.6);
-        shard.mesh.scale.setScalar(0.85 + Math.sin(angle * 2) * 0.2);
-      });
-      const scanY = -1.4 + ((time * 0.2) % 1) * 2.9;
-      scanRing.position.y = scanY;
-      scanRingMat.opacity = 0.18 + Math.abs(Math.sin(time * 0.5)) * 0.14;
-      const pulseY = -1.35 + ((time * 0.32) % 1) * 2.8;
-      seamPulse.position.set(Math.sin(pulseY * 1.4) * 0.3, pulseY, Math.cos(pulseY * 1.2) * 0.18);
-      (seamPulse.material as THREE.SpriteMaterial).opacity = 0.3 + Math.sin(time * 2) * 0.1;
-      seamPulse.scale.setScalar(0.55 + Math.sin(time * 3) * 0.06);
-      floorMat.opacity = 0.08 + Math.sin(time * 0.7) * 0.025;
-    },
-  };
-}
-
-
-/* ---- prism: beam-splitting command crystal ------------------------------ */
-function buildPrismPlanets(glow: THREE.Texture, accent: number): Built {
-  const root = new THREE.Group();
-  const system = new THREE.Group();
-  system.rotation.set(0.06, -0.18, 0);
-  root.add(system);
-
-  // Crystal
-  const crystal = new THREE.Group();
-  crystal.position.set(-0.1, 0.05, 0);
-  crystal.rotation.set(0.42, 0.2, -0.38);
-  const prismGeo = new THREE.CylinderGeometry(0.62, 0.62, 2.05, 6, 1);
-  const prismMat = new THREE.MeshPhysicalMaterial({
-    color: 0xcfe9ff, metalness: 0.05, roughness: 0.06, transparent: true, opacity: 0.28,
-    clearcoat: 1, clearcoatRoughness: 0.05, iridescence: 1, iridescenceIOR: 1.4,
-    iridescenceThicknessRange: [120, 520], side: THREE.DoubleSide, depthWrite: false,
-    emissive: 0x0e4a66, emissiveIntensity: 0.5, flatShading: true,
-  });
-  const prism = new THREE.Mesh(prismGeo, prismMat);
-  crystal.add(prism);
-  crystal.add(edgeLines(prismGeo, BONE, 0.95));
-  const innerCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), basic(accent, 0.85));
-  crystal.add(innerCrystal);
-  const innerHalo = sprite(glow, accent, 0.55, 1.2);
-  crystal.add(innerHalo);
-  system.add(crystal);
-  const prismHalo = sprite(glow, 0x9fdcff, 0.32, 3.4);
-  prismHalo.position.set(-0.1, 0, 0);
-  system.add(prismHalo);
-
-  // Rune rings turning around the crystal
-  const runeDefs = [
-    { r: 1.24, tube: 0.009, color: accent, op: 0.5, tilt: [1.15, 0, 0.3], speed: 0.16 },
-    { r: 1.54, tube: 0.008, color: BONE, op: 0.4, tilt: [0.62, 0.4, -0.5], speed: -0.12 },
-    { r: 1.84, tube: 0.006, color: VIOLET, op: 0.3, tilt: [1.55, 0, -0.2], speed: 0.09 },
-  ];
-  const runeSpinners: Array<{ group: THREE.Group; speed: number }> = [];
-  runeDefs.forEach((def) => {
-    const pivot = new THREE.Group();
-    pivot.rotation.set(def.tilt[0], def.tilt[1], def.tilt[2]);
-    const spinner = new THREE.Group();
-    const ringMat = basic(def.color, def.op);
-    spinner.add(new THREE.Mesh(new THREE.TorusGeometry(def.r, def.tube, 5, 140), ringMat));
-    const tickMat = basic(def.color, def.op * 0.95);
-    for (let k = 0; k < 12; k += 1) {
-      const a = (k / 12) * Math.PI * 2;
-      const tick = new THREE.Mesh(new THREE.BoxGeometry(0.075, 0.03, 0.012), tickMat);
-      tick.position.set(Math.cos(a) * def.r, Math.sin(a) * def.r, 0);
-      tick.rotation.z = a;
-      spinner.add(tick);
-    }
-    pivot.add(spinner);
-    system.add(pivot);
-    runeSpinners.push({ group: spinner, speed: def.speed });
-  });
-
-  // Incoming light beam
-  const beamY = -0.18;
-  const beamZ = 0.08;
-  const beamCoreMat = basic(0xd6ecff, 0.62);
-  const beamCore = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.026, 3.4, 10), beamCoreMat);
-  beamCore.rotation.z = -Math.PI / 2;
-  beamCore.position.set(-2.0, beamY, beamZ);
-  const beamSoftMat = basic(0x8fc8ff, 0.14);
-  const beamSoft = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.4, 12), beamSoftMat);
-  beamSoft.rotation.z = -Math.PI / 2;
-  beamSoft.position.copy(beamCore.position);
-  system.add(beamCore, beamSoft);
-  const photon = sprite(glow, BONE, 0.9, 0.34);
-  system.add(photon);
-  const entryGlow = sprite(glow, 0xd6ecff, 0.55, 1.1);
-  entryGlow.position.set(-0.32, beamY, beamZ);
-  system.add(entryGlow);
-
-  // Spectral fan: one ray per command verb (scan, sever, check, techniques)
-  const rayPalette = [0xd6ecff, 0xffb26b, 0x9ff0c8, 0xa78bfa];
-  const rayAngles = [-0.5, -0.17, 0.16, 0.49];
-  const RAY_LEN = 2.85;
-  const rayOrigin = new THREE.Vector3(0.3, -0.02, 0.06);
-  const UP = new THREE.Vector3(0, 1, 0);
-  const rays: Array<{
-    angle: number;
-    core: THREE.Mesh;
-    coreMat: THREE.MeshBasicMaterial;
-    soft: THREE.Mesh;
-    softMat: THREE.MeshBasicMaterial;
-    end: THREE.Sprite;
-    endMat: THREE.SpriteMaterial;
-  }> = [];
-  rayAngles.forEach((angle, i) => {
-    const color = rayPalette[i % rayPalette.length];
-    const coreMat = basic(color, 0.5);
-    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.014, RAY_LEN, 8), coreMat);
-    const softMat = basic(color, 0.12);
-    const soft = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.07, RAY_LEN, 10), softMat);
-    const endMat = new THREE.SpriteMaterial({
-      map: glow, color, transparent: true, opacity: 0.4,
-      blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    const end = new THREE.Sprite(endMat);
-    system.add(core, soft, end);
-    rays.push({ angle, core, coreMat, soft, softMat, end, endMat });
-  });
-
-  // Floating glyph shards orbiting the bench
-  const glyphOrbit = new THREE.Group();
-  glyphOrbit.rotation.set(0.46, 0, 0.22);
-  glyphOrbit.add(ringLine(2.25, accent, 0.12));
-  const glyphColors = [accent, BONE, VIOLET, MINT, accent, AMBER, BONE, VIOLET];
-  const glyphs: Array<{ mesh: THREE.Mesh; angle: number; speed: number; y: number }> = [];
-  for (let i = 0; i < 8; i += 1) {
-    const color = glyphColors[i % glyphColors.length];
-    const mesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.075, 0),
-      physical(color, { roughness: 0.25, metalness: 0.5, clearcoat: 0.9, emissive: color, emissiveIntensity: 0.4 }),
-    );
-    glyphOrbit.add(mesh);
-    glyphs.push({ mesh, angle: (i / 8) * Math.PI * 2, speed: 0.16 + (i % 3) * 0.04, y: ((i % 3) - 1) * 0.46 });
-  }
-  system.add(glyphOrbit);
-
-  // Hex workbench outline
-  const hexPts = (radius: number, y: number) => {
-    const pts: THREE.Vector3[] = [];
-    for (let k = 0; k <= 6; k += 1) {
-      const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
-      pts.push(new THREE.Vector3(Math.cos(a) * radius, y, Math.sin(a) * radius));
-    }
-    return pts;
-  };
-  root.add(line(hexPts(2.0, -1.7), accent, 0.2));
-  root.add(line(hexPts(1.42, -1.7), BONE, 0.12));
-
-  // Dust and light
-  root.add(dustCloud(48, 431, accent));
-  studioLights(root, accent, 0x9fdcff);
-  const warm = new THREE.PointLight(0xfff0d8, 12, 20);
-  warm.position.set(0, 2.2, 3);
-  root.add(warm);
-
-  return {
-    root,
-    update: (time, state) => {
-      crystal.rotation.y = 0.2 + time * 0.11;
-      crystal.position.y = 0.05 + Math.sin(time * 0.7) * 0.05;
-      innerCrystal.rotation.y = -time * 0.35;
-      innerCrystal.rotation.x = time * 0.2;
-      innerHalo.scale.setScalar(1.1 + Math.sin(time * 1.8) * 0.14);
-      prismHalo.scale.setScalar(3.3 + Math.sin(time * 1.1) * 0.2);
-      prismMat.opacity = 0.24 + Math.sin(time * 0.8) * 0.04;
-      runeSpinners.forEach((item, i) => {
-        item.group.rotation.z = time * item.speed + i * 0.4;
-      });
-      const phase = (time * 0.55) % 1;
-      photon.position.set(-3.7 + phase * 3.4, beamY, beamZ);
-      (photon.material as THREE.SpriteMaterial).opacity = 0.5 + Math.sin(phase * Math.PI) * 0.4;
-      photon.scale.setScalar(0.3 + Math.sin(phase * Math.PI) * 0.1);
-      beamCoreMat.opacity = 0.55 + Math.sin(time * 1.3) * 0.1;
-      beamSoftMat.opacity = 0.11 + Math.sin(time * 0.9) * 0.03;
-      entryGlow.scale.setScalar(1.05 + Math.sin(time * 2) * 0.14);
-      const focus = Math.max(0, Math.min(rays.length - 1, state.focus));
-      rays.forEach((ray, i) => {
-        const isFocus = i === focus;
-        const a = ray.angle + Math.sin(time * 0.8 + i * 1.2) * 0.015;
-        const dir = new THREE.Vector3(Math.cos(a), Math.sin(a), 0);
-        const quat = new THREE.Quaternion().setFromUnitVectors(UP, dir);
-        const thick = isFocus ? 2.15 : 1;
-        for (const part of [ray.core, ray.soft] as THREE.Mesh[]) {
-          part.quaternion.copy(quat);
-          part.position.copy(rayOrigin).addScaledVector(dir, RAY_LEN / 2);
-          part.scale.set(thick, 1, thick);
-        }
-        ray.end.position.copy(rayOrigin).addScaledVector(dir, RAY_LEN + 0.04);
-        const pulse = 0.85 + Math.sin(time * 2.2 + i) * 0.15;
-        ray.coreMat.opacity = isFocus ? 0.95 : 0.28;
-        ray.softMat.opacity = isFocus ? 0.26 : 0.07;
-        ray.endMat.opacity = (isFocus ? 0.9 : 0.26) * pulse;
-        ray.end.scale.setScalar((isFocus ? 1.1 : 0.55) * (0.9 + 0.12 * Math.sin(time * 2.4 + i)));
-      });
-      glyphs.forEach((glyph, i) => {
-        const a = glyph.angle + time * glyph.speed;
-        glyph.mesh.position.set(Math.cos(a) * 2.25, glyph.y + Math.sin(time * 0.9 + i) * 0.08, Math.sin(a) * 2.25);
-        glyph.mesh.rotation.set(time * 0.6 + i, a, time * 0.4);
-        glyph.mesh.scale.setScalar(1 + Math.sin(time * 1.7 + i) * 0.12);
-      });
-      glyphOrbit.rotation.y = time * 0.02;
-    },
-  };
-}
-
-/* ---- bloom: phyllotaxis bloom ------------------------------------------- */
-function buildBloomPlanets(glow: THREE.Texture, dust: THREE.Texture, accent: number): Built {
-  const root = new THREE.Group();
-  const system = new THREE.Group();
-  system.rotation.x = 0.3;
-  root.add(system);
-
-  // Stem and calyx
-  const stemMat = physical(0x23413b, { roughness: 0.45, metalness: 0.35, clearcoat: 0.5, emissive: 0x0b2a24, emissiveIntensity: 0.6 });
-  const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.055, 1.55, 12), stemMat);
-  stem.position.y = -0.92;
-  const calyx = new THREE.Mesh(new THREE.SphereGeometry(0.2, 18, 12), stemMat);
-  calyx.scale.set(1, 0.55, 1);
-  calyx.position.y = -0.2;
-  system.add(stem, calyx);
-
-  // Petals in golden-angle phyllotaxis
-  const COUNT = 18;
-  const golden = Math.PI * (3 - Math.sqrt(5));
-  const palette = [0x3fe0b0, 0x3fb4ff, 0x8a6bff, 0xff5fa8, 0xff9440, 0xffd489].map((hex) => new THREE.Color(hex));
-  const petalGeo = new THREE.SphereGeometry(0.32, 18, 12);
-  const petals: Array<{
-    mesh: THREE.Mesh;
-    mat: THREE.MeshStandardMaterial;
-    base: THREE.Vector3;
-    baseScale: THREE.Vector3;
-    color: THREE.Color;
-    r: number;
-    theta: number;
-  }> = [];
-  const pickables: THREE.Object3D[] = [];
-  for (let i = 0; i < COUNT; i += 1) {
-    const theta = i * golden;
-    const r = 0.42 + 1.95 * Math.sqrt(i / (COUNT - 1));
-    const y = 0.72 * (1 - Math.pow(r / 2.55, 2)) - 0.15;
-    const color = palette[i % palette.length].clone().lerp(new THREE.Color(accent), 0.08);
-    const mat = new THREE.MeshStandardMaterial({
-      color, roughness: 0.34, metalness: 0.42,
-      emissive: color.clone().multiplyScalar(0.18), emissiveIntensity: 1,
-    });
-    const mesh = new THREE.Mesh(petalGeo, mat);
-    const size = 0.7 + 0.5 * (i / (COUNT - 1));
-    mesh.scale.set(size, 0.36 * size, 1.7 * size);
-    mesh.position.set(Math.cos(theta) * r, y + 0.1, Math.sin(theta) * r);
-    mesh.rotation.order = "YXZ";
-    mesh.rotation.y = Math.PI / 2 - theta;
-    mesh.rotation.x = -0.62 + 0.62 * (r / 2.4);
-    mesh.userData.index = i;
-    system.add(mesh);
-    pickables.push(mesh);
-    petals.push({ mesh, mat, base: mesh.position.clone(), baseScale: mesh.scale.clone(), color, r, theta });
-  }
-
-  // Seed head
-  const center = new THREE.Mesh(
-    new THREE.SphereGeometry(0.26, 24, 18),
-    physical(0xffe8bd, {
-      roughness: 0.25, metalness: 0.3, clearcoat: 1, emissive: 0xffc978, emissiveIntensity: 1.5,
-    }),
-  );
-  center.position.y = 0.24;
-  const centerHalo = sprite(glow, 0xfff0cf, 0.7, 1.9);
-  centerHalo.position.y = 0.26;
-  system.add(center, centerHalo);
-  for (let k = 0; k < 12; k += 1) {
-    const a = (k / 12) * Math.PI * 2;
-    const stamen = new THREE.Mesh(
-      new THREE.SphereGeometry(0.036, 10, 8),
-      basic(k % 2 ? BONE : accent, 0.95),
-    );
-    stamen.position.set(Math.cos(a) * 0.36, 0.3 + Math.sin(k * 1.7) * 0.04, Math.sin(a) * 0.36);
-    system.add(stamen);
-  }
-
-  // Focus marker under the selected petal
-  const focusRingMat = basic(BONE, 0.9);
-  const focusRing = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.012, 6, 56), focusRingMat);
-  focusRing.rotation.x = -Math.PI / 2;
-  system.add(focusRing);
-
-  // Ground rings
-  root.add(ringLine(1.35, accent, 0.16, -1.58));
-  root.add(ringLine(1.95, BONE, 0.1, -1.58));
-
-  // Pollen drifting up from the bloom
-  const POLLEN = 48;
-  const pollenGeo = new THREE.BufferGeometry();
-  const pollenPos = new Float32Array(POLLEN * 3);
-  const pollenRand = seeded(881);
-  const pollenSeed: Array<{ x: number; z: number; y: number; speed: number; amp: number }> = [];
-  for (let i = 0; i < POLLEN; i += 1) {
-    pollenSeed.push({
-      x: (pollenRand() * 2 - 1) * 2.6,
-      z: (pollenRand() * 2 - 1) * 2.0,
-      y: pollenRand() * 2.4 - 0.6,
-      speed: 0.1 + pollenRand() * 0.16,
-      amp: 0.1 + pollenRand() * 0.2,
-    });
-  }
-  pollenGeo.setAttribute("position", new THREE.BufferAttribute(pollenPos, 3));
-  const pollenMat = new THREE.PointsMaterial({
-    color: 0xffefcf, size: 0.11, map: dust, transparent: true, opacity: 0.65,
-    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
-  });
-  const pollen = new THREE.Points(pollenGeo, pollenMat);
-  pollen.frustumCulled = false;
-  root.add(pollen);
-
-  root.add(dustCloud(46, 577, accent, 3.4, 3.0));
-  studioLights(root, accent, 0x8f7dff);
-  const warmLight = new THREE.PointLight(0xffd9a0, 14, 16);
-  warmLight.position.set(0, 2.2, 2.6);
-  root.add(warmLight);
-
-  return {
-    root,
-    pickables,
-    update: (time, state) => {
-      system.rotation.y = time * 0.055;
-      const focus = Math.max(0, Math.min(COUNT - 1, state.focus));
-      petals.forEach((petal, i) => {
-        const isFocus = i === focus;
-        const breathe = 1 + Math.sin(time * 1.3 + i * 0.7) * 0.025;
-        const lift = isFocus ? 1.16 : 1;
-        petal.mesh.scale.set(
-          petal.baseScale.x * lift * breathe,
-          petal.baseScale.y * lift * breathe,
-          petal.baseScale.z * lift * breathe,
+      bodies.forEach((body, index) => {
+        const active = index === state.active;
+        const focus = index === state.focus;
+        body.mesh.scale.setScalar(active ? 2.1 : focus ? 1.55 : 1);
+        body.halo.scale.setScalar(
+          body.base * (active ? 11 : focus ? 8 : 6) * (0.92 + Math.sin(time * 1.6 + index) * 0.08),
         );
-        petal.mesh.position.y = petal.base.y + (isFocus ? 0.14 + Math.sin(time * 1.8) * 0.03 : 0);
-        petal.mat.emissiveIntensity = isFocus ? 1.6 : 0.5 + Math.sin(time * 1.1 + i) * 0.1;
-        if (isFocus) {
-          petal.mat.emissive.copy(petal.color).lerp(new THREE.Color(BONE), 0.25);
-        } else {
-          petal.mat.emissive.copy(petal.color).multiplyScalar(0.18);
+        body.mat.emissiveIntensity = active ? 2.2 : focus ? 1.6 : 0.7;
+        (body.halo.material as THREE.SpriteMaterial).opacity = active ? 0.85 : focus ? 0.6 : 0.34;
+      });
+      selectors.forEach((selector, index) => {
+        const active = index === state.active;
+        const focus = index === state.focus;
+        selector.visible = active || focus;
+        if (selector.visible) {
+          selector.scale.setScalar(1 + Math.sin(time * 2.2) * 0.16);
+          const mat = selector.material as THREE.MeshBasicMaterial;
+          mat.color.setHex(active ? BONE : accent);
+          mat.opacity = active ? 0.95 : 0.6;
         }
       });
-      const focused = petals[focus];
-      const outX = Math.cos(focused.theta);
-      const outZ = Math.sin(focused.theta);
-      focusRing.position.set(
-        focused.base.x + outX * 0.34,
-        focused.base.y + 0.02,
-        focused.base.z + outZ * 0.34,
-      );
-      focusRing.scale.setScalar(1 + Math.sin(time * 2.2) * 0.1);
-      focusRingMat.opacity = 0.55 + Math.sin(time * 2.2) * 0.25;
-      center.rotation.y = time * 0.3;
-      centerHalo.scale.setScalar(1.8 + Math.sin(time * 1.4) * 0.2);
-      const posAttr = pollenGeo.getAttribute("position") as THREE.BufferAttribute;
-      pollenSeed.forEach((seed, i) => {
-        const yy = ((seed.y + 0.6 + time * seed.speed) % 2.6) - 0.6;
-        pollenPos[i * 3] = seed.x + Math.sin(time * 0.5 + i) * seed.amp;
-        pollenPos[i * 3 + 1] = yy;
-        pollenPos[i * 3 + 2] = seed.z + Math.cos(time * 0.4 + i * 1.3) * seed.amp;
+      numbers.forEach((badge, index) => {
+        badge.scale.setScalar(index === state.active ? 0.5 : 0.38);
+        (badge.material as THREE.SpriteMaterial).opacity = 0.95;
       });
-      posAttr.needsUpdate = true;
-      pollenMat.opacity = 0.5 + Math.sin(time * 0.9) * 0.12;
-    },
-  };
-}
-
-/* ---- stack: layered architecture slabs ---------------------------------- */
-function buildStackPlanets(glow: THREE.Texture, accent: number): Built {
-  const root = new THREE.Group();
-  const system = new THREE.Group();
-  system.rotation.y = -0.3;
-  root.add(system);
-
-  const LAYERS = 5;
-  const slabPalette = [accent, BONE, 0x7b86c9, accent, BONE];
-  const slabs: Array<{
-    group: THREE.Group;
-    baseY: number;
-    edgeMat: THREE.LineBasicMaterial;
-    rimMat: THREE.MeshBasicMaterial;
-    markMat: THREE.SpriteMaterial;
-    mark: THREE.Sprite;
-    etchMat: THREE.MeshBasicMaterial;
-  }> = [];
-  for (let i = 0; i < LAYERS; i += 1) {
-    const y = -1.32 + i * 0.66;
-    const radius = 1.24 - Math.abs(i - 2) * 0.1;
-    const color = slabPalette[i % slabPalette.length];
-    const group = new THREE.Group();
-    group.position.y = y;
-    const slabGeo = new THREE.CylinderGeometry(radius, radius, 0.085, 6, 1);
-    const slabMat = new THREE.MeshStandardMaterial({
-      color: 0x1a2234, roughness: 0.28, metalness: 0.72,
-      emissive: new THREE.Color(color).multiplyScalar(0.14),
-      emissiveIntensity: 0.9, flatShading: true,
-    });
-    const slab = new THREE.Mesh(slabGeo, slabMat);
-    group.add(slab);
-    const edgeMat = new THREE.LineBasicMaterial({
-      color, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    group.add(new THREE.LineSegments(new THREE.EdgesGeometry(slabGeo), edgeMat));
-    const rimMat = basic(color, 0.55);
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.985, 0.012, 6, 96), rimMat);
-    rim.rotation.x = Math.PI / 2;
-    rim.position.y = 0.05;
-    group.add(rim);
-    const etchMat = basic(color, 0.32);
-    const etch = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.55, 0.007, 4, 64), etchMat);
-    etch.rotation.x = Math.PI / 2;
-    etch.position.y = 0.048;
-    group.add(etch);
-    const markMat = new THREE.SpriteMaterial({
-      map: glow, color, transparent: true, opacity: 0.75,
-      blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    const mark = new THREE.Sprite(markMat);
-    mark.position.set(radius + 0.14, 0.1, 0);
-    mark.scale.setScalar(0.55);
-    group.add(mark);
-    // corner rivets
-    for (let k = 0; k < 6; k += 1) {
-      const a = (k / 6) * Math.PI * 2;
-      const rivet = new THREE.Mesh(new THREE.OctahedronGeometry(0.045, 0), basic(color, 0.75));
-      rivet.position.set(Math.cos(a) * radius * 0.82, 0.06, Math.sin(a) * radius * 0.82);
-      group.add(rivet);
-    }
-    system.add(group);
-    slabs.push({ group, baseY: y, edgeMat, rimMat, markMat, mark, etchMat });
-  }
-
-  // Vertical guide pillars at the hex corners
-  const pillarMat = new THREE.LineBasicMaterial({
-    color: BONE, transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending, depthWrite: false,
-  });
-  for (let k = 0; k < 6; k += 1) {
-    const a = (k / 6) * Math.PI * 2 + Math.PI / 6;
-    const pts = [
-      new THREE.Vector3(Math.cos(a) * 1.14, -1.52, Math.sin(a) * 1.14),
-      new THREE.Vector3(Math.cos(a) * 1.14, 1.52, Math.sin(a) * 1.14),
-    ];
-    system.add(line(pts, BONE, 0.2));
-  }
-
-  // Central beam and tip
-  const beamMat = basic(accent, 0.3);
-  const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 4.0, 12, 1, true), beamMat);
-  const beamCoreMat = basic(0xfff4e0, 0.55);
-  const beamCore = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 4.0, 8, 1, true), beamCoreMat);
-  system.add(beam, beamCore);
-  const tip = sprite(glow, BONE, 0.85, 0.72);
-  tip.position.y = 2.0;
-  system.add(tip);
-
-  // Twin helix around the spine
-  const helices: THREE.Line[] = [];
-  for (let h = 0; h < 2; h += 1) {
-    const pts: THREE.Vector3[] = [];
-    for (let j = 0; j <= 84; j += 1) {
-      const u = j / 84;
-      const a = u * Math.PI * 2 * 2.2 + h * Math.PI;
-      const rad = 0.4 + 0.1 * Math.sin(u * Math.PI * 2);
-      pts.push(new THREE.Vector3(Math.cos(a) * rad, -1.7 + u * 3.4, Math.sin(a) * rad));
-    }
-    const mat = new THREE.LineBasicMaterial({
-      color: h ? accent : BONE, transparent: true, opacity: 0.26,
-      blending: THREE.AdditiveBlending, depthWrite: false,
-    });
-    const ln = line(pts, h ? accent : BONE, 0.26);
-    ln.material = mat;
-    system.add(ln);
-    helices.push(ln);
-  }
-
-  // Blueprint base rings with ticks
-  root.add(ringLine(1.62, accent, 0.26, -1.72));
-  root.add(ringLine(1.98, BONE, 0.13, -1.72));
-  const baseTicks = new THREE.Group();
-  for (let k = 0; k < 24; k += 1) {
-    const a = (k / 24) * Math.PI * 2;
-    const major = k % 6 === 0;
-    const tick = new THREE.Mesh(
-      new THREE.BoxGeometry(major ? 0.032 : 0.012, 0.01, major ? 0.18 : 0.09),
-      basic(major ? accent : BONE, major ? 0.5 : 0.25),
-    );
-    tick.position.set(Math.cos(a) * 1.8, 0, Math.sin(a) * 1.8);
-    tick.rotation.y = -a;
-    baseTicks.add(tick);
-  }
-  baseTicks.position.y = -1.72;
-  root.add(baseTicks);
-
-  // Data motes rising along the beam
-  const motes: Array<{ mesh: THREE.Mesh; y: number; speed: number; angle: number; rad: number }> = [];
-  for (let i = 0; i < 22; i += 1) {
-    const mesh = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.034, 0),
-      basic(i % 2 ? accent : BONE, 0.75),
-    );
-    root.add(mesh);
-    motes.push({
-      mesh,
-      y: -1.7 + ((i * 53) % 100) / 100 * 3.4,
-      speed: 0.24 + (i % 4) * 0.08,
-      angle: i * 2.4,
-      rad: 0.55 + (i % 5) * 0.16,
-    });
-  }
-
-  root.add(dustCloud(50, 649, accent));
-  studioLights(root, accent, 0xffb26b);
-
-  return {
-    root,
-    update: (time, state) => {
-      system.rotation.y = -0.3 + Math.sin(time * 0.2) * 0.12;
-      slabs.forEach((slab, i) => {
-        slab.group.rotation.y = i * 0.42 + time * (i % 2 ? -0.07 : 0.07);
-        slab.group.position.y = slab.baseY + Math.sin(time * 0.8 + i * 0.9) * 0.05;
-        slab.edgeMat.opacity = 0.55 + Math.sin(time * 1.1 + i) * 0.2;
-        slab.rimMat.opacity = 0.42 + Math.sin(time * 1.3 + i * 0.7) * 0.16;
-        slab.etchMat.opacity = 0.24 + Math.sin(time * 0.9 + i) * 0.1;
-        slab.markMat.opacity = 0.55 + Math.sin(time * 1.8 + i * 1.1) * 0.24;
-        slab.mark.scale.setScalar(0.5 + Math.sin(time * 1.6 + i) * 0.07);
-      });
-      beamMat.opacity = 0.24 + Math.sin(time * 1.2) * 0.08;
-      beamCoreMat.opacity = 0.45 + Math.sin(time * 1.6) * 0.12;
-      tip.scale.setScalar(0.68 + Math.sin(time * 1.9) * 0.1);
-      helices.forEach((helix, i) => {
-        helix.rotation.y = time * (i === 0 ? 0.24 : -0.24);
-      });
-      baseTicks.rotation.y = time * 0.08;
-      motes.forEach((mote, i) => {
-        const yy = ((mote.y + 1.7 + time * mote.speed) % 3.4) - 1.7;
-        const a = mote.angle + yy * 1.2;
-        mote.mesh.position.set(Math.cos(a) * mote.rad, yy, Math.sin(a) * mote.rad);
-        mote.mesh.rotation.set(time * 0.6 + i, a, time * 0.4);
-        (mote.mesh.material as THREE.MeshBasicMaterial).opacity = 0.45 + Math.sin(time * 1.4 + i) * 0.22;
-      });
-      if (state.motion === false) {
-        helices.forEach((helix) => { helix.rotation.y = 0.4; });
+      if (sweep) sweep.rotation.z = -time * 0.5;
+      if (routeCurve && routePulse) {
+        const pulse = routeCurve.getPointAt((time * 0.055) % 1);
+        routePulse.position.copy(pulse);
+        (routePulse.material as THREE.SpriteMaterial).opacity = 0.55 + Math.sin(time * 2.4) * 0.2;
+        routePulse.scale.setScalar(0.34 + Math.sin(time * 3) * 0.04);
+      }
+      if (beam) {
+        (beam.material as THREE.MeshBasicMaterial).opacity = 0.18 + Math.sin(time * 1.3) * 0.08;
+      }
+      if (hole) {
+        cutAmount += ((state.cut ? 1 : 0) - cutAmount) * 0.08;
+        hole.group.visible = cutAmount > 0.02;
+        hole.group.scale.setScalar(0.55 + cutAmount * 0.45);
+        hole.disk.rotation.y = time * 0.6;
+        hole.diskShader.uniforms.uTime.value = time;
+        hole.diskMats.forEach((mat, index) => {
+          mat.opacity = (0.28 - index * 0.045) * cutAmount;
+        });
+        (hole.photon.material as THREE.MeshBasicMaterial).opacity = 0.95 * cutAmount;
+        (hole.photonCyan.material as THREE.MeshBasicMaterial).opacity = 0.6 * cutAmount;
+        (hole.lens.material as THREE.MeshBasicMaterial).opacity = 0.5 * cutAmount;
+        (hole.halo.material as THREE.SpriteMaterial).opacity = 0.5 * cutAmount;
+        if (sun) {
+          sun.group.visible = cutAmount < 0.9;
+          sun.group.scale.setScalar(Math.max(0.05, 1 - cutAmount));
+        }
+        bodies.forEach((body) => {
+          body.mat.emissiveIntensity *= 1 - cutAmount * 0.55;
+        });
+        numbers.forEach((badge) => {
+          (badge.material as THREE.SpriteMaterial).opacity = 0.9 * (1 - cutAmount * 0.75);
+        });
       }
     },
   };
 }
 
-/* ---- horizon (wire): GT-style wire hole ---------------------------------- */
 function buildHorizon(glow: THREE.Texture, mode: FigureMode, accent: number): Built {
   const root = new THREE.Group();
   root.rotation.x = 0.16;
@@ -3348,76 +2199,97 @@ function buildHorizon(glow: THREE.Texture, mode: FigureMode, accent: number): Bu
   };
 }
 
-/* ---- horizon: black hole with infall stream ----------------------------- */
-function buildHorizonPlanets(glow: THREE.Texture, accent: number): Built {
+function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
   const root = new THREE.Group();
+  root.rotation.x = 0.12;
 
-  const hole = holeBody(1.05, glow, accent);
-  root.add(hole.group);
+  const baseMat = wire(accent, 0.16);
+  const base = new THREE.Mesh(new THREE.PlaneGeometry(4.8, 2.0, 6, 4), baseMat);
+  base.rotation.x = -Math.PI / 2;
+  base.position.y = -1.95;
+  root.add(base);
 
-  const ring = ringLine(2.5, accent, 0.2);
-  root.add(ring);
-  const outerRing = ringLine(3.05, BONE, 0.1);
-  outerRing.rotation.set(0.2, 0, 0.1);
-  root.add(outerRing);
-
-  const moonOrbit = new THREE.Group();
-  const moon = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 18), gloss(BONE, 0.3, 0.2));
-  moon.position.set(2.5, 0, 0);
-  const moonHalo = sprite(glow, BONE, 0.42, 0.9);
-  moonHalo.position.copy(moon.position);
-  moonOrbit.add(moon, moonHalo);
-  moonOrbit.rotation.x = 0.06;
-  root.add(moonOrbit);
-
-  // Infalling particle stream
-  const STREAM = 64;
-  const streamPos = new Float32Array(STREAM * 3);
-  const streamGeo = new THREE.BufferGeometry();
-  streamGeo.setAttribute("position", new THREE.BufferAttribute(streamPos, 3));
-  const streamMat = new THREE.PointsMaterial({
-    color: 0xffd9a8, size: 0.075, map: glow, transparent: true, opacity: 0.85,
-    blending: THREE.AdditiveBlending, depthWrite: false, sizeAttenuation: true,
+  const planets = [-1.45, 1.45].map((x) => {
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.92, 64, 48), gloss(0x2a3247, 0.38, 0.2));
+    mesh.position.set(x, 0.2, 0);
+    const shell = rimShell(0.94, accent);
+    shell.position.copy(mesh.position);
+    const ring = ringLine(1.32, accent, 0.3, 0.2);
+    ring.position.x = x;
+    const halo = sprite(glow, accent, 0.22, 3.2);
+    halo.position.copy(mesh.position);
+    root.add(mesh, shell, ring, halo);
+    return mesh;
   });
-  const stream = new THREE.Points(streamGeo, streamMat);
-  stream.frustumCulled = false;
-  root.add(stream);
 
-  root.add(dustCloud(48, 733, accent));
-  const key = new THREE.DirectionalLight(0xe6efff, 3.2);
-  key.position.set(-5, 6, 8);
-  root.add(key, new THREE.AmbientLight(0x223055, 0.45));
+  const mats: THREE.MeshStandardMaterial[] = [];
+  const nodes: THREE.Mesh[] = [];
+  const halos: THREE.Sprite[] = [];
+  const points: THREE.Vector3[] = [];
+  for (let i = 0; i < 7; i += 1) {
+    const pos = new THREE.Vector3(0, 1.3 - i * 0.43, 0);
+    points.push(pos);
+    const color = i < 3 ? accent : BONE;
+    const mat = gloss(color, 0.3, 0.2);
+    const node = new THREE.Mesh(new THREE.SphereGeometry(0.13, 24, 18), mat);
+    node.position.copy(pos);
+    const halo = sprite(glow, color, 0.5, 0.9);
+    halo.position.copy(pos);
+    root.add(node, halo);
+    nodes.push(node);
+    mats.push(mat);
+    halos.push(halo);
+  }
+  const links: THREE.Line[] = [];
+  points.forEach((pos) => {
+    planets.forEach((planet) => {
+      const link = line([pos.clone(), planet.position.clone()], accent, 0.16);
+      root.add(link);
+      links.push(link);
+    });
+  });
+
+  const scanMat = basic(WHITE, 0.3);
+  const scan = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 0.015), scanMat);
+  root.add(scan);
+  const pulse = sprite(glow, WHITE, 0.5, 0.85);
+  root.add(pulse);
+
+  const key = new THREE.DirectionalLight(0xe6efff, 2.6);
+  key.position.set(-4, 5, 6);
+  const fill = new THREE.PointLight(accent, 18, 26);
+  fill.position.set(4, -2, 6);
+  root.add(key, fill, new THREE.AmbientLight(0x223055, 0.45));
 
   return {
     root,
     update: (time, state) => {
-      hole.disk.rotation.y = time * 0.7;
-      hole.diskShader.uniforms.uTime.value = time;
-      hole.diskMats.forEach((mat, index) => {
-        mat.opacity = (0.28 - index * 0.045) * (0.9 + Math.sin(time * 0.8 + index) * 0.1);
+      planets.forEach((planet, index) => {
+        planet.rotation.y = time * (index === 0 ? 0.2 : -0.16);
       });
-      (hole.halo.material as THREE.SpriteMaterial).opacity = 0.4 + Math.sin(time * 0.9) * 0.05;
-      (hole.photonCyan.material as THREE.MeshBasicMaterial).opacity = 0.5 + Math.sin(time * 1.2) * 0.12;
-      (hole.lens.material as THREE.MeshBasicMaterial).opacity = 0.45 + Math.sin(time * 0.7) * 0.08;
-      moonOrbit.rotation.y = time * 0.14;
-      (moonHalo.material as THREE.SpriteMaterial).opacity = 0.3 + Math.sin(time * 1.6) * 0.08;
-      (ring.material as THREE.LineBasicMaterial).opacity = 0.16 + Math.sin(time * 0.7) * 0.04;
-      (outerRing.material as THREE.LineBasicMaterial).opacity = 0.08 + Math.sin(time * 0.5 + 1) * 0.03;
-      const attr = streamGeo.getAttribute("position") as THREE.BufferAttribute;
-      for (let i = 0; i < STREAM; i += 1) {
-        const phase = (time * 0.17 + i / STREAM) % 1;
-        const radius = 1.32 + (3.55 - 1.32) * phase;
-        const angle = i * 2.39996 + phase * 5.4 + Math.sin(i * 1.7) * 0.4;
-        const y = Math.sin(phase * Math.PI) * 0.42 * Math.cos(i * 1.3) + 0.12 * Math.sin(phase * 7 + i);
-        streamPos[i * 3] = Math.cos(angle) * radius;
-        streamPos[i * 3 + 1] = y - 0.04;
-        streamPos[i * 3 + 2] = Math.sin(angle) * radius;
-      }
-      attr.needsUpdate = true;
-      streamMat.opacity = 0.7 + Math.sin(time * 1.3) * 0.15;
-      if (state.motion === false) {
-        moonOrbit.rotation.y = 0.8;
-      }
+      const added = Math.max(0, Math.min(7, state.count));
+      const removed = Math.max(0, Math.min(7 - added, state.focus));
+      nodes.forEach((node, index) => {
+        const isNew = index < added;
+        const isOld = index >= 7 - removed;
+        const mat = mats[index];
+        mat.color.setHex(isNew ? accent : isOld ? BONE : VIOLET);
+        mat.emissive.setHex(isNew ? accent : isOld ? BONE : VIOLET);
+        mat.emissiveIntensity = isNew ? 1.8 : isOld ? 1.2 : 0.5;
+        node.scale.setScalar(1 + Math.sin(time * 1.7 + index) * 0.1);
+        (halos[index].material as THREE.SpriteMaterial).opacity = isNew ? 0.8 : isOld ? 0.55 : 0.18;
+      });
+      links.forEach((link, index) => {
+        (link.material as THREE.LineBasicMaterial).opacity = 0.1 + Math.abs(Math.sin(time * 0.8 + index)) * 0.08;
+      });
+      const scanY = -1.9 + ((time * 0.2) % 1) * 3.8;
+      scan.position.y = scanY;
+      scanMat.opacity = 0.18 + Math.abs(Math.sin(time * 0.5)) * 0.14;
+      const pulseY = -1.85 + ((time * 0.32) % 1) * 3.7;
+      pulse.position.set(0, pulseY, 0);
+      (pulse.material as THREE.SpriteMaterial).opacity = 0.3 + Math.sin(time * 2) * 0.1;
+      pulse.scale.setScalar(0.55 + Math.sin(time * 3) * 0.06);
+      baseMat.opacity = 0.1 + Math.sin(time * 0.7) * 0.03;
     },
   };
 }
@@ -3882,7 +2754,7 @@ export function Figure3D({
     renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.16;
+    renderer.toneMappingExposure = 1.04;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x05070c);
@@ -3895,15 +2767,11 @@ export function Figure3D({
     const composer = new EffectComposer(renderer);
     composer.setPixelRatio(Math.min(1.2, window.devicePixelRatio || 1));
     composer.addPass(new RenderPass(scene, camera));
-    const PLANET_BLOOM: Record<FigureVariant, number> = {
-      orb: 0.44, dish: 0.4, ascent: 0.5, atlas: 0.42, drift: 0.4,
-      prism: 0.46, bloom: 0.28, stack: 0.4, horizon: 0.46,
-    };
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(1, 1),
-      mode === "planets" ? PLANET_BLOOM[variant] : variant === "ascent" ? 0.26 : variant === "atlas" ? 0.34 : 0.36,
-      0.55,
-      mode === "planets" && variant === "bloom" ? 0.5 : 0.24,
+      mode === "planets" ? (variant === "ascent" ? 0.36 : variant === "atlas" ? 0.3 : 0.32) : variant === "ascent" ? 0.26 : variant === "atlas" ? 0.34 : 0.36,
+      0.5,
+      mode === "planets" ? 0.62 : 0.24,
     );
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
@@ -3914,15 +2782,9 @@ export function Figure3D({
     const accent = VARIANT_ACCENT[variant];
     let built: Built;
     if (mode === "planets") {
-      if (variant === "orb") built = buildFleetGlobe(glow, accent);
-      else if (variant === "dish") built = buildSurveyDish(glow, accent);
-      else if (variant === "ascent") built = buildAscentPlanets(glow, accent);
-      else if (variant === "atlas") built = buildAtlasPlanets(glow, accent);
-      else if (variant === "drift") built = buildDriftPlanets(glow, accent);
-      else if (variant === "prism") built = buildPrismPlanets(glow, accent);
-      else if (variant === "bloom") built = buildBloomPlanets(glow, dust, accent);
-      else if (variant === "stack") built = buildStackPlanets(glow, accent);
-      else built = buildHorizonPlanets(glow, accent);
+      if (variant === "drift") built = buildDriftPlanets(glow, accent);
+      else if (variant === "horizon") built = buildHorizon(glow, "planets", accent);
+      else built = buildOrrery(variant, glow, accent);
     } else if (variant === "horizon") built = buildHorizon(glow, "wireframe", accent);
     else if (variant === "orb") built = buildOrb(glow, star, accent);
     else if (variant === "dish") built = buildDish(glow, accent);

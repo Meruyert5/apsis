@@ -131,137 +131,13 @@ a { color: inherit; }
   100% { transform: translate3d(2%, 2%, 0) scale(1.08); }
 }
 
-/* ---------------------------------------------------------------- figure */
-.figure-panel {
-  min-height: 408px;
-}
-.figure-head { min-height: 50px; }
-.figure-head > div { min-width: 0; }
-.figure-head h2 {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 15.5px;
-  color: var(--ink);
-}
-.figure-head p { margin-top: 2px; }
-.figure-index {
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: .08em;
-  color: var(--cyan);
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-}
-.live {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-left: auto;
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: .1em;
-  text-transform: uppercase;
-  color: var(--cyan);
-}
-.live i { width: 5px; height: 5px; animation: pulse 2.2s ease-in-out infinite; }
-
-.figure-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  margin-left: auto;
-}
-.figure-status .live { margin-left: 0; }
-.auto-badge i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--faint);
-}
-.auto-badge.is-on {
-  color: var(--cyan);
-  border-color: rgb(70 92 255 / .45);
-  box-shadow: 0 0 14px -6px rgb(43 60 255 / .9);
-}
-.auto-badge.is-on i {
-  background: var(--cyan);
-  box-shadow: 0 0 7px rgb(78 110 255 / .95);
-  animation: pulse 1.9s ease-in-out infinite;
-}
-
-.figure-expand {
-  display: grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border: 1px solid var(--line);
-  background: rgb(5 8 14 / .55);
-  color: var(--muted);
-  transition: border-color .18s, color .18s, box-shadow .18s;
-}
-.figure-expand:hover {
-  border-color: var(--blue-bright);
-  color: #fff;
-  box-shadow: var(--glow);
-}
-
+/* figure core: layout, fallback and fullscreen (compact) */
 .view-wrap:has(.figure-panel.is-expanded) {
   position: relative;
   z-index: 120;
 }
 .app:has(.figure-panel.is-expanded) .app-main {
   z-index: 125;
-}
-
-.figure-panel.is-expanded {
-  position: fixed;
-  inset: 16px;
-  z-index: 115;  max-height: none;
-  border-radius: 10px;
-  background: #070b14;
-  box-shadow:
-    0 0 0 100vmax rgb(2 4 9 / .8),
-    0 50px 140px -40px #000,
-    var(--glow);
-  animation: figure-expand .26s var(--ease) both;
-}
-.figure-panel.is-expanded .figure-stage { min-height: 0; }
-.figure-panel.is-expanded .figure-head { min-height: 62px; }
-.figure-panel.is-expanded .figure-foot {
-  padding: 12px 18px;
-  font-size: 12px;
-}
-.figure-panel.is-expanded .figure-expand {
-  border-color: var(--blue-bright);
-  color: #fff;
-  box-shadow: var(--glow);
-}
-.figure-panel.is-expanded .circular-badge {
-  width: 118px;
-  height: 118px;
-}
-@keyframes figure-expand {
-  from { opacity: .5; transform: scale(.985); }
-  to { opacity: 1; transform: none; }
-}
-
-.figure-stage {
-  position: relative;
-  flex: 1;
-  min-height: 300px;
-  overflow: hidden;
-  background:
-    radial-gradient(48% 52% at 54% 48%, rgb(43 60 255 / .12), transparent 72%),
-    transparent;
-}
-.figure-stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background-image: linear-gradient(180deg, transparent 50%, rgb(160 185 255 / .025) 50%);
-  background-size: 100% 4px;
-  opacity: .5;
 }
 .figure-panel.is-scanning .figure-stage::before {
   content: "";
@@ -275,19 +151,6 @@ a { color: inherit; }
   animation: scan 1.2s linear infinite;
 }
 @keyframes scan { to { top: 110%; } }
-.figure-foot {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 9px 14px;
-  border-top: 1px solid var(--line);
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-
 .fig { position: absolute; inset: 0; }
 .fig canvas {
   position: absolute;
@@ -322,102 +185,6 @@ a { color: inherit; }
 .fb-note { fill: color-mix(in srgb, var(--fb-pale, #b9c8ff) 72%, transparent); font-size: 12.5px; }
 .fb-label { fill: var(--fb-pale, #b9c8ff); font-size: 11.5px; }
 .fig-fallback text { paint-order: stroke; stroke: #03050b; stroke-width: 3px; stroke-linejoin: round; }
-.fig-controls {
-  position: absolute;
-  right: 12px;
-  bottom: 12px;
-  z-index: 6;
-  display: flex;
-  gap: 5px;
-}
-.fig-controls button {
-  height: 27px;
-  padding: 0 8px;
-  border: 1px solid var(--line-2);
-  background: rgb(5 8 14 / .72);
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  backdrop-filter: blur(10px);
-}
-.fig-controls button:hover { border-color: var(--blue-bright); color: #fff; box-shadow: var(--glow); }
-.fig-modes { display: flex; }
-.fig-modes button:first-child { border-radius: 2px 0 0 2px; }
-.fig-modes button:last-child { border-radius: 0 2px 2px 0; border-left: 0; }
-.fig-flat {
-  display: inline-grid;
-  place-items: center;
-  height: 27px;
-  padding: 0 8px;
-  border: 1px solid var(--line-2);
-  background: rgb(5 8 14 / .72);
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: .05em;
-  text-transform: uppercase;
-  color: var(--dim);
-}
-.fig-hint {
-  position: absolute;
-  left: 14px;
-  bottom: 13px;
-  z-index: 5;
-  margin: 0;
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--faint);
-  pointer-events: none;
-}
-.figure-tags {
-  position: absolute;
-  left: 14px;
-  top: 14px;
-  z-index: 5;
-  display: grid;
-  gap: 4px;
-  pointer-events: none;
-}
-.figure-tags span {
-  padding: 3px 6px;
-  border: 1px solid var(--line);
-  background: rgb(5 8 14 / .6);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: var(--text);
-  backdrop-filter: blur(8px);
-}
-.circular-badge {
-  position: absolute;
-  right: 14px;
-  top: 14px;
-  z-index: 5;
-  width: 92px;
-  height: 92px;
-  pointer-events: none;
-}
-.circular-badge text {
-  fill: var(--ink);
-  font-family: var(--mono);
-  font-size: 12.5px;
-  letter-spacing: .12em;
-}
-.circular-badge .badge-ring {
-  transform-origin: 100px 100px;
-  animation: spin 80s linear infinite;
-}
-.circular-badge .badge-star { fill: var(--blue-bright); filter: drop-shadow(0 0 6px rgb(43 60 255 / .8)); }
-.circular-badge .badge-word {
-  fill: #fff;
-  font-family: var(--sans);
-  font-size: 15px;
-  font-weight: 800;
-}
-
 .pipeline {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
