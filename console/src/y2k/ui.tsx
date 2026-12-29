@@ -281,11 +281,14 @@ export function FigurePanel({
     };
   }, [expanded]);
 
+  const plate = index.replace(/FIG\.\s*/i, "PLATE ");
+
   return (
-    <section className={`figure-panel ${expanded ? "is-expanded" : ""} ${className}`.trim()}>
+    <section className={`figure-panel ${expanded ? "is-expanded" : ""} ${className}`.trim()} data-plate={plate}>
+      <span className="figure-orbit" aria-hidden="true" />
       <header className="figure-head">
         <span className="figure-index">{index}</span>
-        <div>
+        <div className="figure-title">
           <h2>{title}</h2>
           <p>{meta}</p>
         </div>
@@ -320,6 +323,7 @@ export function FigurePanel({
           label={`${title} — ${meta}`}
         />
         {badge ? <CircularBadge /> : null}
+        <span className="figure-reticle" aria-hidden="true" />
         <div className="figure-tags">
           {(tags ?? []).map((tag) => <span key={tag}>{tag}</span>)}
         </div>

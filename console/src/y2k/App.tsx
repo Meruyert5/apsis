@@ -23,6 +23,17 @@ import type { IconName } from "./ui";
 
 const VIEW_IDS = new Set(modules.map((module) => module.id));
 
+const RAIL_SUB: Record<string, string> = {
+  overview: "Fleet posture",
+  survey: "Exposure",
+  path: "Escalation",
+  atlas: "Identities",
+  drift: "Snapshot diff",
+  commands: "Recorded runs",
+  extensions: "Primitives",
+  blueprint: "Whole system",
+};
+
 function readView(): ViewId {
   const raw = window.location.hash.replace(/^#\/?/, "").split("?")[0];
   return VIEW_IDS.has(raw) ? (raw as ViewId) : "overview";
@@ -182,6 +193,16 @@ export function App() {
   };
 
   const current = modules.find((module) => module.id === view) ?? modules[0];
+  const tickerItems = [
+    `${snapshot.accounts} accounts`,
+    `${snapshot.identities.toLocaleString("en-US")} identities`,
+    `${snapshot.routes} routes`,
+    `${snapshot.cut} cut edges`,
+    `${snapshot.events.toLocaleString("en-US")} events`,
+    "0 writes",
+    `snapshot ${generatedLabel}`,
+    "read-only",
+  ];
 
   return (
     <div className={`app ${motion ? "" : "motion-off"}`} data-view={view}>
@@ -197,10 +218,11 @@ export function App() {
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">
               <img src="./favicon.svg" alt="" width={34} height={34} />
+              <i />
             </span>
             <div>
               <b>Apsis</b>
-              <span>Cloud identity workbench</span>
+              <span>Orbital identity almanac</span>
             </div>
           </div>
           <button type="button" className="rail-close" onClick={() => setRail(false)} aria-label="Close navigation">
@@ -208,7 +230,13 @@ export function App() {
           </button>
         </div>
 
-        <p className="rail-caption">Workbench</p>
+        <div className="rail-edition" aria-hidden="true">
+          <span>Vol. 01</span>
+          <i />
+          <span>Eight plates</span>
+        </div>
+
+        <p className="rail-caption">Index / plates</p>
         <nav className="rail-nav" aria-label="Views">
           {modules.map((module) => (
             <button
@@ -219,15 +247,31 @@ export function App() {
               onClick={() => navigate(module.id as ViewId)}
             >
               <span>{module.index}</span>
-              <Icon name={module.id as IconName} size={16} />
-              <b>{module.label}</b>
+              <Icon name={module.id as IconName} size={15} />
+              <span className="rail-label">
+                <b>{module.label}</b>
+                <em>{RAIL_SUB[module.id] ?? module.detail}</em>
+              </span>
+              <i className="rail-node" aria-hidden="true" />
             </button>
           ))}
         </nav>
 
+        <div className="rail-orbit" aria-hidden="true">
+          <span className="rail-orbit-dial">
+            <i />
+            <b>{current.index}</b>
+          </span>
+          <div>
+            <small>Now reading</small>
+            <strong>{current.label}</strong>
+            <span>{current.detail}</span>
+          </div>
+        </div>
+
         <div className="rail-note">
           <div className="rail-note__top">
-            <span>Snapshot</span>
+            <span>Ephemeris</span>
             <em><i aria-hidden="true" />Read-only</em>
           </div>
           <b>{generatedLabel.split(" / ")[0]}</b>
@@ -238,7 +282,7 @@ export function App() {
         <div className="rail-foot">
           <div className="rail-metrics">
             <div><b>{snapshot.accounts}</b><span>accounts</span></div>
-            <div><b>{snapshot.identities}</b><span>identities</span></div>
+            <div><b>{snapshot.identities.toLocaleString("en-US")}</b><span>identities</span></div>
           </div>
           <Barcode />
           <div className="rail-foot-row">
@@ -253,13 +297,15 @@ export function App() {
       ) : null}
 
       <div className="app-main">
+        <div className="top-stack">
         <header className="topbar">
           <div className="crumb">
             <button type="button" className="rail-toggle" onClick={() => setRail(true)} aria-label="Open navigation">
               <Icon name="menu" />
             </button>
             <b>Apsis</b>
-            <span>/</span>
+            <span className="crumb-sep">/</span>
+            <span className="crumb-index">{current.index}</span>
             <span>{current.label}</span>
           </div>
 
@@ -292,6 +338,18 @@ export function App() {
           </div>
           <span className="scroll-progress" style={{ transform: `scaleX(${progress})` }} aria-hidden="true" />
         </header>
+        <div className="ticker" aria-hidden="true">
+          <div className="ticker-track">
+            {[0, 1].map((copy) => (
+              <span className="ticker-group" key={copy}>
+                {tickerItems.map((item) => (
+                  <span key={item}><i />{item}</span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+        </div>
 
         <div className="workspace">
           <main id="main" key={view} className="view-wrap">

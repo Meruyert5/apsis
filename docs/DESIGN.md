@@ -284,3 +284,52 @@ Verification: 27/27 audit runs, 19/19 logic tests, ship budget pass, Lighthouse
 100 on accessibility, best practices and SEO for home, Atlas and Path map,
 Atlas node picking and wire toggle exercised in the browser, motion-off and
 reduced-motion runs clean.
+
+## Orbital Almanac redesign (2026-12-29)
+
+A total in-place redesign of the interface around the kept and sharpened 3D
+instruments, derived from the name: an apsis is the turning point of an orbit,
+so the dashboard becomes a **star atlas of a permission system** — Vol. 01,
+eight plates, cold light on deep ink.
+
+- **Typography tension.** Wide uppercase Syne display headlines answer
+  Instrument Serif italic phrases in the view accent ("READ THE FLEET LIKE A
+  *system.*"). Space Grotesk reads, IBM Plex Mono carries every label,
+  ephemeris and coordinate. The serif is self-hosted (21KB + 22KB) inside the
+  font budget.
+- **Shell.** The rail is an index of plates: numbered monogram, "Vol. 01 /
+  Eight plates", eight entries with sub-labels and orbit nodes, a "Now reading"
+  orbit dial, a cream ephemeris ticket with perforation and an animated
+  top-accent rule. The command bar is glass above a full-width luminous ticker
+  (accounts, identities, routes, cut edges, events, writes, snapshot,
+  read-only). A fixed canvas paints a glowing planet limb, ring system, moon,
+  shooting stars and a tilted starfield; CSS adds the aurora wash.
+- **Telescope plates.** Every figure sits in a 28px-radius observation plate
+  with a clipped orbit ornament, accent corner beam, film-style header (chip
+  index, uppercase title, mono meta), live/auto pills, reticle corners, a
+  dashed observation ring, faint coordinate grid, vertical glass tags, pill
+  Planet/Wire switch and reset. The stage is taller and the cameras sit closer,
+  with ACES exposure raised to 1.16 and slightly stronger bloom, so the nine
+  instruments read larger and brighter.
+- **Instruments stay.** The globe, dish, ascent ramp, constellation cage, drift
+  pair, prism, bloom, stack and horizon are unchanged in identity; lights,
+  framing and glow were tuned only.
+- **Data surfaces.** KPI cards are matte dials with an orbit ring in the corner,
+  a top-left accent rule, a mono micro-label and a single large Syne value.
+  Panels are ledger plates; pills, chips, tabs, fields, selects and tables all
+  share the rounded glass language. Drift sits its before/after brief on a
+  slightly rotated cream paper ticket; the case file is a full-screen dark
+  dossier with a route figure, large editorial title, facts strip and tabs.
+- **Motion.** Ticker marquee, orbit-dial and monogram spins, pulse dot, hero
+  stagger, figure rise, KPI stagger, hover lifts, primary-button sheen sweep,
+  panel and KPI hover glow. Everything is paused by Motion and
+  `prefers-reduced-motion`; the ticker is decorative and hidden from assistive
+  tech.
+- **Budget discipline.** Legacy CSS layers were pruned: shipped CSS is 136.5KB
+  (ceiling 140KB), JS 3.56MB (ceiling 3.8MB), fonts 136.5KB (ceiling 180KB).
+
+Verification: build pass, 19/19 logic tests, 27/27 audit runs (9 views ×
+1440/768/390) with no contrast, heading, unnamed-control, target-size or
+overflow failures, Lighthouse 100 on accessibility, best practices and SEO for
+home, Atlas and Path map, and refreshed docs screenshots plus an updated
+11-slide deck.

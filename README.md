@@ -244,11 +244,16 @@ npm run budget      # JS/CSS/font size ceilings
 `/` is the workbench: eight views over the same static export. Each view has its
 own 3D instrument and a wireframe mode. The **case file** opens full-screen over
 any view and pairs the argument with selected evidence. One Vite entry, one
-shell, no legacy console. Every figure carries a `Planets` / `Wire` switch. The
-register is an instrument ledger: warm black and bone, Syne display, Space
-Grotesk reading, IBM Plex Mono telemetry, one accent per view, a living aurora
-and canvas starfield behind the workbench, and an animated light beam along the
-hero horizon.
+shell, no legacy console. Every figure carries a `Planets` / `Wire` switch.
+
+The identity is the **Orbital Almanac** (Vol. 01, eight plates): a cold-light
+observatory star atlas. Deep ink field with a glowing planet limb, orbit tracks,
+a canvas starfield and a per-view accent; a numbered index rail with an orbit
+dial and a cream ephemeris ticket; a luminous ticker strip under the command
+bar; editorial headlines that pair wide uppercase Syne with Instrument Serif
+italics; mono telemetry; cream paper tickets on Drift and in the rail; and nine
+bespoke 3D instruments framed as telescope plates with reticles, coordinate
+grids and live tags. One Motion switch pauses every loop.
 
 - **Overview** - fleet globe; glass sphere with data-dot continents, measuring
   band, beacon and seven satellites on three orbits; fleet figures, module map,
@@ -275,13 +280,13 @@ hero horizon.
   release state.
 
 Global: `Cmd/Ctrl+K` command palette, motion toggle, fullscreen on every figure,
-a `Planets` / `Wire` switch on every instrument, warm-black field with a view
-accent, Syne display type, an aurora nebula and canvas starfield with orbit
-tracks and shooting stars, hero horizon beam and display aura, glass sheen over
-the figure stage, hover-reactive panels and KPIs, automatic 2D fallback when
-WebGL is unavailable, clickable hops, Atlas nodes and bloom petals, and the same
-read-only export. Every loop sits behind the Motion toggle and
-`prefers-reduced-motion`. The architecture and interaction inventory are in
+a `Planets` / `Wire` switch on every instrument, ink field with a per-view
+accent and planet-limb background, orbital ticker, glass command bar, telescope
+plates with reticles and live telemetry, pill actions with sheen sweeps, hover
+dials on KPIs, automatic 2D fallback when WebGL is unavailable, clickable hops,
+Atlas nodes and bloom petals, and the same read-only export. Every loop sits
+behind the Motion toggle and `prefers-reduced-motion`. The architecture and
+interaction inventory are in
 [docs/DASHBOARD.md](docs/DASHBOARD.md) and the visual system in
 [docs/DESIGN.md](docs/DESIGN.md).
 

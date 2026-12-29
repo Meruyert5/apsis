@@ -1553,15 +1553,15 @@ const PLANET_CAMERA: Record<FigureVariant, Partial<{
   auto: number;
   span: number;
 }>> = {
-  orb: { position: [0, 1.15, 9.3], look: [0, 0.05, 0], span: 3.05, auto: 0.0006 },
-  dish: { position: [0.7, 1.5, 9.6], look: [0, 0.12, 0], span: 3.15, auto: 0.00028 },
-  ascent: { position: [0, 1.0, 8.4], look: [0, -0.02, 0], span: 2.95, auto: 0.00042 },
-  atlas: { position: [0, 1.5, 8.8], look: [0, 0.05, 0], span: 3.3, auto: 0.00036 },
-  drift: { position: [0, 0.8, 8.2], look: [0, 0.0, 0], span: 3.25, auto: 0.00024 },
-  prism: { position: [0, 0.8, 9.0], look: [0, -0.05, 0], span: 3.25, auto: 0.0003 },
-  bloom: { position: [0, 1.9, 8.6], look: [0, -0.02, 0], span: 3.1, auto: 0.00032 },
-  stack: { position: [0, 1.4, 8.8], look: [0, 0.0, 0], span: 3.1, auto: 0.00036 },
-  horizon: { position: [0, 1.3, 8.6], look: [0, 0, 0], span: 3.05, auto: 0.00028 },
+  orb: { position: [0, 1.1, 8.5], look: [0, 0.04, 0], span: 2.85, auto: 0.0006 },
+  dish: { position: [0.7, 1.45, 8.8], look: [0, 0.1, 0], span: 2.95, auto: 0.00028 },
+  ascent: { position: [0, 1.0, 7.9], look: [0, -0.02, 0], span: 2.8, auto: 0.00042 },
+  atlas: { position: [0, 1.45, 8.0], look: [0, 0.04, 0], span: 3.05, auto: 0.00036 },
+  drift: { position: [0, 0.8, 7.6], look: [0, 0.0, 0], span: 3.05, auto: 0.00024 },
+  prism: { position: [0, 0.8, 8.25], look: [0, -0.04, 0], span: 3.05, auto: 0.0003 },
+  bloom: { position: [0, 1.85, 7.9], look: [0, -0.02, 0], span: 2.9, auto: 0.00032 },
+  stack: { position: [0, 1.35, 8.1], look: [0, 0.0, 0], span: 2.95, auto: 0.00036 },
+  horizon: { position: [0, 1.25, 7.9], look: [0, 0, 0], span: 2.85, auto: 0.00028 },
 };
 
 function physical(color: number, opts: THREE.MeshPhysicalMaterialParameters = {}) {
@@ -3882,7 +3882,7 @@ export function Figure3D({
     renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.16;
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x05070c);
@@ -3896,8 +3896,8 @@ export function Figure3D({
     composer.setPixelRatio(Math.min(1.2, window.devicePixelRatio || 1));
     composer.addPass(new RenderPass(scene, camera));
     const PLANET_BLOOM: Record<FigureVariant, number> = {
-      orb: 0.38, dish: 0.34, ascent: 0.46, atlas: 0.38, drift: 0.36,
-      prism: 0.42, bloom: 0.24, stack: 0.36, horizon: 0.42,
+      orb: 0.44, dish: 0.4, ascent: 0.5, atlas: 0.42, drift: 0.4,
+      prism: 0.46, bloom: 0.28, stack: 0.4, horizon: 0.46,
     };
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(1, 1),

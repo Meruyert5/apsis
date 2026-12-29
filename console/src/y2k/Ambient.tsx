@@ -40,7 +40,7 @@ function hexToRgb(raw: string, fallback: [number, number, number]): [number, num
 function makeStars(): Star[] {
   const random = seeded(20261228);
   const stars: Star[] = [];
-  for (let index = 0; index < 188; index += 1) {
+  for (let index = 0; index < 250; index += 1) {
     const pick = random();
     const r = 0.38 + Math.pow(random(), 2.05) * 1.34;
     stars.push({
@@ -119,6 +119,62 @@ export function Ambient({ motion, view }: { motion: boolean; view: string }) {
       context.globalCompositeOperation = "screen";
       context.fillStyle = glow;
       context.fillRect(0, 0, width, height);
+
+      // The almanac plate: a luminous planet limb fixed at the right edge.
+      const orbR = Math.max(width * 0.3, height * 0.46);
+      const orbX = width * 1.03;
+      const orbY = height * 0.42 + Math.sin(animate ? t * 0.05 : 0.4) * 8;
+      context.globalCompositeOperation = "screen";
+      const body = context.createRadialGradient(orbX - orbR * 0.74, orbY - orbR * 0.52, orbR * 0.04, orbX, orbY, orbR);
+      body.addColorStop(0, `rgba(${accentRgb},0.3)`);
+      body.addColorStop(0.34, `rgba(${Math.round(accent[0] * 0.42)},${Math.round(accent[1] * 0.42)},${Math.round(accent[2] * 0.5 + 16)},0.22)`);
+      body.addColorStop(0.72, "rgba(7,11,22,0.5)");
+      body.addColorStop(1, "rgba(4,6,12,0)");
+      context.fillStyle = body;
+      context.beginPath();
+      context.arc(orbX, orbY, orbR, 0, Math.PI * 2);
+      context.fill();
+      context.save();
+      context.globalCompositeOperation = "lighter";
+      context.lineWidth = 1.6;
+      const rimGrad = context.createLinearGradient(orbX - orbR, orbY - orbR, orbX - orbR * 0.1, orbY + orbR);
+      rimGrad.addColorStop(0, `rgba(${accentRgb},0)`);
+      rimGrad.addColorStop(0.45, `rgba(${accentRgb},${animate ? 0.6 : 0.44})`);
+      rimGrad.addColorStop(1, "rgba(255,255,255,0)");
+      context.strokeStyle = rimGrad;
+      context.beginPath();
+      context.arc(orbX, orbY, orbR * 0.985, Math.PI * 0.62, Math.PI * 1.34);
+      context.stroke();
+      context.lineWidth = 1;
+      context.strokeStyle = `rgba(${accentRgb},0.1)`;
+      for (let k = 1; k <= 5; k += 1) {
+        const rr = orbR * (1 - k * 0.13);
+        context.beginPath();
+        context.ellipse(orbX, orbY, rr, rr * 0.24, -0.3, Math.PI * 0.56, Math.PI * 1.38);
+        context.stroke();
+      }
+      for (let k = 0; k < 3; k += 1) {
+        context.strokeStyle = `rgba(${k === 1 ? "236,231,218" : accentRgb},${k === 1 ? 0.13 : 0.22 - k * 0.05})`;
+        context.lineWidth = k === 1 ? 1 : 1.2;
+        context.setLineDash(k === 2 ? [2, 9] : []);
+        context.beginPath();
+        context.ellipse(orbX, orbY + orbR * 0.1, orbR * (1.2 + k * 0.16), orbR * (0.27 + k * 0.05), -0.36 + k * 0.04, 0, Math.PI * 2);
+        context.stroke();
+      }
+      context.setLineDash([]);
+      const moonA = animate ? t * 0.16 : 0.7;
+      const mr = orbR * 1.2;
+      const mx = orbX + Math.cos(moonA) * mr * 0.95;
+      const my = orbY + orbR * 0.1 + Math.sin(moonA) * mr * 0.25 * 0.95 - Math.cos(moonA) * mr * 0.28;
+      context.fillStyle = `rgba(255,255,255,${animate ? 0.85 : 0.7})`;
+      context.beginPath();
+      context.arc(mx, my, 2.6, 0, Math.PI * 2);
+      context.fill();
+      context.fillStyle = `rgba(${accentRgb},0.18)`;
+      context.beginPath();
+      context.arc(mx, my, 14, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
 
       // Two dashed orbits circle the cursor nebula, a quiet nod to Apsis.
       const orbit = Math.max(120, Math.min(width, height) * 0.36);
