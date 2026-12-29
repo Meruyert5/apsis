@@ -2652,9 +2652,9 @@ export function Figure3D({
       new THREE.Vector2(1, 1),
       nocturneOrb
         ? 0.24
-        : variant === "ascent" ? (mode === "planets" ? 0.52 : 0.26) : variant === "atlas" ? 0.34 : mode === "planets" ? 0.42 : 0.36,
-      nocturneOrb ? 0.42 : 0.55,
-      nocturneOrb ? 0.46 : 0.24,
+        : variant === "ascent" ? (mode === "planets" ? 0.34 : 0.22) : variant === "atlas" ? 0.26 : mode === "planets" ? 0.28 : 0.26,
+      0.44,
+      nocturneOrb ? 0.46 : 0.46,
     );
     composer.addPass(bloom);
     composer.addPass(new OutputPass());

@@ -105,6 +105,35 @@ export function App() {
     if (timer.current) window.clearTimeout(timer.current);
   }, []);
 
+  // scroll-linked stage parallax: one passive, rAF-throttled listener per view
+  useEffect(() => {
+    if (!motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.documentElement.style.setProperty("--sp", "0");
+      return;
+    }
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const stage = document.querySelector(".act-stage");
+      if (!stage) return;
+      const h = stage.clientHeight || 720;
+      const p = Math.max(0, Math.min(1, window.scrollY / (h * 0.92)));
+      document.documentElement.style.setProperty("--sp", p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      document.documentElement.style.setProperty("--sp", "0");
+    };
+  }, [view, motion]);
+
   const notify = (message: string) => {
     setNote(message);
     if (timer.current) window.clearTimeout(timer.current);

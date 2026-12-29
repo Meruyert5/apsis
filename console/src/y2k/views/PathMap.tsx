@@ -167,23 +167,53 @@ export function PathMap({
   };
 
   return (
-    <>
-      <section className="view-head path-head">
-        <div>
-          <p className="eyebrow"><span>03</span> Path map / Escalation</p>
-          <h1>Step the route. Then <em>close it.</em></h1>
-          <p className="lede">
-            A live chart of one escalation. Every hop carries its IAM action, technique and
-            evidence. The cut closes every route in the selected account.
-          </p>
-        </div>
-        <div className="actions">
-          <button type="button" className="btn" onClick={() => navigate("atlas")}>
-            <Icon name="atlas" />Open atlas
-          </button>
+    <div className="act-view act-view--path">
+      <section className="act act--path" aria-labelledby="path-title">
+        <div className="act-stage">
+          <ul className="act-notes" aria-hidden="true">
+            <li><b>{labels.length}</b><span>identities</span></li>
+            <li><b>{route.hops}</b><span>hops</span></li>
+            <li><b>{conditional}</b><span>conditional</span></li>
+            <li><b>{observed}</b><span>observed</span></li>
+          </ul>
+          <FigurePanel
+            variant="ascent"
+            index="FIG. 03"
+            title="Escalation system"
+            meta={`${group?.source ?? "Source"} → administrator`}
+            tags={[`${route.hops} hops`, `${conditional} conditional`, `${observed} observed`, cut ? "cut" : "open"]}
+            note="Auto: the system carries the route / click a hop"
+            foot={`${active + 1} / ${labels.length}`}
+            motion={motion}
+            active={active}
+            count={labels.length}
+            cut={cut}
+            onPick={(index) => jumpTo(index)}
+          />
+          <div className="act-copy act-copy--statement">
+            <p className="act-kicker"><span>Act 03</span> Escalation</p>
+            <h1 id="path-title" className="act-title act-title--statement">
+              Step the route. Then <em>close it.</em>
+            </h1>
+            <p className="lede">
+              A live chart of one escalation. Every hop carries its IAM action, technique and
+              evidence. The cut closes every route in the selected account.
+            </p>
+            <div className="actions">
+              <button type="button" className="btn" onClick={() => navigate("atlas")}>
+                <Icon name="atlas" />Open atlas
+              </button>
+            </div>
+            <p className="meta-line">
+              <span><i />{bundle.scenario.title}</span>
+              <span>{bundle.scenario.region}</span>
+              <span>{cut ? "Route closed" : `Hop ${active + 1} / ${labels.length}`}</span>
+            </p>
+          </div>
         </div>
       </section>
 
+      <div className="view-body">
       <div className="path-layout">
         <div className="path-toolbar">
           <label>
@@ -208,21 +238,6 @@ export function PathMap({
         </div>
 
         <section className="path-stage">
-          <FigurePanel
-            variant="ascent"
-            index="FIG. 03"
-            title="Escalation system"
-            meta={`${group?.source ?? "Source"} → administrator`}
-            tags={[`${route.hops} hops`, `${conditional} conditional`, `${observed} observed`, cut ? "cut" : "open"]}
-            note="Auto: the system carries the route / click a hop"
-            foot={`${active + 1} / ${labels.length}`}
-            motion={motion}
-            active={active}
-            count={labels.length}
-            cut={cut}
-            onPick={(index) => jumpTo(index)}
-          />
-
           <div className="path-controls">
             <div className="control-group">
               <button type="button" className="icon-button primary" onClick={togglePlay} aria-label={playing ? "Pause route" : "Play route"}>
@@ -362,6 +377,7 @@ export function PathMap({
           )}
         </div>
       </Panel>
-    </>
+      </div>
+    </div>
   );
 }

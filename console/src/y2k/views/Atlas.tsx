@@ -250,42 +250,53 @@ export function Atlas({
   const selectedRoutes = selected ? bundle.paths[selected.id]?.length ?? 0 : 0;
 
   return (
-    <>
-      <section className="view-hero atlas-hero">
-        <div className="hero-copy">
-          <p className="eyebrow"><span>04</span> Atlas / Accounts + identities</p>
-          <h1>Every identity in its <em>orbit.</em></h1>
-          <p className="lede">
-            {fleet.length} accounts, {bundle.stats.identities} identities in focus and{" "}
-            {bundle.edges.length} escalation edges. Click a constellation node to switch accounts,
-            or a node in the graph to inspect its trust and routes.
-          </p>
-          <div className="actions">
-            <button type="button" className="btn primary" onClick={() => navigate("path")}>
-              <Icon name="path" />Open path map
-            </button>
-            <button type="button" className="btn" onClick={() => navigate("extensions")}>
-              <Icon name="extensions" />Open extensions
-            </button>
+    <div className="act-view act-view--atlas">
+      <section className="act act--atlas" aria-labelledby="atlas-title">
+        <div className="act-stage">
+          <ul className="act-notes" aria-hidden="true">
+            <li><b>{bundle.stats.identities}</b><span>identities in focus</span></li>
+            <li><b>{bundle.edges.length}</b><span>escalation edges</span></li>
+            <li><b>{fleet.length}</b><span>accounts</span></li>
+            <li><b>{bundle.scenario.severity}</b><span>severity</span></li>
+          </ul>
+          <FigurePanel
+            variant="atlas"
+            index="FIG. 04"
+            title="Account system"
+            meta="16 bodies / one fleet"
+            tags={[`${fleet.length} accounts`, `${bundle.stats.identities} in focus`, `${bundle.edges.length} edges`]}
+            note="Auto: bodies orbit / click one to switch account"
+            foot={bundle.scenario.title}
+            motion={motion}
+            focus={focusIndex}
+            onPick={(index) => {
+              const next = fleet[index];
+              if (next) setAccount(next.key);
+            }}
+          />
+          <div className="act-copy act-copy--statement">
+            <p className="act-kicker"><span>Act 04</span> Accounts + identities</p>
+            <h1 id="atlas-title" className="act-title act-title--statement">
+              Every identity in its <em>orbit.</em>
+            </h1>
+            <p className="lede">
+              {fleet.length} accounts, {bundle.stats.identities} identities in focus and{" "}
+              {bundle.edges.length} escalation edges. Click a constellation node to switch accounts,
+              or a node in the graph to inspect its trust and routes.
+            </p>
+            <div className="actions">
+              <button type="button" className="btn primary" onClick={() => navigate("path")}>
+                <Icon name="path" />Open path map
+              </button>
+              <button type="button" className="btn" onClick={() => navigate("extensions")}>
+                <Icon name="extensions" />Open extensions
+              </button>
+            </div>
           </div>
         </div>
-        <FigurePanel
-          variant="atlas"
-          index="FIG. 04"
-          title="Account system"
-          meta="16 bodies / one fleet"
-          tags={[`${fleet.length} accounts`, `${bundle.stats.identities} in focus`, `${bundle.edges.length} edges`]}
-          note="Auto: bodies orbit / click one to switch account"
-          foot={bundle.scenario.title}
-          motion={motion}
-          focus={focusIndex}
-          onPick={(index) => {
-            const next = fleet[index];
-            if (next) setAccount(next.key);
-          }}
-        />
       </section>
 
+      <div className="view-body">
       <div className="account-strip-wrap">
         <span className="strip-label">Accounts / select focus</span>
         <div className="account-strip" role="tablist" aria-label="Accounts">
@@ -577,6 +588,7 @@ export function Atlas({
           </Panel>
         </div>
       </div>
-    </>
+      </div>
+    </div>
   );
 }

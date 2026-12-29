@@ -1,220 +1,161 @@
-# Apsis - design system
+# Apsis — design system (Nocturne)
 
-Apsis is one control surface over an AWS identity graph. The account is an
-orrery; the dashboard is the instrument that reads it. Every route reaches its
-apsis.
+Apsis is a cloud identity workbench: a read-only control surface over a synthetic
+64-account AWS-style identity graph. **Nocturne** is the current visual system: a
+night observatory that performs its data like a film.
 
-This is the current system. The shipped implementation and interaction
-inventory are in [`DASHBOARD.md`](DASHBOARD.md); the revision trail is in
+The full research trail, rejected directions and build order are in
+[`REBUILD-PLAN.md`](REBUILD-PLAN.md). The interaction inventory is in
+[`DASHBOARD.md`](DASHBOARD.md); the revision history is in
 [`design-agency.md`](design-agency.md).
 
-## Concept
+## Source files
 
-One account is one field. The administrator is the primary star, identities are
-bodies at their hop depth, and an escalation is a route through them. Eight views
-each carry two instruments: a glossy planet scene and a wireframe schematic.
+| File | Role |
+| --- | --- |
+| `console/src/y2k/nocturne.css` | Tokens, reset, night field, shell (rail/topbar/footer), act stages, 3D frame, Overview-specific stage pieces, responsive shell. |
+| `console/src/y2k/nocturne-views.css` | Panels, controls, ledgers/tables, per-view content blocks, palette, case drawer, responsive labels. |
+| `console/src/y2k/Figure3D.tsx` | Baseline 3D builders + shared figure component (planets/wire, drag, reset, fullscreen, fallback). |
+| `console/src/y2k/Figure3DNocturne.ts` | Rendering-kit proof scene for the Overview fleet orrery. |
+| `console/public/fonts/` | Self-hosted OFL subsets: Space Grotesk, Syne, IBM Plex Mono, Instrument Serif italic. |
 
-| View | Planet scene | Wireframe | Question |
-| --- | --- | --- | --- |
-| Overview | Graphite planet + seven bodies | Orb | Fleet posture and the signature orbit |
-| Survey | Ringed planet + 16 contacts | Dish | Exposure, severity and account ranking |
-| Path map | Solar system + black-hole cut | Ascent | One route, hop by hop, then the cut |
-| Atlas | Ivory star + 16 account bodies | Constellation | Accounts, identities and trust |
-| Drift | Two planets + edge stream | Split | Before and after, route aware |
-| Commands | Dark core + data ring | Prism | Recorded CLI runs |
-| Extensions | Ringed planet + 18 moons | Bloom | Primitives, coverage, contracts, case |
-| Blueprint | Orbital planes + event horizon | Stack | Architecture, scope and release |
+The old `y2k.css` and `deck.css` sheets were deleted; nothing is layered over legacy CSS.
 
-The case file is a full-screen, figure-bearing workspace over any view: report
-tabs across the top, the generated argument in the centre, and selected evidence
-inside the Evidence tab.
+## Identity
 
-In wire mode every scene is drawn in the view accent rather than a shared
-periwinkle: cyan on Overview, mint on Survey and Commands, amber on Path map and
-Blueprint, violet on Atlas and Extensions, rose on Drift. `palette.base` holds the
-structure, `pale` marks changed or active lines, `hot` is the former bone
-highlight, and the static 2D fallback inherits the same three tones.
+- **Concept:** every view is an **Act** in a night observatory. A full-bleed stage
+  holds one rendered 3D instrument, editorial title copy, and a few real-data
+  annotations. Data lives in calm dark ledgers beneath it.
+- **One light object:** a small aged-paper **observation slip** (rail snapshot + one
+  in-content slip on Overview). No light panels, no cream page.
+- **Palette:** cool-led midnight aurora — indigo field, ion-aqua signal, violet depth,
+  sparing ember/brass starlight. Each view gets one spectral accent (`--act`) used only
+  for rim light, orbits, gauges, active states and small labels.
+- **Type:** Syne 800 caps for giant display; Instrument Serif italic for one accent
+  phrase; Space Grotesk for reading; IBM Plex Mono for data labels.
+- **Motion:** one orchestrated entrance per view, ambient instrument motion, scroll
+  parallax on the stage, fast hover/press feedback. Motion toggle and
+  `prefers-reduced-motion` stop all ambience and parallax.
 
-## Planet language
-
-The planet scene is deliberately untextured. A graphite sphere with a warm key
-light, an accent fill and a white specular point gives a terminator, a rim and a
-small glossy highlight without an image download, a texture licence, or a
-photoreal surface that would fight the HUD. Bodies are small metal-rough spheres
-in the view accent, bone, violet, mint and amber; the administrator is an ivory
-star. Orbit rings are 1px additive circles, and the route or trust relationships
-are thin arcs. The same body language appears twice: a large, cropped Canvas2D
-body at the page edge and the interactive WebGL instrument in the figure panel.
-
-| View | Accent | Page body | Figure body |
-| --- | --- | --- | --- |
-| Overview | Cyan `#7ce7ff` | Comet | Graphite planet + 7 bodies |
-| Survey | Mint `#9ff0c8` | Ringed planet | Ringed planet + 16 contacts |
-| Path map | Amber `#ffb26b` | Star | Solar system; cut becomes a black hole |
-| Atlas | Violet `#a78bfa` | Galaxy | Star + 16 account bodies |
-| Drift | Rose `#ff9ecb` | Binary | Two planets + edge stream |
-| Commands | Mint `#9ff0c8` | Pulsar | Dark core + beam + data ring |
-| Extensions | Violet `#a78bfa` | Nebula | Ringed planet + 18 moons |
-| Blueprint | Amber `#ffb26b` | Black hole | Orbital planes + event horizon |
-
-The **singularity** is the state that replaces the star. The horizon is a black
-sphere that occludes the disk behind it, wrapped in a white photon ring, an
-accent secondary ring and a shader-lit Doppler accretion disk with a lensing
-arc. On Path map it crossfades in when the cut is applied; on Blueprint it is
-the closing plate. The black hole is the right metaphor: nothing escapes a
-closed route. The wireframe alternative remains a hollow sphere with rings, so
-the toggle never dead-ends.
-
-## Colour
+## Palette
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Void | `#07080a` | Page field and shell |
-| Panel | `#0b0d11` | Matte instrument and data surfaces |
-| Bone | `#f3efe6` | Primary ink, display, admin |
-| Paper | `#eee6d2` | Primary button, display echo |
-| Text | `#d6d1c5` | Hero lede and reading copy |
-| Muted | `#aaa59b` | Secondary copy, labels |
-| Dim | `#918d84` | Metarows and captions (still ≥ 4.5:1 on panels) |
-| Amber | `#ffb26b` | Path/Blueprint accent |
-| Cyan | `#7ce7ff` | Overview accent |
-| Violet | `#a78bfa` | Atlas/Extensions accent |
-| Mint | `#9ff0c8` | Survey/Commands accent |
-| Rose | `#ff9ecb` | Drift accent |
-| Periwinkle | `#7b86c9` | Roles, planet-scene structure |
-| Line | `rgb(236 231 218 / .09)` | Hairline rules; `.17` for controls, `.28` on hover |
+| `--void` / `--ink-1` / `--ink-2` | `#05070e` / `#080d1a` / `#0d1527` | Page, rail/topbar, field |
+| `--surface-1/2/3` | `#0f1830` / `#15223f` / `#1d2e52` | Panels, raised controls |
+| `--text-1/2/3/4` | `#eef3fb` / `#b8c6df` / `#8fa1c2` / `#7b8cab` | Ink hierarchy |
+| `--ion` | `#6fe3e1` | Primary signal, links, focus, primary button |
+| `--ultra` / `--sky` / `--mint` | `#a99bff` / `#7fb8ff` / `#7fe3be` | Supporting cool signals |
+| `--ember` / `--brass` | `#ff8a5c` / `#e2b47c` | Warm counterpoint, star cores, ticks, stamps |
+| `--paper` / `--paper-ink` / `--paper-stamp` | `#efe6d2` / `#17130c` / `#a2431a` | Observation slip only |
+| Status | `#f87171` critical, `#ffa45c` high, `#f1d77a` medium, `#7fe3be` low, `#7fb8ff` info | Severity, diffs |
 
-The field is warm black, not blue. One accent is active per view: it drives the
-hero aura, the figure rim, the rail selection and the interactive states. Blue
-is now one body colour among several; it never owns the whole surface.
+Per-view `--act`: Overview ion, Survey mint, Path sky, Atlas ultraviolet, Drift orchid
+(`#e3a6ff`), Commands brass, Extensions chartreuse (`#b5e48c`), Blueprint moon blue
+(`#c9d6ff`).
 
-## Type
+Contrast ratios for every text/surface pair were computed before build; the audit
+re-checks real computed contrast in the browser.
 
-- **Syne** - display, view titles and accent words. Weight 700-800; the size,
-  weight and tight tracking do the work.
-- **Space Grotesk** - reading copy, controls, panel titles.
-- **IBM Plex Mono** - HUD labels, figures, commands, ledgers, every number.
+## Type roles
 
-Scale: 17px body, 17px hero lede, `clamp(38px, 3.9vw, 56px)` view
-titles balanced to two lines, `clamp(64px, 6.4vw, 92px)` Overview wordmark,
-11.5-14px data and metadata. The HUD floor is 10.5px; reading copy never sits
-below 16.5px. View titles use `text-wrap: balance`; hero copy uses a 54ch
-measure and `text-wrap: pretty`. The calm pass raised muted/dim contrast and
-reduced tracking on labels from .15em to .12-.15em so small caps stay legible
-without shouting.
+| Role | Face | Notes |
+| --- | --- | --- |
+| Giant wordmark | Syne 800 uppercase | Overview `APSIS` at `clamp(58px, 6.9vw, 106px)`, `-0.05em` |
+| Act statement | Syne 800 uppercase | `clamp(34px, 3.55vw, 56px)`, line-height `.9`, with serif italic `em` |
+| Serif accent | Instrument Serif italic 400 | one phrase per title, act colour |
+| Kicker | IBM Plex Mono 500 uppercase | 10–10.5px desktop, 12px mobile, `.24em` tracking |
+| Lede | Space Grotesk 400 | 15px / 1.65, max 46ch |
+| Panel title | Instrument Serif italic | 24–30px |
+| Body / tables | Space Grotesk 400–500 | 12.5–14px, tabular numerals |
+| Data labels | IBM Plex Mono | 10–12px, uppercase tracking |
 
-## Surface and geometry
+No gradient text; no serif body; italic serif only as punctuation.
 
-- The shell keeps square 1px instrument frames and 0px tags. Interactive
-  controls, fields, chips, KPI cards and the Drift brief use 6-8px radii
-  (`--radius-control: 8px`) so touch and focus feel smoother without turning
-  the console into a card grid.
-- Matte `#0B0D11` instrument surfaces over `#07080A`; 1px bone at 9%.
-- On desktop the rail is fixed at 216px and the topbar is a flush, sticky 58px
-  command bar aligned to the workspace column: no floating pill, no redundant
-  Snapshot chip, no glow. The rail groups views under a quiet `Workbench`
-  caption, with a compact snapshot card (date, time, 0 writes, read-only dot)
-  above the fleet totals. The case file still opens full-screen.
-- One accent per view marks selection, live state and the cut. Severity is a
-  label plus weight, not a second rainbow. KPI cards share one matte family;
-  only the highlighted card is tinted with the view accent, and accent numerals
-  replace neon glows.
-- Hero rhythm: view titles, ledes and actions are tighter (22px view top pad,
-  balanced two-line titles, 15px lede gap, 22px action gap). Path map uses a
-  two-column head with its action aligned to the baseline. Drift fills its
-  right column with a non-3D **Diff brief** (before/after route counts and four
-  delta facts from the real comparator); the 3D Drift pair stays below.
-- Texture: an 88px survey grid and two faint stratum lines. No scanlines, grain,
-  ribbon, aurora or CRT layer.
-- View actions sit under the lede; selected evidence lives inside the case
-  file, not in a persistent side dock.
+## Layout & shell
 
-## Mark
+- Rail `232px` fixed (collapses to an off-canvas drawer ≤1000px): 2px spectral top line,
+  orbiting brand mark, index/icon/label nav rows, snapshot paper slip, two metrics,
+  barcode.
+- Sticky glass topbar `58px`: crumb with act index, centred search launcher (`⌘K`),
+  Case file, Motion toggle, avatar.
+- **Act stage:** full-bleed, `clamp(560px, 70vh, 760px)` (`Overview` up to 80vh), with
+  copy anchored bottom-left, real-data notes top-left, figure label + controls
+  top/bottom-right. Figure canvas is transparent with a left-edge mask; stage
+  gradients, CSS starfield and grain seat it in page space.
+- **Instrument strip:** `.kpi-grid` dark band with tabular numbers and conic orbit-gauge
+  arcs.
+- **Ticker:** dark 42px ribbon on Overview with real snapshot facts, slow marquee.
+- **View body:** `.view-body` stack, `24px` top padding, 20px gap, same side padding as
+  the stage.
+- Overlays: command palette (`⌘K`), case file drawer (right sheet, 820px), toast.
+- `prefers-reduced-motion` and the Motion toggle remove ambience, parallax and
+  entrance motion; figures hold a still frame.
 
-The mark is a severed orbit: a bone ring with a deliberate gap at the apsis, a
-filled node at the break, a faint dashed shell and a broken crossbar that reads
-as an A without becoming a monogram. It replaces the sparkle. The same silhouette
-is used for `favicon.svg`, the 32/180/512 PNGs, the 34px rail mark and the OG
-card. The OG card pairs it with the Syne `APSIS` solid/outline wordmark and the
-combined-fleet metrics.
+## 3D instruments
+
+Baseline builders are retained: `buildOrrery`, `buildDish`, `buildAscent`, `buildAtlas`,
+`buildPrism`, `buildBloom`, `buildStack`, `buildDrift`, `buildDriftPlanets`,
+`buildHorizon`.
+
+Shared behaviour: transparent canvas over the stage field; renderer DPR cap; bloom
+tuned softer for non-orb scenes; pointer parallax (≤ ~5°), drag orbit + reset,
+double-click reset, planets/wire modes, fullscreen toggle, SVG fallback, pause when
+offscreen, reduced-motion still frame.
+
+`buildNocturneOrb` is the upgraded Overview proof scene:
+
+- procedural gas giant sampled from 3D object-space noise: wavy latitude bands, fine
+  streaks, pale equatorial belts and a warm storm spot;
+- soft terminator, sunrise band, cool night fill, limb haze;
+- outer back-face atmosphere shell + warm chromatic rim + inner haze;
+- ring system with fBm density, gaps, planet-shadow-on-ring and ring-shadow-on-planet;
+- four inclined orbit shells + an outer brass astrolabe shell with tick marks;
+- seven comet beads with gradient light trails (ember, ion, brass, ice);
+- in-scene star layers, nebula sprites, contact halo, breathing rim.
+
+Other variants keep their baseline scene narratives under the Nocturne palette and
+softer bloom; they share the stage/act grammar.
 
 ## Motion
 
-Motion explains state, never decorates a static claim:
+| Token | Value |
+| --- | --- |
+| `--dur-press` / `--dur-hover` / `--dur-ui` | 120 / 160 / 200 ms |
+| `--dur-pop` / `--dur-drawer` | 240 / 320 ms |
+| `--dur-reveal` / `--dur-stage` | 650 / 900 ms |
+| `--ease-out` | `cubic-bezier(.16, 1, .3, 1)` |
 
-- auto-rotating instruments with a visible `Auto` badge and a `Paused` state;
-- the calm shell entrance: hero copy rises in a 50ms sequence, the Drift brief
-  arrives 100ms later, and KPI cards settle in 52ms steps; buttons lift 1px on
-  hover (0px when pressed), cards lift 2px, and controls transition border,
-  fill and focus ring in 160-200ms;
-- the topbar motion toggle is a quiet accent ring instead of a pulsing dot, and
-  it still pauses every CSS and 3D clock;
-- the Path map advances hops, carries a pulse and crossfades its star into a
-  black hole on cut; Blueprint carries the same horizon as a closing plate;
-- Atlas bodies pulse, the focus ring turns, edges flow;
-- Drift scans both planets and lights added edges in cyan;
-- the `Planets` / `Wire` switch rebuilds the scene without remounting the panel;
-- fullscreen on every figure, closes on Escape;
-- 32fps cap (10fps when motion is off), offscreen pause, automatic `2D` fallback.
+Entrance per view: kicker → title mask-rise (80ms) → serif accent (180ms) → lede/actions
+(260–320ms) → figure settle (320ms) → notes. View change is a 420ms fade; route change
+resets scroll and focus state.
 
-## Content rules
+Ambient: nebula drift (68–92s), star drift, planet spin, comet beads, ring breathing,
+ticker (52s), brand orbit (16s), rail snapshot. Scroll: one passive rAF-throttled
+listener sets `--sp` on `.act-stage`, driving small parallax on the figure, nebula and
+copy; disabled on mobile/reduced motion/motion-off. Counters animate once on mount.
+Only transform/opacity are animated.
 
-- Every figure has a title, a one-line explanation and a footer naming its
-  animation.
-- Numbers are the fixture totals, never invented.
-- The synthetic nature of the data is stated in the rail, README and footer.
-- Read-only is a product promise: the console never writes to an account.
+## Verification
 
-## Accessibility
+- `npm run audit` — 27/27 browser runs at 1440/768/390 (contrast, target size, overflow,
+  accessible names, heading order).
+- `npm run budget` — CSS ≤ 140 kB, JS ≤ 3.8 MB, fonts ≤ 180 kB.
+- `npm run test:logic` — 19/19 data/logic tests.
+- `lhci autorun` — accessibility 100, best-practices 100, SEO 100 (performance is a
+  warn-level check; local headless SwiftShader is slow).
+- Manual: identity graph selection + fullscreen, palette, case drawer, motion toggle,
+  reduced motion, deep links.
 
-- Semantic headings, labelled controls, `aria-current`, `aria-pressed`,
-  `aria-expanded`, table captions and focus-visible rings.
-- Full-screen and 2D fallbacks are keyboard operable.
-- Contrast, target size and overflow are gated across all eight views at 1440,
-  768 and 390. The quiet-instrument pass also checks 1024 and 1280 for command
-  bar collisions. Lighthouse gates accessibility, best practices and SEO.
+## View map (Act → figure)
 
-## Quiet-instrument refinement (2026-12-24)
-
-A reversible refinement pass, isolated in its own commit. The previous state is
-also preserved on the remote branch `backup/pre-scanner-design-2026-12-24`; to
-drop only this pass, revert its commit or check out the backup branch.
-
-The visual world is unchanged: warm-black observatory, one accent per view, the
-same 3D planet scenes and the same data. The pass smooths the shell around them:
-
-| Area | Was | Now |
-| --- | --- | --- |
-| Command bar | floating glass pill with a redundant Snapshot chip | flush sticky 58px bar aligned to the workspace; crumb, search, case file, motion, avatar |
-| Rail | 208px, heavy active glow, date card plus separate status row | 216px, `Workbench` caption, calmer accent selection, compact snapshot card with read-only dot |
-| Hero | view titles up to 64px and uneven wrapping | 56px max, balanced two-line titles, tighter lede and actions; two-column Path head |
-| Drift | one-column head leaving half the hero empty | head + real **Diff brief** (00 → 02 routes, +2 routes, +1 edge, Worsened) |
-| KPIs | mixed gradients, stripes and soft glow | one matte card family; accent used on the value or tinted highlight only |
-| Controls | 1-4px radii, glowy hovers | 6-8px radii, quiet border/fill transitions, accent focus rings, 1px lift |
-| Motion | per-view fade only | sequenced hero rise, brief arrival, staggered KPIs; still gated by Motion and reduced-motion |
-| Budgets | CSS ceiling 130KB | 136KB for the 132.7KB added shell polish; JS/fonts unchanged |
-
-3D figure components and their styles (`Figure3D.tsx`, `.figure-*`, controls
-inside the figure panel) were not edited. The Drift brief is a normal DOM card
-outside the figure.
-
-## Identity graph fix (2026-12-27)
-
-The Nocturne Atlas visual passes were rolled back to the quiet-instrument base:
-per-view accent colours, Syne titles, Space Grotesk reading face, 1px panels and
-the original 3D figure lighting are restored. Only the identity graph keeps its
-changes, re-fitted to the restored palette and corners:
-
-- the graph canvas is a fitted 940 x 500 viewBox with a 320px inspector visible
-  at desktop, two inspector columns at 901-1180px and one column below 620px;
-- the panel header has a **Full screen** toggle that opens the graph as a dialog
-  over a scrim with the inspector docked right; Escape, scrim click and the
-  toggle close it, body scroll locks and focus returns to the toggle;
-- the graph keeps straight intra-kind edges, curved cross-kind edges, distinct
-  node shapes and the travelling active edge dash;
-- below 900px the graph scrolls horizontally inside its panel with a 680px
-  minimum so labels stay readable.
-
-Verification: 27/27 view/viewport audit runs, 19/19 logic tests, CSS budget
-140KB ceiling (136.2KB shipped), and Lighthouse 100 across accessibility, best
-practices and SEO.
+| Act | View | Figure | Content below |
+| --- | --- | --- | --- |
+| 01 | Overview | Fleet orrery (Nocturne orb) | Instrument strip, ticker, Fleet matrix ledger + observation slip |
+| 02 | Survey | Survey dish | KPI strip, exposure ranking, severity, fleet + route ledgers |
+| 03 | Path map | Escalation ascent | Route composer/controls/hop rail, route + hop detail, route ledger |
+| 04 | Atlas | Account system | Account strip, identity graph + inspector, fleet readout |
+| 05 | Drift | Drift pair + glass diff brief on stage | Drift KPIs, selects, edge changes, new/closed routes, snapshot |
+| 06 | Commands | Command core (prism) | Run library, terminal, verb mix, run notes |
+| 07 | Extensions | Primitive bloom | Tabs: techniques, coverage field, contracts, case |
+| 08 | Blueprint | System stack + event horizon | Pipeline, architecture, release state, horizon, scale, modules, contracts, scope, published |

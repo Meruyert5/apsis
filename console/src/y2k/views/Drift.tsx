@@ -22,67 +22,89 @@ export function Drift({
   const canOpen = summary.afterRoutes > 0;
 
   return (
-    <>
-      <section className="view-hero drift-hero">
-        <div className="hero-copy">
-          <p className="eyebrow"><span>05</span> Drift / Snapshot comparison</p>
-          <h1>See what changed. Then <em>close it.</em></h1>
-          <p className="lede">
-            A route-aware diff of two snapshots. New escalation edges and new walks are called
-            out; a closed route is proof the cut worked. This is the same comparator as
-            <code> apsis diff</code>.
-          </p>
-          <div className="actions">
-            <button
-              type="button"
-              className="btn primary"
-              disabled={!canOpen}
-              onClick={() => {
-                setAccount(afterKey);
-                navigate("path");
-              }}
-            >
-              <Icon name="path" />Open the after route
-            </button>
-            <button type="button" className="btn" onClick={() => navigate("survey")}>
-              <Icon name="survey" />Fleet ledger
-            </button>
+    <div className="act-view act-view--drift">
+      <section className="act act--drift" aria-labelledby="drift-title">
+        <div className="act-stage">
+          <ul className="act-notes" aria-hidden="true">
+            <li><b>{summary.beforeRoutes} → {summary.afterRoutes}</b><span>routes to admin</span></li>
+            <li><b>+{summary.newRoutes.length}</b><span>new routes</span></li>
+            <li><b>+{summary.added.length}</b><span>added edges</span></li>
+            <li><b>-{summary.removed.length}</b><span>removed edges</span></li>
+          </ul>
+          <FigurePanel
+            variant="drift"
+            index="FIG. 05"
+            title="Drift pair"
+            meta={`${summary.beforeTitle} → ${summary.afterTitle}`}
+            tags={[`+${summary.added.length} edges`, `-${summary.removed.length} edges`, `${summary.newRoutes.length} new routes`]}
+            note="Auto: the scan reads both planets / the seam carries changes"
+            foot={`${summary.beforeRoutes} → ${summary.afterRoutes} routes`}
+            motion={motion}
+            count={summary.added.length}
+            focus={summary.removed.length}
+          />
+          <div className="act-copy act-copy--statement">
+            <p className="act-kicker"><span>Act 05</span> Snapshot comparison</p>
+            <h1 id="drift-title" className="act-title act-title--statement">
+              See what changed. Then <em>close it.</em>
+            </h1>
+            <p className="lede">
+              A route-aware diff of two snapshots. New escalation edges and new walks are called
+              out; a closed route is proof the cut worked. This is the same comparator as
+              <code> apsis diff</code>.
+            </p>
+            <div className="actions">
+              <button
+                type="button"
+                className="btn primary"
+                disabled={!canOpen}
+                onClick={() => {
+                  setAccount(afterKey);
+                  navigate("path");
+                }}
+              >
+                <Icon name="path" />Open the after route
+              </button>
+              <button type="button" className="btn" onClick={() => navigate("survey")}>
+                <Icon name="survey" />Fleet ledger
+              </button>
+            </div>
           </div>
-        </div>
 
-        <aside className="hero-brief drift-brief" aria-label="Drift summary">
-          <header className="hero-brief__head">
-            <span>Diff brief</span>
-            <em data-status={summary.status}>{statusLabel}</em>
-          </header>
-          <div className="hero-brief__pair">
-            <div>
-              <span>Before</span>
-              <b>{String(summary.beforeRoutes).padStart(2, "0")}</b>
-              <small>routes to admin</small>
+          <aside className="hero-brief drift-brief" aria-label="Drift summary">
+            <header className="hero-brief__head">
+              <span>Diff brief</span>
+              <em data-status={summary.status}>{statusLabel}</em>
+            </header>
+            <div className="hero-brief__pair">
+              <div>
+                <span>Before</span>
+                <b>{String(summary.beforeRoutes).padStart(2, "0")}</b>
+                <small>routes to admin</small>
+              </div>
+              <span className="hero-brief__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
+              <div>
+                <span>After</span>
+                <b>{String(summary.afterRoutes).padStart(2, "0")}</b>
+                <small>routes to admin</small>
+              </div>
             </div>
-            <span className="hero-brief__arrow" aria-hidden="true"><Icon name="arrow" size={18} /></span>
-            <div>
-              <span>After</span>
-              <b>{String(summary.afterRoutes).padStart(2, "0")}</b>
-              <small>routes to admin</small>
-            </div>
-          </div>
-          <dl className="hero-brief__facts">
-            <div><dt>New routes</dt><dd>+{summary.newRoutes.length}</dd></div>
-            <div><dt>Added edges</dt><dd>+{summary.added.length}</dd></div>
-            <div><dt>Removed edges</dt><dd>-{summary.removed.length}</dd></div>
-            <div><dt>Closed routes</dt><dd>-{summary.lostRoutes.length}</dd></div>
-          </dl>
-          <p className="hero-brief__note">
-            {summary.added.length
-              ? `New edge: ${summary.added.map((edge) => edge.name).join(", ")}.`
-              : "No escalation edge changed."}{" "}
-            {summary.status === "worsened"
-              ? "The after snapshot adds reachable privilege."
-              : "No new reachable privilege in the after snapshot."}
-          </p>
-        </aside>
+            <dl className="hero-brief__facts">
+              <div><dt>New routes</dt><dd>+{summary.newRoutes.length}</dd></div>
+              <div><dt>Added edges</dt><dd>+{summary.added.length}</dd></div>
+              <div><dt>Removed edges</dt><dd>-{summary.removed.length}</dd></div>
+              <div><dt>Closed routes</dt><dd>-{summary.lostRoutes.length}</dd></div>
+            </dl>
+            <p className="hero-brief__note">
+              {summary.added.length
+                ? `New edge: ${summary.added.map((edge) => edge.name).join(", ")}.`
+                : "No escalation edge changed."}{" "}
+              {summary.status === "worsened"
+                ? "The after snapshot adds reachable privilege."
+                : "No new reachable privilege in the after snapshot."}
+            </p>
+          </aside>
+        </div>
       </section>
 
       <section className="kpi-grid four" aria-label="Drift figures">
@@ -106,21 +128,9 @@ export function Drift({
         ))}
       </section>
 
+      <div className="view-body">
       <div className="drift-layout">
         <section className="drift-stage">
-          <FigurePanel
-            variant="drift"
-            index="FIG. 05"
-            title="Drift pair"
-            meta={`${summary.beforeTitle} → ${summary.afterTitle}`}
-            tags={[`+${summary.added.length} edges`, `-${summary.removed.length} edges`, `${summary.newRoutes.length} new routes`]}
-            note="Auto: the scan reads both planets / the seam carries changes"
-            foot={`${summary.beforeRoutes} → ${summary.afterRoutes} routes`}
-            motion={motion}
-            count={summary.added.length}
-            focus={summary.removed.length}
-          />
-
           <div className="drift-selects">
             <label className="field-label" htmlFor="drift-before">Before</label>
             <div className="select-wrap">
@@ -226,6 +236,7 @@ export function Drift({
           </Panel>
         </aside>
       </div>
-    </>
+      </div>
+    </div>
   );
 }

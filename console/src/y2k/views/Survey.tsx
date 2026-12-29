@@ -128,38 +128,48 @@ export function Survey({
   };
 
   return (
-    <>
-      <section className="view-hero survey-hero">
-        <div className="hero-copy">
-          <p className="eyebrow"><span>02</span> Survey / Fleet posture</p>
-          <h1>Read the fleet like a <em>system.</em></h1>
-          <p className="lede">
-            Sixty-four synthetic accounts, one permission model. Rank the exposure, inspect the
-            severity mix, then drop into the exact route that matters.
-          </p>
-          <div className="actions">
-            <button type="button" className="btn primary" onClick={() => pickAccount(fleet[0].key)}>
-              <Icon name="path" />Open the top route
-            </button>
-            <button type="button" className="btn" onClick={scan}>
-              <Icon name="survey" />{scanning ? "Scanning…" : "Replay scan"}
-            </button>
-            <button type="button" className="btn" onClick={downloadLedger}>
-              <Icon name="copy" />Download ledger CSV
-            </button>
+    <div className="act-view act-view--survey">
+      <section className="act act--survey" aria-labelledby="survey-title">
+        <div className="act-stage">
+          <ul className="act-notes" aria-hidden="true">
+            <li><b>{criticalAccounts}</b><span>critical</span></li>
+            <li><b>{snapshot.accounts}</b><span>accounts</span></li>
+            <li><b>{snapshot.routes}</b><span>routes</span></li>
+            <li><b>{snapshot.cut}</b><span>cut edges</span></li>
+          </ul>
+          <FigurePanel
+            variant="dish"
+            index="FIG. 02"
+            title="Survey dish"
+            meta="Account contacts / sweep"
+            tags={[`${snapshot.accounts} accounts`, `${techniqueCount} primitives`, `${snapshot.deepest} deep`]}
+            note="Auto: the sweep wakes each contact"
+            foot={scanning ? "Scanning" : "Idle"}
+            motion={motion}
+            className={scanning ? "is-scanning" : ""}
+          />
+          <div className="act-copy act-copy--statement">
+            <p className="act-kicker"><span>Act 02</span> Fleet posture</p>
+            <h1 id="survey-title" className="act-title act-title--statement">
+              Read the fleet like a <em>system.</em>
+            </h1>
+            <p className="lede">
+              Sixty-four synthetic accounts, one permission model. Rank the exposure, inspect the
+              severity mix, then drop into the exact route that matters.
+            </p>
+            <div className="actions">
+              <button type="button" className="btn primary" onClick={() => pickAccount(fleet[0].key)}>
+                <Icon name="path" />Open the top route
+              </button>
+              <button type="button" className="btn" onClick={scan}>
+                <Icon name="survey" />{scanning ? "Scanning…" : "Replay scan"}
+              </button>
+              <button type="button" className="btn" onClick={downloadLedger}>
+                <Icon name="copy" />Download ledger CSV
+              </button>
+            </div>
           </div>
         </div>
-        <FigurePanel
-          variant="dish"
-          index="FIG. 02"
-          title="Survey dish"
-          meta="Account contacts / sweep"
-          tags={[`${snapshot.accounts} accounts`, `${techniqueCount} primitives`, `${snapshot.deepest} deep`]}
-          note="Auto: the sweep wakes each contact"
-          foot={scanning ? "Scanning" : "Idle"}
-          motion={motion}
-          className={scanning ? "is-scanning" : ""}
-        />
       </section>
 
       <section className="kpi-grid six" aria-label="Survey figures">
@@ -179,6 +189,7 @@ export function Survey({
         ))}
       </section>
 
+      <div className="view-body">
       <div className="survey-top">
         <Panel title="Exposure ranking" meta="routes per account" actions={<span className="mini-note">click to open</span>}>
           <div className="rank-list">
@@ -382,6 +393,7 @@ export function Survey({
           </table>
         </div>
       </Panel>
-    </>
+      </div>
+    </div>
   );
 }

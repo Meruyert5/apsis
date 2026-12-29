@@ -1,6 +1,11 @@
 # Apsis Rebuild Plan — NOCTURNE
 
-**Status:** proposal awaiting review. No project code is changed by this document.
+**Status:** implemented on `rebuild/nocturne` (2026-12-29). All eight views rebuilt
+from scratch on the Nocturne system: fresh stylesheet (legacy CSS deleted), new shell,
+act-stage grammar on every view, upgraded Overview orrery rendering kit, scroll
+parallax, overlays, motion/reduced-motion handling. Verified: audit 27/27, logic
+19/19, Lighthouse accessibility/best-practices/SEO 100, budget CSS 113.7 kB / JS
+3542.8 kB / fonts 115.1 kB. Current system reference: [`DESIGN.md`](DESIGN.md).
 **Date:** 2026-12-29
 **Baseline:** `eae3fcc` (live cool Turning Point build) with the 3D figure builders and identity graph from `3866934` kept as the starting point.
 **Working branch (when approved):** `rebuild/nocturne`

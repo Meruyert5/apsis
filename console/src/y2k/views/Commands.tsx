@@ -90,42 +90,53 @@ export function Commands({
     commands.filter((record) => record.verb === value).length;
 
   return (
-    <>
-      <section className="view-hero commands-hero">
-        <div className="hero-copy">
-          <p className="eyebrow"><span>06</span> Commands / Recorded runs</p>
-          <h1>Recorded runs. <em>Replayable.</em></h1>
-          <p className="lede">
-            {commands.length} captured CLI invocations, the exact arguments and the output they
-            produced. Nothing executes here; the terminal is a recording, not a shell.
-          </p>
-          <div className="actions">
-            <button type="button" className="btn primary" onClick={() => setReplay((value) => value + 1)}>
-              <Icon name="play" />Replay output
-            </button>
-            <button type="button" className="btn" onClick={copy}>
-              <Icon name="copy" />Copy command
-            </button>
-          </div>
-          <div className="meta-line">
-            <span><i />Recorded {commandGenerated.slice(0, 10)}</span>
-            <span>{engineLabel}</span>
-            <span>{commandScenarios.length} scenarios</span>
+    <div className="act-view act-view--commands">
+      <section className="act act--commands" aria-labelledby="commands-title">
+        <div className="act-stage">
+          <ul className="act-notes" aria-hidden="true">
+            <li><b>{commands.length}</b><span>recorded runs</span></li>
+            <li><b>{commandVerbs.length}</b><span>verbs</span></li>
+            <li><b>{commandScenarios.length}</b><span>scenarios</span></li>
+            <li><b>0</b><span>executions</span></li>
+          </ul>
+          <FigurePanel
+            variant="prism"
+            index="FIG. 06"
+            title="Command core"
+            meta="Recorded output / read-only"
+            tags={[`${commands.length} runs`, `${commandVerbs.length} verbs`, `${commandScenarios.length} scenarios`]}
+            note="Auto: the beam reads the core"
+            foot={current?.format ?? "text"}
+            motion={motion}
+            focus={commandVerbs.indexOf(current?.verb ?? "scan")}
+          />
+          <div className="act-copy act-copy--statement">
+            <p className="act-kicker"><span>Act 06</span> Recorded runs</p>
+            <h1 id="commands-title" className="act-title act-title--statement">
+              Recorded runs. <em>Replayable.</em>
+            </h1>
+            <p className="lede">
+              {commands.length} captured CLI invocations, the exact arguments and the output they
+              produced. Nothing executes here; the terminal is a recording, not a shell.
+            </p>
+            <div className="actions">
+              <button type="button" className="btn primary" onClick={() => setReplay((value) => value + 1)}>
+                <Icon name="play" />Replay output
+              </button>
+              <button type="button" className="btn" onClick={copy}>
+                <Icon name="copy" />Copy command
+              </button>
+            </div>
+            <p className="meta-line">
+              <span><i />Recorded {commandGenerated.slice(0, 10)}</span>
+              <span>{engineLabel}</span>
+              <span>{commandScenarios.length} scenarios</span>
+            </p>
           </div>
         </div>
-        <FigurePanel
-          variant="prism"
-          index="FIG. 06"
-          title="Command core"
-          meta="Recorded output / read-only"
-          tags={[`${commands.length} runs`, `${commandVerbs.length} verbs`, `${commandScenarios.length} scenarios`]}
-          note="Auto: the beam reads the core"
-          foot={current?.format ?? "text"}
-          motion={motion}
-          focus={commandVerbs.indexOf(current?.verb ?? "scan")}
-        />
       </section>
 
+      <div className="view-body">
       <div className="commands-layout">
         <Panel
           title="Run library"
@@ -243,7 +254,8 @@ export function Commands({
           </div>
         </div>
       </div>
-    </>
+      </div>
+    </div>
   );
 }
 
