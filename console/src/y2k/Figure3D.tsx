@@ -134,79 +134,6 @@ function starTexture() {
   return texture;
 }
 
-function dustTexture() {
-  const size = 64;
-  const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext("2d");
-  if (ctx) {
-    const gradient = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gradient.addColorStop(0, "rgba(255,255,255,1)");
-    gradient.addColorStop(0.32, "rgba(232,240,255,.62)");
-    gradient.addColorStop(1, "rgba(190,212,255,0)");
-    ctx.fillStyle = gradient;
-    ctx.fillRect(0, 0, size, size);
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  return texture;
-}
-
-function seeded(seed: number) {
-  let value = seed >>> 0;
-  return () => {
-    value = (value + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(value ^ (value >>> 15), 1 | value);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function buildStarfield(texture: THREE.Texture, seed: number, accent: number) {
-  const random = seeded(seed);
-  const count = 680;
-  const positions = new Float32Array(count * 3);
-  const colors = new Float32Array(count * 3);
-  const warm = new THREE.Color(0xf4eede);
-  const cool = new THREE.Color(0xb9cfff);
-  const accentColor = new THREE.Color(accent);
-  const tint = new THREE.Color();
-  for (let index = 0; index < count; index += 1) {
-    const radius = 26 + random() * 26;
-    const theta = random() * Math.PI * 2;
-    const phi = Math.acos(2 * random() - 1);
-    const spread = Math.sin(phi);
-    positions[index * 3] = radius * spread * Math.cos(theta);
-    positions[index * 3 + 1] = radius * Math.cos(phi);
-    positions[index * 3 + 2] = radius * spread * Math.sin(theta);
-    const pick = random();
-    tint.copy(pick < 0.62 ? cool : pick < 0.88 ? warm : accentColor);
-    const brightness = 0.32 + random() * 0.58;
-    colors[index * 3] = tint.r * brightness;
-    colors[index * 3 + 1] = tint.g * brightness;
-    colors[index * 3 + 2] = tint.b * brightness;
-  }
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
-  geometry.setAttribute("color", new THREE.BufferAttribute(colors, 3));
-  const material = new THREE.PointsMaterial({
-    size: 0.2,
-    map: texture,
-    vertexColors: true,
-    transparent: true,
-    opacity: 0.8,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    sizeAttenuation: true,
-    fog: false,
-  });
-  const points = new THREE.Points(geometry, material);
-  points.renderOrder = -2;
-  points.frustumCulled = false;
-  return points;
-}
-
 function sprite(map: THREE.Texture, color: number, opacity: number, scale: number) {
   const item = new THREE.Sprite(new THREE.SpriteMaterial({
     map, color, transparent: true, opacity,
@@ -1864,55 +1791,8 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
     sun = sunBody(spec.core, glow);
     system.add(sun.group);
   } else {
-    const planetMat = new THREE.ShaderMaterial({
-      uniforms: {
-        uAccent: { value: new THREE.Color(accent) },
-        uLight: { value: new THREE.Vector3(-0.55, 0.62, 0.72).normalize() },
-      },
-      vertexShader: `
-        varying vec3 vN;
-        varying vec3 vP;
-        void main() {
-          vN = normalize(normalMatrix * normal);
-          vec4 mv = modelViewMatrix * vec4(position, 1.0);
-          vP = mv.xyz;
-          gl_Position = projectionMatrix * mv;
-        }
-      `,
-      fragmentShader: `
-        uniform vec3 uAccent;
-        uniform vec3 uLight;
-        varying vec3 vN;
-        varying vec3 vP;
-        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float noise(vec2 p) {
-          vec2 i = floor(p);
-          vec2 f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y);
-        }
-        void main() {
-          vec3 N = normalize(vN);
-          vec3 V = normalize(-vP);
-          vec3 L = normalize(uLight);
-          float ndl = max(dot(N, L), 0.0);
-          float n = noise(vec2(N.x * 2.6 + N.y * 1.4, N.z * 2.8 - N.y * 1.2));
-          float band = 0.5 + 0.5 * sin(N.y * 10.0 + n * 2.8 + 0.5);
-          vec3 deep = vec3(0.025, 0.055, 0.14);
-          vec3 mid = mix(vec3(0.06, 0.14, 0.32), uAccent * 0.62, 0.5);
-          vec3 surf = mix(deep, mid, clamp(band * 0.7 + n * 0.3, 0.0, 1.0));
-          vec3 col = surf * (0.2 + ndl * 0.95);
-          float spec = pow(max(dot(reflect(-L, N), V), 0.0), 26.0);
-          col += vec3(1.0, 0.94, 0.84) * spec * 0.32;
-          float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.7);
-          col += uAccent * fres * 0.58;
-          gl_FragColor = vec4(col, 1.0);
-        }
-      `,
-    });
-    coreMesh = new THREE.Mesh(new THREE.SphereGeometry(spec.core, 96, 64), planetMat);
-    const atmosphere = sprite(glow, accent, 0.14, spec.core * 4.4);
-    system.add(coreMesh, rimShell(spec.core * 1.015, accent, 3.0), atmosphere);
+    coreMesh = new THREE.Mesh(new THREE.SphereGeometry(spec.core, 96, 64), gloss(0x2a3247, 0.4, 0.22));
+    system.add(coreMesh, rimShell(spec.core * 1.015, accent));
   }
   if (spec.hole) {
     hole = holeBody(spec.core * 1.5, glow, accent);
@@ -2750,15 +2630,13 @@ export function Figure3D({
       return;
     }
 
-    renderer.setClearColor(0x05070c, 1);
+    renderer.setClearColor(0x08090b, 1);
     renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.04;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x05070c);
-    scene.fog = new THREE.FogExp2(0x07090f, 0.012);
+    scene.background = new THREE.Color(0x08090b);
+    scene.fog = new THREE.FogExp2(0x08090b, 0.012);
     const preset = { ...CAMERA[variant], ...(mode === "planets" ? PLANET_CAMERA[variant] : {}) };
     const camera = new THREE.PerspectiveCamera(preset.fov, 1, 0.1, 100);
     camera.position.set(...preset.position);
@@ -2769,16 +2647,15 @@ export function Figure3D({
     composer.addPass(new RenderPass(scene, camera));
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(1, 1),
-      mode === "planets" ? (variant === "ascent" ? 0.36 : variant === "atlas" ? 0.3 : 0.32) : variant === "ascent" ? 0.26 : variant === "atlas" ? 0.34 : 0.36,
-      0.5,
-      mode === "planets" ? 0.62 : 0.24,
+      variant === "ascent" ? (mode === "planets" ? 0.52 : 0.26) : variant === "atlas" ? 0.34 : mode === "planets" ? 0.42 : 0.36,
+      0.55,
+      0.24,
     );
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
 
     const glow = glowTexture();
     const star = starTexture();
-    const dust = dustTexture();
     const accent = VARIANT_ACCENT[variant];
     let built: Built;
     if (mode === "planets") {
@@ -2796,15 +2673,6 @@ export function Figure3D({
     else built = buildStack(accent);
 
     scene.add(built.root);
-    const starSeed =
-      20260 +
-      variant.length * 97 +
-      variant.charCodeAt(0) * 31 +
-      variant.charCodeAt(variant.length - 1) * 7 +
-      (mode === "planets" ? 0 : 11);
-    const stars = buildStarfield(dust, starSeed, accent);
-    stars.rotation.set(0.16, starSeed % 7, 0.08);
-    scene.add(stars);
 
     let dragging = false;
     let moved = 0;
@@ -2821,10 +2689,6 @@ export function Figure3D({
     let visible = true;
     let time = 0;
     let frameAccum = 0;
-    let parallaxTX = 0;
-    let parallaxTY = 0;
-    let parallaxX = 0;
-    let parallaxY = 0;
     const clock = new THREE.Clock();
 
     const resize = () => {
@@ -2863,13 +2727,7 @@ export function Figure3D({
       canvas.style.cursor = "grabbing";
     };
     const onMove = (event: PointerEvent) => {
-      if (!dragging) {
-        const rect = canvas.getBoundingClientRect();
-        if (!rect.width || !rect.height) return;
-        parallaxTX = Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1));
-        parallaxTY = Math.max(-1, Math.min(1, ((event.clientY - rect.top) / rect.height) * 2 - 1));
-        return;
-      }
+      if (!dragging) return;
       const dx = event.clientX - lastX;
       const dy = event.clientY - lastY;
       moved += Math.abs(dx) + Math.abs(dy);
@@ -2877,10 +2735,6 @@ export function Figure3D({
       targetX += dy * 0.004;
       lastX = event.clientX;
       lastY = event.clientY;
-    };
-    const onLeave = () => {
-      parallaxTX = 0;
-      parallaxTY = 0;
     };
     const onUp = (event: PointerEvent) => {
       if (dragging && moved < 6) raycast(event);
@@ -2897,8 +2751,6 @@ export function Figure3D({
       targetX = 0;
       targetY = 0;
       zoom = 1;
-      parallaxTX = 0;
-      parallaxTY = 0;
     };
     resetRef.current = reset;
 
@@ -2906,7 +2758,6 @@ export function Figure3D({
 
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
-    canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointercancel", onUp);
     canvas.addEventListener("wheel", onWheel, { passive: false });
@@ -2924,19 +2775,14 @@ export function Figure3D({
       autoY += state.motion ? preset.auto : 0;
       rotX += (targetX - rotX) * 0.07;
       rotY += (targetY - rotY) * 0.07;
-      parallaxX += ((state.motion ? parallaxTX : 0) - parallaxX) * 0.075;
-      parallaxY += ((state.motion ? parallaxTY : 0) - parallaxY) * 0.075;
       built.root.rotation.x = 0.12 + rotX;
       built.root.rotation.y = autoY + rotY;
-      stars.rotation.y = (starSeed % 7) + time * 0.011 - parallaxX * 0.045;
-      stars.rotation.x = 0.16 - parallaxY * 0.03;
-      const stageShift = mode === "planets" ? -Math.min(1.45, Math.max(0, camera.aspect - 1.18) * 1.08) : 0;
       camera.position.set(
-        (preset.position[0] / zoom + parallaxX * 0.42) * fitScale + stageShift,
-        (preset.position[1] / zoom + parallaxY * 0.28) * fitScale,
+        (preset.position[0] / zoom) * fitScale,
+        (preset.position[1] / zoom) * fitScale,
         (preset.position[2] / zoom) * fitScale,
       );
-      camera.lookAt(preset.look[0] + stageShift, preset.look[1], preset.look[2]);
+      camera.lookAt(...preset.look);
       built.update(time, state);
       composer.render();
     };
@@ -2970,7 +2816,6 @@ export function Figure3D({
       resizeObserver.disconnect();
       canvas.removeEventListener("pointerdown", onDown);
       canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("wheel", onWheel);
@@ -2984,7 +2829,6 @@ export function Figure3D({
       });
       glow.dispose();
       star.dispose();
-      dust.dispose();
       composer.dispose();
       renderer.dispose();
       canvas.remove();

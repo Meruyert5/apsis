@@ -105,7 +105,7 @@ export function Extensions({
           variant="bloom"
           index="FIG. 07"
           title="Primitive bloom"
-          meta="Ringed planet / 18 moons"
+          meta="18 nodes / six rings"
           tags={[`${techniqueCount} primitives`, `${fleet.length} accounts`, `${Math.round((coveredCells / totalCells) * 100)}% covered`]}
           note="Auto: rings counter-rotate / click a body"
           foot={selected.mitre}

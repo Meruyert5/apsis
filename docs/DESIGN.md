@@ -12,19 +12,18 @@ inventory are in [`DASHBOARD.md`](DASHBOARD.md); the revision trail is in
 
 One account is one field. The administrator is the primary star, identities are
 bodies at their hop depth, and an escalation is a route through them. Eight views
-each carry two instruments: a bespoke physical scene and a wireframe schematic.
-No two views share the same scene; each model is shaped by what its view reads.
+each carry two instruments: a glossy planet scene and a wireframe schematic.
 
-| View | 3D instrument | Wireframe | Question |
+| View | Planet scene | Wireframe | Question |
 | --- | --- | --- | --- |
-| Overview | Navy glass fleet globe, data-dot continents, seven satellites | Orb | Fleet posture and the signature orbit |
-| Survey | Parabolic dish, radar deck, sweep wedge and sixteen contacts | Dish | Exposure, severity and account ranking |
-| Path map | Ascending helix ramp with eight numbered beacons; cut opens a horizon | Ascent | One route, hop by hop, then the cut |
-| Atlas | Faceted cyclopean core inside a sixteen-node constellation cage | Constellation | Accounts, identities and trust |
-| Drift | Split faceted bodies, seven seam nodes, drifting shards and scan ring | Split | Before and after, route aware |
-| Commands | Hexagonal glass crystal, incoming beam and four spectral rays | Prism | Recorded CLI runs |
-| Extensions | Golden-angle phyllotaxis bloom, eighteen petals, pollen and seed head | Bloom | Primitives, coverage, contracts, case |
-| Blueprint | Five floating hex slabs around a beam, then the event horizon | Stack | Architecture, scope and release |
+| Overview | Graphite planet + seven bodies | Orb | Fleet posture and the signature orbit |
+| Survey | Ringed planet + 16 contacts | Dish | Exposure, severity and account ranking |
+| Path map | Solar system + black-hole cut | Ascent | One route, hop by hop, then the cut |
+| Atlas | Ivory star + 16 account bodies | Constellation | Accounts, identities and trust |
+| Drift | Two planets + edge stream | Split | Before and after, route aware |
+| Commands | Dark core + data ring | Prism | Recorded CLI runs |
+| Extensions | Ringed planet + 18 moons | Bloom | Primitives, coverage, contracts, case |
+| Blueprint | Orbital planes + event horizon | Stack | Architecture, scope and release |
 
 The case file is a full-screen, figure-bearing workspace over any view: report
 tabs across the top, the generated argument in the centre, and selected evidence
@@ -36,38 +35,27 @@ Blueprint, violet on Atlas and Extensions, rose on Drift. `palette.base` holds t
 structure, `pale` marks changed or active lines, `hot` is the former bone
 highlight, and the static 2D fallback inherits the same three tones.
 
-## Instrument language
+## Planet language
 
-Every 3D instrument is built from the same material kit and then given its own
-silhouette. Physical materials supply the metal reflectors, glass globe, slabs
-and crystal; small gloss bodies, additive line work, edge outlines, ribbon
-ramps, sprite glows, measured tick bands and seeded dust supply the readouts.
-Each scene has its own ACES-lit studio rig (directional key, accent fill, white
-rim, low ambient), bloom level, camera framing and animation beat. Nothing is
-photoreal and nothing loads an image texture: the surfaces stay quiet enough for
-the HUD copy and the data overlays.
-
-The readouts follow the view's data. The globe's cluster dots stand for
-identities and its seven satellites for the fleet; the dish sweep wakes contacts
-behind its wedge; the ascent ramp lights only the hops in the live route and
-crossfades its sun into the horizon on a cut; Atlas draws one octahedron per
-account with nearest-neighbour cage edges and a focus ring on the selected
-account; Drift lights added and removed seam nodes; the prism's four spectral
-rays map to the four command verbs; each bloom petal is a pickable primitive;
-the stack's five slabs are the five pipeline stages; the horizon's gravity well
-is the closed-cut plate. Pickable geometry is raycast on the canvas so clicks
-select accounts, hops, petals and techniques directly.
+The planet scene is deliberately untextured. A graphite sphere with a warm key
+light, an accent fill and a white specular point gives a terminator, a rim and a
+small glossy highlight without an image download, a texture licence, or a
+photoreal surface that would fight the HUD. Bodies are small metal-rough spheres
+in the view accent, bone, violet, mint and amber; the administrator is an ivory
+star. Orbit rings are 1px additive circles, and the route or trust relationships
+are thin arcs. The same body language appears twice: a large, cropped Canvas2D
+body at the page edge and the interactive WebGL instrument in the figure panel.
 
 | View | Accent | Page body | Figure body |
 | --- | --- | --- | --- |
-| Overview | Cyan `#7ce7ff` | Comet | Glass fleet globe + grid + 7 satellites |
-| Survey | Mint `#9ff0c8` | Ringed planet | Parabolic dish + radar deck + sweep |
-| Path map | Amber `#ffb26b` | Star | Helical ramp + 8 beacons; cut becomes a black hole |
-| Atlas | Violet `#a78bfa` | Galaxy | Icosahedron core + 16-node constellation cage |
-| Drift | Rose `#ff9ecb` | Binary | Two faceted bodies + seam nodes + shards |
-| Commands | Mint `#9ff0c8` | Pulsar | Hex crystal + incoming beam + 4 spectral rays |
-| Extensions | Violet `#a78bfa` | Nebula | Phyllotaxis bloom + 18 petals + pollen |
-| Blueprint | Amber `#ffb26b` | Black hole | Five hex slabs + beam; event horizon |
+| Overview | Cyan `#7ce7ff` | Comet | Graphite planet + 7 bodies |
+| Survey | Mint `#9ff0c8` | Ringed planet | Ringed planet + 16 contacts |
+| Path map | Amber `#ffb26b` | Star | Solar system; cut becomes a black hole |
+| Atlas | Violet `#a78bfa` | Galaxy | Star + 16 account bodies |
+| Drift | Rose `#ff9ecb` | Binary | Two planets + edge stream |
+| Commands | Mint `#9ff0c8` | Pulsar | Dark core + beam + data ring |
+| Extensions | Violet `#a78bfa` | Nebula | Ringed planet + 18 moons |
+| Blueprint | Amber `#ffb26b` | Black hole | Orbital planes + event horizon |
 
 The **singularity** is the state that replaces the star. The horizon is a black
 sphere that occludes the disk behind it, wrapped in a white photon ring, an
@@ -230,137 +218,3 @@ changes, re-fitted to the restored palette and corners:
 Verification: 27/27 view/viewport audit runs, 19/19 logic tests, CSS budget
 140KB ceiling (136.2KB shipped), and Lighthouse 100 across accessibility, best
 practices and SEO.
-
-## Orbital polish and visual effects (2026-12-28)
-
-An in-place upgrade of the restored quiet-instrument base. The identity is
-unchanged — left rail, navy/teal/warm instrument palette, Syne display, Space
-Grotesk reading face, IBM Plex Mono labels, 3D figures — but the atmosphere and
-the instruments were rebuilt:
-
-- **Nine unique instruments.** The shared orrery is gone. Overview is a glass
-  fleet globe with a lat/long grid, data-dot continents, an equator band, a
-  beacon mast, three tilted satellite orbits and glowing signal links. Survey is
-  a parabolic dish on a pedestal and radar deck with a rotating wedge that wakes
-  sixteen contacts and transmit rings leaving the feed. Path map is a rising
-  helix ribbon with eight numbered beacons and hoops around a small sun that
-  crossfades into the horizon on a cut. Atlas is a faceted core inside a
-  sixteen-node Fibonacci cage with nearest-neighbour arcs, travelling pulses,
-  focus rings and armillary tick bands. Drift pairs two faceted bodies across a
-  seven-node seam with bowed links, drifting shards, a scan ring and a seam
-  pulse. Commands is a tilted hexagonal crystal with clearcoat and iridescence,
-  rune rings and an incoming beam split into four spectral rays (one per verb,
-  focused by the active command). Extensions is an eighteen-petal
-  golden-angle bloom around a seed head, on a stem with pollen and ground
-  rings. Blueprint is five floating hex slabs with edges, etched rings, rivets
-  and markers around a beam and twin helix, followed by the horizon plate.
-  Horizon keeps the black hole and accretion disk, adding an outer tilted ring,
-  moon orbit and a 64-point infalling particle stream.
-- **One material kit.** Physical/standard materials for glass, metal and
-  crystal; additive line work for grids, ticks, links, ribbons and trails;
-  sprite glows, seeded dust and per-scene studio rigs (directional key, accent
-  fill, white rim, ambient). Each view owns its bloom strength; the bloom view
-  raises the bloom threshold so only the core glows. ACES tone mapping and
-  seeded starfields stay. Picking remains raycast: path beacons, Atlas nodes
-  and bloom petals are selectable.
-- **Ambient visual layer.** `Ambient.tsx` paints a fixed canvas behind the
-  workbench: seeded starfield with parallax depth, tinted nebula, slow orbital
-  tracks and rare shooting stars. CSS adds a `.bg-aurora` nebula, an accent
-  beam travelling along the hero horizon, a halo behind display type, a glass
-  sheen across the figure stage, and hover reactions on panels and KPI cards.
-  Everything is gated by the Motion toggle and `prefers-reduced-motion`, and
-  text sits on surfaces whose computed background stays effectively opaque.
-- **Copy follows the instruments.** Figure titles are unchanged; meta lines and
-  footers now name the actual models (glass globe, parabolic array, prism core,
-  eighteen petals, changed seam, infalling stream).
-- **Budget and performance.** The CSS prune and compact appended layer keep the
-  ship at 136.3KB CSS (140KB ceiling) with JS at 3.56MB (3.8MB ceiling) and
-  fonts at 92.6KB. Heavy per-petal iridescence and clearcoat were swapped for a
-  lighter standard material after profiling headless software rendering; the
-  bloom, stack and horizon scenes are the most expensive first frames, so
-  motion is still capped at 32fps and pauses offscreen.
-
-Verification: 27/27 audit runs, 19/19 logic tests, ship budget pass, Lighthouse
-100 on accessibility, best practices and SEO for home, Atlas and Path map,
-Atlas node picking and wire toggle exercised in the browser, motion-off and
-reduced-motion runs clean.
-
-## Turning Point redesign (final, 2026-12-29)
-
-The layout template itself was replaced. **Apsis — Turning Point** drops the
-left sidebar and card grid entirely: a compact glass brand bar and telemetry
-ticker sit above a **full-bleed cinematic hero** where the rendered planet
-occupies the whole stage behind an oversized gradient wordmark and scrim. A
-floating **orbital dock** at the bottom centre replaces the rail (eight numbered
-planet nodes on an orbit line). KPI cells fuse into an overlapping instrument
-tape; the orrery planets use the banded procedural shader, fresnel atmosphere
-and calibrated bloom; camera framing shifts the planet right on wide stages.
-The ambient layer is DOM/SVG/CSS only (no canvas loop). All audit, Lighthouse,
-budget and test gates pass.
-
-## Deep Field redesign (2026-12-29, superseded)
-
-The editorial "almanac" pass was replaced because it read as stiff and
-disconnected from the instruments. The current system is **Deep Field**: a
-compact, immersive orbital cockpit. The glossy orrery planets returned (restored
-`buildOrrery`, `buildDriftPlanets`, `buildHorizon`) and were upgraded with a
-banded procedural planet shader, fresnel atmosphere and specular highlight,
-calibrated bloom (threshold 0.62, strength 0.32) and ACES exposure 1.04. Each
-figure fills a full-bleed 446px viewport with overlaid plate title, tags,
-reticles, and pill controls. Layouts are denser (54px bar, 24px ticker, 104px
-KPI cells, 212px rail), the rail uses glass cards, Drift's brief is a glass
-instrument, and typography is Syne display + Space Grotesk + IBM Plex Mono with
-no serif or paper tickets. The canvas animation loop was replaced by a
-lightweight DOM/SVG ambient layer (84 CSS stars, orbit ellipses, planet limb
-with two rings, two shooting stars) and CSS transforms; backdrop-filter blurs
-were removed. Shipped budget: CSS 132.2KB, JS 3.53MB, fonts 136.5KB; audit
-27/27, Lighthouse 100/100/100, 19/19 logic tests.
-
-## Orbital Almanac redesign (2026-12-29, superseded)
-
-A total in-place redesign of the interface around the kept and sharpened 3D
-instruments, derived from the name: an apsis is the turning point of an orbit,
-so the dashboard becomes a **star atlas of a permission system** — Vol. 01,
-eight plates, cold light on deep ink.
-
-- **Typography tension.** Wide uppercase Syne display headlines answer
-  Instrument Serif italic phrases in the view accent ("READ THE FLEET LIKE A
-  *system.*"). Space Grotesk reads, IBM Plex Mono carries every label,
-  ephemeris and coordinate. The serif is self-hosted (21KB + 22KB) inside the
-  font budget.
-- **Shell.** The rail is an index of plates: numbered monogram, "Vol. 01 /
-  Eight plates", eight entries with sub-labels and orbit nodes, a "Now reading"
-  orbit dial, a cream ephemeris ticket with perforation and an animated
-  top-accent rule. The command bar is glass above a full-width luminous ticker
-  (accounts, identities, routes, cut edges, events, writes, snapshot,
-  read-only). A fixed canvas paints a glowing planet limb, ring system, moon,
-  shooting stars and a tilted starfield; CSS adds the aurora wash.
-- **Telescope plates.** Every figure sits in a 28px-radius observation plate
-  with a clipped orbit ornament, accent corner beam, film-style header (chip
-  index, uppercase title, mono meta), live/auto pills, reticle corners, a
-  dashed observation ring, faint coordinate grid, vertical glass tags, pill
-  Planet/Wire switch and reset. The stage is taller and the cameras sit closer,
-  with ACES exposure raised to 1.16 and slightly stronger bloom, so the nine
-  instruments read larger and brighter.
-- **Instruments stay.** The globe, dish, ascent ramp, constellation cage, drift
-  pair, prism, bloom, stack and horizon are unchanged in identity; lights,
-  framing and glow were tuned only.
-- **Data surfaces.** KPI cards are matte dials with an orbit ring in the corner,
-  a top-left accent rule, a mono micro-label and a single large Syne value.
-  Panels are ledger plates; pills, chips, tabs, fields, selects and tables all
-  share the rounded glass language. Drift sits its before/after brief on a
-  slightly rotated cream paper ticket; the case file is a full-screen dark
-  dossier with a route figure, large editorial title, facts strip and tabs.
-- **Motion.** Ticker marquee, orbit-dial and monogram spins, pulse dot, hero
-  stagger, figure rise, KPI stagger, hover lifts, primary-button sheen sweep,
-  panel and KPI hover glow. Everything is paused by Motion and
-  `prefers-reduced-motion`; the ticker is decorative and hidden from assistive
-  tech.
-- **Budget discipline.** Legacy CSS layers were pruned: shipped CSS is 136.5KB
-  (ceiling 140KB), JS 3.56MB (ceiling 3.8MB), fonts 136.5KB (ceiling 180KB).
-
-Verification: build pass, 19/19 logic tests, 27/27 audit runs (9 views ×
-1440/768/390) with no contrast, heading, unnamed-control, target-size or
-overflow failures, Lighthouse 100 on accessibility, best practices and SEO for
-home, Atlas and Path map, and refreshed docs screenshots plus an updated
-11-slide deck.

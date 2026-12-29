@@ -241,79 +241,58 @@ npm run budget      # JS/CSS/font size ceilings
 
 ## The workbench
 
-`/` is the workbench: eight views over the same static export. Each view has its
-own 3D instrument and a wireframe mode. The **case file** opens full-screen over
-any view and pairs the argument with selected evidence. One Vite entry, one
-shell, no legacy console. Every figure carries a `Planets` / `Wire` switch.
+`/` is the workbench: eight views over the same static export. Each view has a
+glossy planet scene and a wireframe mode. The **case file** opens full-screen
+over any view and pairs the argument with selected evidence. One Vite entry, one
+shell, no legacy console. Every figure carries a `Planets` / `Wire` switch. The
+register is an instrument ledger: warm black and bone, Syne display, Space Grotesk
+reading, IBM Plex Mono telemetry, one accent per view and a cropped celestial body
+at the page edge.
 
-The identity is the **Deep Field** edition: an immersive orbital cockpit on a
-deep-ink field with a glowing planet limb, orbit arcs, CSS star layers and a
-shooting star, all tinted by the per-view accent. A compact glass rail indexes
-the eight views; a slim telemetry ticker runs under the command bar; and each
-view opens on a full-bleed, glossy planet viewport with banded procedural
-surfaces, atmospheric rims, rings, moons and overlay HUD tags. Planets are
-rendered by the restored orrery engine with richer shaders; KPI cells, panels,
-tickets and the case file share one glass instrumentation language. Every
-loop is lightweight CSS/DOM motion paused by the Motion toggle and reduced
-motion — there is no canvas animation loop.
-
-- **Overview** - fleet globe; glass sphere with data-dot continents, measuring
-  band, beacon and seven satellites on three orbits; fleet figures, module map,
-  fleet pulse, evidence.
-- **Survey** - survey dish; parabolic reflector on a radar deck whose sweep wakes
-  sixteen contacts; severity, ranking, coverage, searchable ledger.
-- **Path map** - ascent ramp; a helix of eight numbered beacons round a small
-  sun; autoplay, step, speed, cut/restore, clickable hops, hop detail, route
-  ledger. The cut turns the sun into a black hole.
-- **Atlas** - account system; faceted core in a sixteen-node constellation cage,
-  plus a full-width identity-graph workbench with a 64-account strip, search,
-  kind filters, distinct node shapes, straight/curved edges and an inspector.
-- **Drift** - split pair; two faceted bodies joined by a seven-node seam of
-  changes and drifting shards; route-aware diff, new and closed routes, edge
+- **Overview** - orrery; fleet figures, module map, fleet pulse, evidence.
+- **Survey** - ringed orbit; severity, ranking, coverage, searchable ledger.
+- **Path map** - solar system; autoplay, step, speed, cut/restore, clickable
+  bodies, hop detail, route ledger. The cut turns the star into a black hole.
+- **Atlas** - account system; star, 64 account bodies, trust arcs, plus a
+  full-width identity-graph workbench with a 64-account strip, search, kind
+  filters, distinct node shapes, straight/curved edges and an inspector.
+- **Drift** - planet pair; route-aware diff, new and closed routes, edge
   changes, the same comparator as `apsis diff`.
-- **Commands** - command core; a hexagonal glass crystal split by an incoming
-  beam into four spectral rays, one per verb; 114 recorded runs, typewriter
-  output, replay, copy.
-- **Extensions** - primitive bloom; an eighteen-petal phyllotaxis flower with a
-  seed head and rising pollen; 18 primitives, 288-cell coverage matrix, seven
+- **Commands** - command core; 114 recorded runs, typewriter output, replay, copy.
+- **Extensions** - ringed system; 18 primitives, 288-cell coverage matrix, seven
   contracts including the handoff, alert sample and the observed-path case.
-- **Blueprint** - five floating hexagonal slabs around a beam, plus the
-  event-horizon plate; pipeline, architecture, modules, scope, verification and
-  release state.
+- **Blueprint** - orbital planes plus the event-horizon plate; pipeline,
+  architecture, modules, scope, verification and release state.
 
 Global: `Cmd/Ctrl+K` command palette, motion toggle, fullscreen on every figure,
-a `Planets` / `Wire` switch on every instrument, ink field with a per-view
-accent and planet-limb background, orbital ticker, glass command bar, telescope
-plates with reticles and live telemetry, pill actions with sheen sweeps, hover
-dials on KPIs, automatic 2D fallback when WebGL is unavailable, clickable hops,
-Atlas nodes and bloom petals, and the same read-only export. Every loop sits
-behind the Motion toggle and `prefers-reduced-motion`. The architecture and
-interaction inventory are in
-[docs/DASHBOARD.md](docs/DASHBOARD.md) and the visual system in
-[docs/DESIGN.md](docs/DESIGN.md).
+a `Planets` / `Wire` switch on every instrument, sharp 2px panel geometry,
+floating glass topbar, warm-black field with a view accent, Syne display type, a
+cropped comet, planet, galaxy, pulsar, nebula or black hole at the page edge,
+64px HUD grid, fine grain, CRT scanlines, ambient edge glow, hero aura, moving
+constellation background, bloom-lit glass panels, neon focus states, automatic
+2D fallback when WebGL is unavailable, clickable bodies on Path map, Atlas,
+Drift and Extensions, and the same read-only export. The architecture and
+interaction inventory are in [docs/DASHBOARD.md](docs/DASHBOARD.md).
 
 ### Workbench screenshots
 
-![Overview: the fleet globe, satellites and KPI strip](docs/img/dashboard.png)
+![Overview: the fleet orrery, graphite planet and seven bodies](docs/img/dashboard.png)
 
-![Path map: the ascent ramp, numbered beacons and the hop rail](docs/img/dashboard-path.png)
+![Path map: the solar system, the hop rail and the cut](docs/img/dashboard-path.png)
 
 ![Atlas: the account system, fitted 940 x 500 identity graph and visible inspector](docs/img/dashboard-atlas.png)
 
 ![Identity graph full screen: the dialog over a scrim with the graph and inspector docked right](docs/img/dashboard-graph-full.png)
 
-![Drift: two faceted bodies, the changed seam, the route-aware diff and the new walks](docs/img/dashboard-drift.png)
+![Drift: two planets, the route-aware diff and the new walks](docs/img/dashboard-drift.png)
 
-![Blueprint: the hexagonal layer stack, pipeline, architecture and release state](docs/img/dashboard-blueprint.png)
+![Blueprint: orbital planes, pipeline, architecture and release state](docs/img/dashboard-blueprint.png)
 
 ![Scale: 64 accounts, 1,024 identities and 500,000 overlay events](docs/img/dashboard-scale.png)
 
 ![Case file: the full-screen report workspace, citation lattice, triage and case pack](docs/img/dashboard-reports.png)
 
-![Event horizon: the black hole, accretion disk and infalling stream on the Blueprint page](docs/img/dashboard-horizon.png)
-
-A cinematic 16:9 walkthrough deck with speaker notes is in
-[`docs/apsis-deck.pptx`](docs/apsis-deck.pptx) (11 slides).
+![Event horizon: the black-hole plate on the Blueprint page](docs/img/dashboard-horizon.png)
 
 The workbench replaces every earlier console and design-lab iteration.
 

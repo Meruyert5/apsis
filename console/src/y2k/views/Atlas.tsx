@@ -92,32 +92,24 @@ export function Atlas({
   const [hoverId, setHoverId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const expandRef = useRef<HTMLButtonElement>(null);
-  const focusReturn = useRef(false);
   const closeExpanded = () => {
-    focusReturn.current = true;
     setExpanded(false);
+    window.requestAnimationFrame(() => expandRef.current?.focus());
   };
 
   useEffect(() => {
     setSelectedId(bundle.nodes[0]?.id ?? null);
     setQuery("");
     setKind("all");
-    focusReturn.current = false;
     setExpanded(false);
   }, [account]);
 
   useEffect(() => {
-    if (!expanded) {
-      if (focusReturn.current) {
-        focusReturn.current = false;
-        expandRef.current?.focus();
-      }
-      return;
-    }
+    if (!expanded) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        focusReturn.current = true;
         setExpanded(false);
+        window.requestAnimationFrame(() => expandRef.current?.focus());
       }
     };
     const previous = document.body.style.overflow;
@@ -281,7 +273,7 @@ export function Atlas({
           variant="atlas"
           index="FIG. 04"
           title="Account system"
-          meta="16 bodies / one star"
+          meta="16 bodies / one fleet"
           tags={[`${fleet.length} accounts`, `${bundle.stats.identities} in focus`, `${bundle.edges.length} edges`]}
           note="Auto: bodies orbit / click one to switch account"
           foot={bundle.scenario.title}

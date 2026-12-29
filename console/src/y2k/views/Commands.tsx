@@ -117,7 +117,7 @@ export function Commands({
           variant="prism"
           index="FIG. 06"
           title="Command core"
-          meta="Dark core / data ring"
+          meta="Recorded output / read-only"
           tags={[`${commands.length} runs`, `${commandVerbs.length} verbs`, `${commandScenarios.length} scenarios`]}
           note="Auto: the beam reads the core"
           foot={current?.format ?? "text"}
