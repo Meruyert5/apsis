@@ -153,8 +153,13 @@ export function App() {
 
   return (
     <div className={`app ${motion ? "" : "motion-off"}`} data-view={view}>
-      <div className="bg-grid" aria-hidden="true" />
-      <div className="bg-strata" aria-hidden="true" />
+      <div className="n-field" aria-hidden="true">
+        <span className="n-nebula n-nebula--a" />
+        <span className="n-nebula n-nebula--b" />
+        <span className="n-nebula n-nebula--c" />
+        <span className="n-stars" />
+        <span className="n-grain" />
+      </div>
 
       <a className="skip" href="#main">Skip to workbench</a>
 
@@ -162,7 +167,7 @@ export function App() {
         <div className="rail-head">
           <div className="brand">
             <span className="brand-mark" aria-hidden="true">
-              <img src="./favicon.svg" alt="" width={34} height={34} />
+              <img src="./favicon.svg" alt="" width={28} height={28} />
             </span>
             <div>
               <b>Apsis</b>
@@ -191,20 +196,21 @@ export function App() {
           ))}
         </nav>
 
-        <div className="rail-note">
-          <div className="rail-note__top">
+        <div className="obs-slip rail-note">
+          <div className="slip-top">
             <span>Snapshot</span>
-            <em><i aria-hidden="true" />Read-only</em>
+            <em>Read-only</em>
           </div>
-          <b>{generatedLabel.split(" / ")[0]}</b>
-          <em className="rail-note__time">{generatedLabel.split(" / ")[1]} / 0 writes</em>
+          <b className="slip-title">{generatedLabel.split(" / ")[0]}</b>
+          <span className="slip-meta">{generatedLabel.split(" / ")[1]} / 0 writes</span>
           <p>The workbench never writes to an account.</p>
+          <span className="slip-stamp">Verified</span>
         </div>
 
         <div className="rail-foot">
           <div className="rail-metrics">
             <div><b>{snapshot.accounts}</b><span>accounts</span></div>
-            <div><b>{snapshot.identities}</b><span>identities</span></div>
+            <div><b>{snapshot.identities.toLocaleString("en-US")}</b><span>identities</span></div>
           </div>
           <Barcode />
           <div className="rail-foot-row">
@@ -219,54 +225,47 @@ export function App() {
       ) : null}
 
       <div className="app-main">
-        <header className="topbar">
-          <div className="crumb">
-            <button type="button" className="rail-toggle" onClick={() => setRail(true)} aria-label="Open navigation">
-              <Icon name="menu" />
-            </button>
-            <b>Apsis</b>
-            <span>/</span>
-            <span>{current.label}</span>
-          </div>
+        <div className="top-stack">
+          <header className="topbar">
+            <div className="crumb">
+              <button type="button" className="rail-toggle" onClick={() => setRail(true)} aria-label="Open navigation">
+                <Icon name="menu" />
+              </button>
+              <b>Apsis</b>
+              <i aria-hidden="true">/</i>
+              <span className="crumb-index">{current.index}</span>
+              <span>{current.label}</span>
+            </div>
 
-          <button type="button" className="search-launch" onClick={() => setPalette(true)}>
-            <Icon name="search" size={15} />
-            <span>Search or jump…</span>
-            <kbd>⌘K</kbd>
-          </button>
+            <button type="button" className="search-launch" onClick={() => setPalette(true)}>
+              <Icon name="search" size={15} />
+              <span>Search or jump…</span>
+              <kbd>⌘K</kbd>
+            </button>
 
-          <div className="top-actions">
-            <button type="button" className="case-launch" onClick={openCase} aria-label="Open case file reports">
-              <Icon name="reports" size={15} />
-              <span>Case file</span>
-            </button>
-            <button
-              type="button"
-              className={`motion-toggle ${motion ? "is-on" : ""}`}
-              aria-pressed={motion}
-              aria-label={motion ? "Pause motion" : "Enable motion"}
-              onClick={() => {
-                const next = !motion;
-                setMotion(next);
-                notify(next ? "Motion on" : "Motion paused");
-              }}
-            >
-              <i />
-              <span>Motion</span>
-            </button>
-            <span className="avatar" aria-hidden="true">MO</span>
-          </div>
-        </header>
-          <div className="tp-hud" aria-hidden="true">
-            <b>SYS {current.index}</b>
-            <span>Orbit lock · {current.label}</span>
-            <em>RA 17h 45m / Dec −29°</em>
-            <span>64 accounts</span>
-            <em>1,024 identities</em>
-            <span>512 routes</span>
-            <em>0 writes</em>
-            <span>Live telemetry</span>
-          </div>
+            <div className="top-actions">
+              <button type="button" className="case-launch" onClick={openCase} aria-label="Open case file reports">
+                <Icon name="reports" size={15} />
+                <span>Case file</span>
+              </button>
+              <button
+                type="button"
+                className={`motion-toggle ${motion ? "is-on" : ""}`}
+                aria-pressed={motion}
+                aria-label={motion ? "Pause motion" : "Enable motion"}
+                onClick={() => {
+                  const next = !motion;
+                  setMotion(next);
+                  notify(next ? "Motion on" : "Motion paused");
+                }}
+              >
+                <i />
+                <span>Motion</span>
+              </button>
+              <span className="avatar" aria-hidden="true">MO</span>
+            </div>
+          </header>
+        </div>
 
         <div className="workspace">
           <main id="main" key={view} className="view-wrap">
