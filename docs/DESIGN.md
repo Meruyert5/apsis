@@ -140,17 +140,32 @@ re-checks real computed contrast in browser.
 
 ## 3D instruments
 
-`Figure3D.tsx` is the original first baseline file from commit `3866934`, with only
-performance/robustness changes (no visual changes): lazy-loaded as its own JS chunk,
-DPR capped at 1.25/1 on low-power or ≤900px devices, composer capped at 1.0/1.2,
-`THREE.Clock` replaced with a `performance.now()` delta (no console warning), 30fps
-cap, rendering paused while the bay covers a hero (unless the figure is expanded),
-`webglcontextlost` falls back to the static diagram, and cleanup calls
-`forceContextLoss()`. Its illuminated glossy planet scenes, rim shells, dust, glow
-sprites, lights and orbit bodies remain the showpiece: full-bleed behind the HUD,
-masked on the copy edge, pointer-parallaxed (`--mx` / `--my`, throttled to ~20Hz),
-with a floating expand button top-right and original Planets/Wire/Reset controls
-bottom-right.
+`Figure3D.tsx` is still the original first baseline file from commit `3866934` in
+structure and interaction (orbit bodies, scales, route pulses, selector rings,
+Planets/Wire/Reset, drag/scroll/fullscreen), with two upgrades:
+
+- **Procedural planet skins** (`planetSkins.ts`) painted into seeded equirectangular
+  canvases and cached across scene rebuilds: ocean worlds, banded gas giants with
+  storms, molten lava worlds with glowing fissures, polar caps, craters, veins and
+  translucent additive cloud layers. Every surface uses `MeshStandardMaterial` with
+  map + bump + emissiveMap so the real scene lights, terminator and bloom shape a
+  true sphere instead of a flat circle.
+- **Richer instruments:** orbital rings are glowing torus tubes (plus layered
+  translucent ring bands around Overview, Stack and Drift's gas giant), the Atlas /
+  Path suns are granulated plasma spheres with corona arcs, the Commands pulsar has
+  beamed plasma cones, plasma rings and three orbiting satellites, Atlas links are
+  tubes with travelling light pulses, orbiting bodies are textured mini-worlds, and
+  each scene gets a 3D starfield + coloured haze behind the system.
+- **Performance/robustness carries over:** lazy-loaded 658 kB chunk, DPR capped at
+  1.25/1 on low-power or ≤900px devices, composer capped at 1.0/1.2, `performance.now`
+  delta (no `THREE.Clock` warning), 30fps cap, rendering paused while the bay covers
+  a hero (unless expanded), `webglcontextlost` fallback, `forceContextLoss()` cleanup
+  and full texture/geometry/material disposal (cached painted textures stay reusable).
+
+The full-bleed scene sits behind the HUD, masked on the copy edge, pointer-parallaxed
+(`--mx` / `--my`, throttled to ~20Hz), with a floating expand button top-right and the
+original Planets/Wire/Reset controls bottom-right. Wireframe mode keeps the separate
+vector-instrument pass.
 
 ## Motion
 
@@ -184,8 +199,8 @@ bottom-right.
 
 - `npm run audit` — 27/27 runs at 1440/768/390 (no overflow, no contrast failures).
 - `npm run test:logic` — 19/19.
-- `npm run budget` — CSS ≤ 140 kB (137.7 kB), JS ≤ 3800 kB (3547.2 kB), fonts
-  ≤ 180 kB (136.5 kB).
+- `npm run budget` — CSS ≤ 140 kB (137.7 kB), JS ≤ 3800 kB (3560.4 kB; main
+  2902.0 + Figure3D 658.4), fonts ≤ 180 kB (136.5 kB).
 - `lhci autorun` — accessibility 100, best-practices 100, SEO 100 (performance is a
   non-blocking warning under SwiftShader).
 - Manual/scripted checks: deck nav, bay open/close + `B` + Esc, sector index,

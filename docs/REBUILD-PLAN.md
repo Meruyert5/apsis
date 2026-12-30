@@ -12,9 +12,13 @@ Path route-chain states, panel/button micro-motion, sparse comets and hero gradi
 sway. Performance/robustness: lazy-loaded Figure3D chunk, adaptive DPR, removed
 backdrop-filter blur from fixed HUD bars, 20Hz-throttled pointer parallax, 3D paused
 under the bay, `THREE.Clock` replaced (no warning), WebGL context-loss fallback,
-`forceContextLoss()` cleanup, keyed error boundary. Verified: audit 27/27, logic
+`forceContextLoss()` cleanup, keyed error boundary. Pass 3 upgraded every planet
+with cached procedural canvas skins (ocean/gas/lava worlds, clouds, bump, emissive),
+torus orbit rings, layered ring bands, granulated stars, textured mini-worlds,
+Atlas link pulses, a pulsar beam/satellite system, marker glow textures and 3D
+backdrops; Figure3D chunk 658.4 kB, JS total 3560.4 kB. Verified: audit 27/27, logic
 19/19, Lighthouse accessibility/best-practices/SEO 100, budget CSS 137.7 kB / JS
-3547.2 kB (main 2901.9 + Figure3D 645.3) / fonts 136.5 kB. Current system reference:
+3560.4 kB / fonts 136.5 kB. Current system reference:
 [`DESIGN.md`](DESIGN.md).
 **Date:** 2026-12-30
 **Baseline:** `eae3fcc` (live cool Turning Point build) with the 3D figure builders and identity graph from `3866934` kept as the starting point.
