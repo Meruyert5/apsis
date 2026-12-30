@@ -2,7 +2,8 @@ import { useId } from "react";
 import type { CSSProperties } from "react";
 
 const MONO = "var(--font-mono)";
-const SERIF = "var(--font-serif)";
+const DISPLAY = "var(--font-display)";
+const DATA = "var(--font-ui)";
 
 /* ------------------------------------------------------------------ route schematic */
 
@@ -236,7 +237,7 @@ export function DriftFigure({
           <i className="drift-fig__ring" style={{ position: "absolute", left: "50%", top: "50%", width: 92, height: 26, margin: "-13px 0 0 -46px", border: "1px solid #ff9ecb", borderRadius: "50%", transform: "rotate(-18deg)", boxShadow: "0 0 10px -2px #ff9ecb, inset 0 0 0 3px rgba(255,255,255,.07)" }} />
           <i style={{ ...moon, background: "radial-gradient(circle at 35% 30%, #fff, #ffd2ec 55%, #a03375)" }} />
         </div>
-        <b style={{ fontFamily: SERIF, fontWeight: 400, fontSize: 30, lineHeight: 0.9, color: "var(--text-1)" }}>{String(before).padStart(2, "0")}</b>
+        <b style={{ fontFamily: DATA, fontWeight: 600, fontSize: 30, lineHeight: 0.9, letterSpacing: "-.02em", color: "var(--text-1)", fontVariantNumeric: "tabular-nums" }}>{String(before).padStart(2, "0")}</b>
         <em style={{ fontStyle: "normal", fontFamily: MONO, fontSize: 8, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--text-3)" }}>routes</em>
       </div>
 
@@ -261,7 +262,7 @@ export function DriftFigure({
           <i className="drift-fig__ring" style={{ position: "absolute", left: "50%", top: "50%", width: 100, height: 26, margin: "-13px 0 0 -50px", border: "1px solid color-mix(in srgb, var(--act) 58%, #fff 12%)", borderRadius: "50%", transform: "rotate(-24deg)", boxShadow: "0 0 10px -2px var(--act), inset 0 0 0 3px rgba(255,255,255,.07)" }} />
           <i style={{ ...moon, background: "radial-gradient(circle at 35% 30%, #fff, #8fe9ff 55%, #1d6eaa)" }} />
         </div>
-        <b style={{ fontFamily: SERIF, fontWeight: 400, fontSize: 30, lineHeight: 0.9, color: "var(--text-1)" }}>{String(after).padStart(2, "0")}</b>
+        <b style={{ fontFamily: DATA, fontWeight: 600, fontSize: 30, lineHeight: 0.9, letterSpacing: "-.02em", color: "var(--text-1)", fontVariantNumeric: "tabular-nums" }}>{String(after).padStart(2, "0")}</b>
         <em style={{ fontStyle: "normal", fontFamily: MONO, fontSize: 8, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--text-3)" }}>routes</em>
       </div>
     </div>
@@ -361,13 +362,13 @@ export function CoverageFigure({
           })}
         </svg>
         <span style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 2 }}>
-          <b style={{ fontFamily: SERIF, fontWeight: 400, fontSize: 22, lineHeight: 1, color: "var(--text-1)" }}>{Math.round(ratio * 100)}%</b>
+          <b style={{ fontFamily: DATA, fontWeight: 600, fontSize: 21, lineHeight: 1, letterSpacing: "-.02em", color: "var(--text-1)" }}>{Math.round(ratio * 100)}%</b>
           <em style={{ fontStyle: "normal", fontFamily: MONO, fontSize: 6.5, letterSpacing: ".14em", textTransform: "uppercase", color: "var(--text-3)" }}>coverage</em>
         </span>
       </div>
       <div style={{ minWidth: 0, display: "flex", flexDirection: "column", gap: 3 }}>
         <span style={{ fontFamily: MONO, fontSize: 8, letterSpacing: ".18em", textTransform: "uppercase", color: "var(--act)" }}>Coverage telemetry</span>
-        <b style={{ fontFamily: SERIF, fontWeight: 400, fontSize: 20, lineHeight: 1.1, color: "var(--text-1)" }}>{covered} / {total} account-primitive cells</b>
+        <b style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 17, lineHeight: 1.15, letterSpacing: "-.015em", color: "var(--text-1)" }}>{covered} / {total} account-primitive cells</b>
         <em style={{ fontStyle: "normal", fontFamily: MONO, fontSize: 8, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--text-3)" }}>{rows.length} primitives · {accounts} account contacts</em>
       </div>
       <div className="cov-fig__bars" aria-hidden="true" style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 56, padding: "4px 2px 2px", borderBottom: "1px solid var(--line-2)" }}>

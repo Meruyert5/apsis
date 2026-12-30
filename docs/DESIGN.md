@@ -4,14 +4,17 @@ Apsis is a cloud identity workbench: a read-only control surface over a syntheti
 64-account AWS-style identity graph. **Orbital Cockpit** is the current visual system:
 a cinematic space cockpit built around the original baseline 3D planet scenes.
 
-- **Bridge** — a full-viewport live 3D scene behind a fixed HUD canopy: top command
-  bar, corner brackets, targeting reticle, scan sweep, right-hand telemetry rails,
-  and a bottom command deck carrying the live feed, eight-sector nav and the
-  Instrument bay toggle.
-- **Instrument bay** — every view's data consoles live in a deployable sheet
-  (`.view-body`) that rises from the command deck on desktop. It has its own
-  console chrome bar, opaque deep-space glass surface and scrollable content;
-  on ≤900px the bay flows below the cockpit hero as a normal document.
+- **Bridge** — a full-viewport live 3D scene (transparent WebGL over a layered
+  nebula/starfield/grid field) behind a fixed HUD canopy: top command bar, corner
+  brackets, targeting reticle, scan sweep, right-hand telemetry rails, and a bottom
+  command deck carrying the live feed, eight-sector nav and utilities.
+- **Data consoles below the hero** — every view's content (`.view-body`) flows
+  directly beneath the hero inside the fixed cockpit frame, so scrolling reveals the
+  panels, figures and tables immediately. While in the content section the HUD frame
+  dims, a console chrome bar (`Instrument bay / 0n`, snapshot meta, Close bay) appears
+  under the top bar, and the deck button flips from **View contents** to **Back to
+  top**; `B` / the palette action scroll between them. On ≤900px the same content
+  flows in the normal document scroll.
 
 Research and rejected directions are in [`REBUILD-PLAN.md`](REBUILD-PLAN.md);
 interactions are in [`DASHBOARD.md`](DASHBOARD.md).
@@ -62,15 +65,21 @@ re-checks real computed contrast in browser.
 
 ## Typography
 
+The system has a clear three-part type hierarchy. Instrument Serif appears **only**
+for the cinematic hero display line (roman + one italic accent word), paired with
+Syne 800 caps; every dashboard heading, metric, overlay and report uses the
+instrumental sans/mono system — no serif italics in data surfaces or the case file.
+
 | Role | Face | Notes |
 | --- | --- | --- |
-| Hero line 1 | Instrument Serif roman + italic accent | `clamp(46px, 5vw, 82px)`, line-height `.92` |
+| Hero line 1 | Instrument Serif roman + italic accent | `clamp(46px, 5vw, 82px)`, line-height `.92`; one accent word only |
 | Hero line 2 | Syne 800 caps | `clamp(30px, 3.4vw, 56px)`, line-height `.92`, gradient accent word (`--act → --act-2`) |
-| Chapter / slip title | Instrument Serif roman + italic | `clamp(36px, 3.8vw, 58px)` in the bay; slip `clamp(24px, 2vw, 31px)` |
-| Eyebrow / kicker | IBM Plex Mono 500 uppercase, diamond/dot signal | `.22em` tracking in a chamfered HUD chip |
-| Lede / body | Space Grotesk 400 | 16px / 1.66 (hero), 14.5px / 1.65 (bay) |
-| HUD chrome / readouts | IBM Plex Mono | 8–11px / wide tracking uppercase |
-| Telemetry / KPI values | Instrument Serif + mono | Serif metrics in `--act`, mono numbers in rails |
+| Dashboard chapter / report title | Syne 800 caps / sentence case | Overview chapter `clamp(30px, 3.1vw, 46px)`; case report title `clamp(26px, 3vw, 34px)` |
+| Panel / slip / figure title | Syne 700 | `18–25px`, line-height 1.05–1.12, negative tracking; slip & figure metrics use Space Grotesk 600 |
+| Eyebrow / kicker | IBM Plex Mono 500 uppercase, diamond/dot signal | `.18–.22em` tracking in a chamfered HUD chip or hairline |
+| Lede / body / report prose | Space Grotesk 400 | 16px / 1.66 hero; 14.5px / 1.68 bay; 13px / 1.7 report sections, max 78ch |
+| HUD chrome / labels / table heads | IBM Plex Mono | 8–11px / wide tracking uppercase, tabular numerals |
+| KPI / counters | Space Grotesk 500–600 tabular | `22–30px`, sans metrics in `--act`; mono values in telemetry rails |
 
 ## Shell & composition
 
@@ -82,18 +91,18 @@ re-checks real computed contrast in browser.
   re-renders the dashboard once per second.
 - **HUD frame** (`fixed`, between top bar and deck, pointer-events none): four corner
   brackets, concentric targeting reticle aligned to the 3D body (65% / 48%), and a
-  slow scan sweep. Hidden while the instrument bay is open or focus mode is on.
-- **Bridge stage:** full-bleed original 3D scene (`position:absolute; inset:0`),
+  slow scan sweep. Hidden while the content section is in view or focus mode is on.
+- **Bridge stage:** full-bleed upgraded 3D scene (`position:absolute; inset:0`),
   left-to-right scrim over the copy column, right telemetry rail from real snapshot
   facts, and the mixed serif/caps headline, lede, angular CTA pair (`clip-path`
   chamfers), and mono meta line. Overview uses the fleet orrery in a `.plate-wrap`;
   Survey and Drift add a 6-cell inline KPI row across the base. A quiet drag/scroll
-  hint sits above the Planets/Wire/Reset controls on desktop.
+  hint sits above the single Reset control on desktop.
 - **Bottom command deck** (`fixed`, 76px): live-feed marquee of real snapshot facts,
   numbered eight-sector nav (`aria-current`), a `.deck-utils` group — Orbit tour
-  (`T`), Focus mode (`F`), Keyboard map (`?`) — and the Instrument bay toggle
-  (`.deck-console`, `B`). Below 1040px the nav compresses to numbered pips (with full
-  `aria-label`s); below 1320px the feed hides.
+  (`T`), Focus mode (`F`), Keyboard map (`?`) — and the View contents / Back to top
+  action (`.deck-console`, `B`). Below 1040px the nav compresses to numbered pips
+  (with full `aria-label`s); below 1320px the feed hides.
 - **Focus mode:** slides the top bar upward and the deck downward while the bridge
   stage expands to the full viewport; the reticle dims, the copy and 3D scene stay,
   and a floating `Exit focus [F]` chip appears. Toggled by `F`, Esc or the deck icon.
@@ -104,19 +113,29 @@ re-checks real computed contrast in browser.
 - **Keyboard map overlay:** `?` opens a two-column cockpit key sheet (Move / View)
   with keycap styling and focus-safe shortcuts; accessible from the deck icon or
   Sectors → Keys. Shortcuts pause while typing in inputs.
-- **Instrument bay:** `.view-body` is a fixed sheet between top bar and deck
-  (`transform: translateY(100%) → none` on `.console-open`, 620ms `--ease-out`),
-  with a 64px console chrome bar (`Instrument bay / 0n`, label, snapshot meta,
-  Close bay). Content is centered to 1440px inside 92px top padding, with an opaque
-  deep-space surface so the bridge never ghosts through; each child rises in a short
-  55ms stagger. On ≤900px it becomes static flow beneath the hero.
+- **Content section (`.view-body`):** flows below the hero inside the scrolling
+  cockpit stage (`padding: 86px clamp(24px,4vw,64px) 104px`), with an opaque
+  deep-space gradient, accent glow and a subtle 28px technical grid. Each child rises
+  in a short 55ms stagger when the section enters view. A fixed 64px console chrome
+  bar appears at the top of the stage while scrolled into the data, with a Close bay
+  action that scrolls back to the hero; the layout is centered to 1440px.
 - **Sector index overlay:** full-screen blurred map of all eight sectors with giant
   Syne names, descriptions, live facts and arrow; header carries Keys + Close, footer
   carries Auto tour + Focus mode controls so mobile keeps every tool reachable.
-- **Command palette (`⌘K`)** and **Case file drawer** keep their full flows in the
-  cockpit's dark angular surface language. The palette now also exposes cockpit
-  actions: open/collapse bay, focus mode, orbit tour, motion, export snapshot JSON,
+- **Command palette (`⌘K`)** redesigned in the cockpit's angular teal language
+  (chamfered panel, accent left rail on selection, mono kinds) with cockpit actions:
+  view contents/back to top, focus mode, orbit tour, motion, export snapshot JSON,
   copy view link and keyboard shortcuts.
+- **Case file drawer:** a 940px professional analyst report, not an editorial
+  paper piece. Header carries a diamond kicker, clean Syne summary line, mono hash,
+  account selector and angular actions; report tabs are underlines; the route
+  figure is a hairline SVG panel; the report title is Syne 800; confidence, callout
+  question, verdict and summary use Space Grotesk with a left-accent question block;
+  facts are angular stat cells; tabs are a segmented control; sections use diamond
+  bullets and Syne 700 headings; tables, selected evidence, citations, timeline
+  events, cut-simulator checkboxes, triage notes, saved investigations, run history
+  and limits all use square 2px-radius bordered surfaces, mono micro-labels and
+  readable sans prose. No Instrument Serif or italics anywhere in the drawer.
 - **Resilience:** every view is wrapped in a keyed error boundary (`.view-fault`) that
   offers a return to Overview; WebGL init/context-loss falls back to the static SVG
   diagram; the console is free of runtime errors.
@@ -163,19 +182,26 @@ re-checks real computed contrast in browser.
 structure and interaction (orbit bodies, scales, route pulses, selector rings,
 drag/scroll/reset/fullscreen), with two upgrades:
 
-- **Procedural planet skins** (`planetSkins.ts`) painted into seeded equirectangular
-  canvases and cached across scene rebuilds: ocean worlds, banded gas giants with
-  storms, molten lava worlds with glowing fissures, polar caps, craters, veins and
-  translucent additive cloud layers. Every surface uses `MeshStandardMaterial` with
-  map + bump + emissiveMap so the real scene lights, terminator and bloom shape a
-  true sphere instead of a flat circle.
-- **Richer instruments:** orbital rings are glowing torus tubes (plus layered
-  translucent ring bands around Overview, Stack and Drift's gas giant), the Atlas /
-  Path suns are granulated plasma spheres with corona arcs, the Commands pulsar has
-  beamed plasma cones, plasma rings and three orbiting satellites, Atlas links are
-  tubes with travelling light pulses, orbiting bodies are textured mini-worlds, and
-  each scene gets a 3D starfield + coloured haze behind the system.
-- **Performance/robustness carries over:** lazy-loaded 629 kB chunk, DPR capped at
+- **Procedural planet skins** (`planetSkins.ts`) painted into seeded 1024×512
+  (512×256 for orbiting bodies) equirectangular canvases and cached across scene
+  rebuilds: ocean worlds, banded gas giants with storms, molten lava worlds with
+  glowing fissures, polar caps, craters, veins and translucent additive cloud layers.
+  Every surface uses `MeshStandardMaterial` with map + bump + emissiveMap so the real
+  scene lights, terminator and bloom shape a true sphere instead of a flat circle;
+  cores render at 128×80 segments with dual Fresnel atmosphere shells and a soft aura.
+- **Richer instruments:** orbit lines are glowing torus tubes; gas worlds carry a
+  procedural **shader ring disc** (radial density bands, three ring gaps, angular
+  sparkle, animated time) around Overview, Survey, Extensions, Blueprint and Drift's
+  gas giant; the Atlas / Path suns are granulated plasma spheres with corona arcs;
+  the Commands pulsar has beamed plasma cones, plasma rings and three orbiting
+  satellites; Atlas links are tubes with travelling light pulses; orbiting bodies are
+  textured mini-worlds; Overview, Survey and Extensions add orbiting textured moons;
+  and each scene gets a 3D starfield + coloured haze.
+- **Living background:** the WebGL canvas is transparent (alpha 0 clear) so the CSS
+  deep-space field shows through behind the scene — layered radial nebula glows,
+  animated multi-stop nebula clouds, a diagonal milky-way wash, three tiers of
+  twinkling/colored stars, perspective floor grid, comets, grain and vignette.
+- **Performance/robustness carries over:** lazy-loaded 631 kB chunk, DPR capped at
   1.25/1 on low-power or ≤900px devices, composer capped at 1.0/1.2, `performance.now`
   delta (no `THREE.Clock` warning), 30fps cap, rendering paused while the bay covers
   a hero (unless expanded), `webglcontextlost` fallback, `forceContextLoss()` cleanup
@@ -224,12 +250,12 @@ and the OG image is a fresh 1200×630 capture of the live console.
 
 - `npm run audit` — 27/27 runs at 1440/768/390 (no overflow, no contrast failures).
 - `npm run test:logic` — 19/19.
-- `npm run budget` — CSS ≤ 140 kB (136.9 kB), JS ≤ 3800 kB (3550.2 kB; main
-  2921.3 + Figure3D 628.9), fonts ≤ 180 kB (136.5 kB).
+- `npm run budget` — CSS ≤ 140 kB (137.5 kB), JS ≤ 3800 kB (3553.7 kB; main
+  2922.7 + Figure3D 631.0), fonts ≤ 180 kB (136.5 kB).
 - `lhci autorun` — accessibility 100, best-practices 100, SEO 100 (performance is a
   non-blocking warning under SwiftShader).
-- Manual/scripted checks: deck nav, bay open/close + `B` + Esc, sector index,
-  command palette (incl. 7 cockpit actions), case file, motion/`M`, focus mode/`F`
-  + exit, orbit tour/`T` + 9s advance + stop, keyboard map/`?`, figure fullscreen,
-  identity graph fullscreen, matrix→path deep link, `#/path?account=…`,
-  `#/overview?case=1`.
+- Manual/scripted checks: scroll from hero to content + chrome/Back to top, deck nav,
+  sector index, command palette (incl. 7 cockpit actions), case file tabs/notes,
+  motion/`M`, focus mode/`F` + exit, orbit tour/`T` + 9s advance + stop, keyboard
+  map/`?`, figure fullscreen, identity graph fullscreen, matrix→path deep link,
+  `#/path?account=…`, `#/overview?case=1`.

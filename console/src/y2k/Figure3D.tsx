@@ -1633,19 +1633,60 @@ function curveTube(curve: THREE.QuadraticBezierCurve3, color: number, opacity: n
   );
 }
 
-function addRingBands(parent: THREE.Group, inner: number, outer: number, accent: number, count = 4, opacity = 0.1) {
-  const tones = [accent, BONE, accent, 0xffffff];
-  for (let i = 0; i < count; i += 1) {
-    const span = (outer - inner) / count;
-    const r0 = inner + span * i + span * 0.12;
-    const r1 = r0 + span * 0.68;
-    const band = new THREE.Mesh(
-      new THREE.RingGeometry(r0, r1, 160),
-      basic(tones[i % tones.length], opacity * (1 - i * 0.14)),
-    );
-    band.rotation.x = -Math.PI / 2;
-    parent.add(band);
-  }
+function ringDisc(inner: number, outer: number, accent: number, opacity = 0.72, seed = 1) {
+  const mat = new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uInner: { value: inner },
+      uOuter: { value: outer },
+      uColorA: { value: new THREE.Color(accent).multiplyScalar(0.8) },
+      uColorB: { value: new THREE.Color(BONE).lerp(new THREE.Color(accent), 0.35).multiplyScalar(0.46) },
+      uOpacity: { value: opacity },
+      uSeed: { value: seed },
+    },
+    vertexShader: `
+      varying vec2 vPos;
+      void main() {
+        vPos = position.xy;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: `
+      uniform float uTime;
+      uniform float uInner;
+      uniform float uOuter;
+      uniform float uOpacity;
+      uniform float uSeed;
+      uniform vec3 uColorA;
+      uniform vec3 uColorB;
+      varying vec2 vPos;
+      void main() {
+        float r = length(vPos);
+        float t = clamp((r - uInner) / max(0.0001, uOuter - uInner), 0.0, 1.0);
+        float ang = atan(vPos.y, vPos.x);
+        float bands = 0.5 + 0.5 * sin(t * 96.0 + sin(t * 19.0 + uSeed) * 4.5 + uSeed);
+        float fine = 0.5 + 0.5 * sin(t * 260.0 + uSeed * 2.3);
+        float density = 0.36 + 0.36 * bands + 0.16 * fine;
+        float gap = 1.0
+          - 0.84 * (1.0 - smoothstep(0.0, 0.016, abs(t - 0.3)))
+          - 0.7 * (1.0 - smoothstep(0.0, 0.012, abs(t - 0.62)))
+          - 0.5 * (1.0 - smoothstep(0.0, 0.008, abs(t - 0.79)));
+        float edge = smoothstep(0.0, 0.05, t) * (1.0 - smoothstep(0.9, 1.0, t));
+        float alpha = clamp(edge * density * uOpacity * gap, 0.0, 0.86);
+        vec3 col = mix(uColorA, uColorB, clamp(0.18 + 0.44 * bands + 0.12 * sin(ang * 3.0 + uSeed), 0.0, 1.0));
+        col *= 0.1 + 0.25 * bands + 0.06 * fine;
+        col += vec3(0.22) * pow(max(0.0, sin(ang * 36.0 + t * 120.0 + uTime * 0.16)), 26.0);
+        gl_FragColor = vec4(col, alpha);
+      }
+    `,
+    transparent: true,
+    blending: THREE.NormalBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+  });
+  const mesh = new THREE.Mesh(new THREE.RingGeometry(inner, outer, 192, 8), mat);
+  mesh.rotation.x = -Math.PI / 2;
+  return { mesh, mat };
 }
 
 function addBackdrop(root: THREE.Group, glow: THREE.Texture, accent: number, count = 150) {
@@ -1664,9 +1705,9 @@ function addBackdrop(root: THREE.Group, glow: THREE.Texture, accent: number, cou
     map: glow, color: 0xdfeaff, size: 0.065, transparent: true, opacity: 0.55,
     blending: THREE.AdditiveBlending, depthWrite: false, alphaTest: 0.02,
   })));
-  const hazeA = sprite(glow, accent, 0.085, 11.5);
+  const hazeA = sprite(glow, accent, 0.055, 11.5);
   hazeA.position.set(-3.6, 1.4, -5.2);
-  const hazeB = sprite(glow, VIOLET, 0.07, 9.5);
+  const hazeB = sprite(glow, VIOLET, 0.04, 9.5);
   hazeB.position.set(4.2, -1.6, -6);
   root.add(hazeA, hazeB);
 }
@@ -1675,7 +1716,7 @@ function sunBody(radius: number, glow: THREE.Texture, accent: number, variant: F
   const group = new THREE.Group();
   const kind = variant === "atlas" ? "violet" : variant === "prism" ? "cyan" : "amber";
   const core = new THREE.Mesh(
-    new THREE.SphereGeometry(radius, 64, 48),
+    new THREE.SphereGeometry(radius, 96, 64),
     new THREE.MeshBasicMaterial({
       map: starSurfaceTexture(kind),
       color: new THREE.Color(kind === "amber" ? 0xfff1d6 : kind === "violet" ? 0xe9e4ff : 0xe6fffb),
@@ -1816,27 +1857,7 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
     return ring;
   });
 
-  if (spec.band) {
-    for (let i = 0; i < 3; i += 1) {
-      const mat = basic(i % 2 ? accent : BONE, 0.09 - i * 0.02);
-      const mesh = new THREE.Mesh(
-        new THREE.RingGeometry(spec.core * 1.85 + i * 0.14, spec.core * 2.15 + i * 0.14, 160),
-        mat,
-      );
-      mesh.rotation.x = -Math.PI / 2;
-      system.add(mesh);
-    }
-    for (let i = 0; i < 7; i += 1) {
-      if (i === 3) continue;
-      const radius = spec.core * (1.62 + i * 0.13);
-      const mesh = new THREE.Mesh(
-        new THREE.RingGeometry(radius, radius + 0.007, 160),
-        basic(i % 2 ? accent : BONE, 0.18 - i * 0.018),
-      );
-      mesh.rotation.x = -Math.PI / 2;
-      system.add(mesh);
-    }
-  }
+  const ringShaders: THREE.ShaderMaterial[] = [];
 
   let coreMesh: THREE.Mesh | null = null;
   let cloudMesh: THREE.Mesh | null = null;
@@ -1852,7 +1873,7 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
     pulsar.rotation.z = 0.26;
     pulsar.rotation.x = 0.08;
     const core = new THREE.Mesh(
-      new THREE.SphereGeometry(spec.core * 1.04, 56, 40),
+      new THREE.SphereGeometry(spec.core * 1.04, 72, 52),
       new THREE.MeshBasicMaterial({
         map: starSurfaceTexture("cyan"),
         color: new THREE.Color(0xf0fffc),
@@ -1927,21 +1948,46 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
       variant === "dish" ? "mint" : variant === "bloom" ? "violet" : variant === "stack" ? "amber" : "terran";
     const skin = createPlanetSkin(skinKind, 29 + variant.length * 17);
     const coreMat = planetMaterial(skin);
-    coreMesh = new THREE.Mesh(new THREE.SphereGeometry(spec.core, 96, 64), coreMat);
+    coreMesh = new THREE.Mesh(new THREE.SphereGeometry(spec.core, 128, 80), coreMat);
     coreMesh.rotation.z = variant === "stack" ? -0.12 : 0.16;
-    const rim = rimShell(spec.core * 1.018, accent, 2.25);
-    const aura = sprite(glow, accent, 0.14, spec.core * 5.6);
-    system.add(coreMesh, rim, aura);
+    const rim = rimShell(spec.core * 1.018, accent, 2.15);
+    const rimOuter = rimShell(spec.core * 1.07, accent, 3.4);
+    (rimOuter.material as THREE.ShaderMaterial).uniforms.uColor.value.multiplyScalar(0.5);
+    const aura = sprite(glow, accent, 0.11, spec.core * 5.4);
+    system.add(coreMesh, rim, rimOuter, aura);
     if (skin.cloud) {
       cloudMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(spec.core * 1.012, 72, 48),
-        cloudMaterial(skin.cloud, 0.34),
+        new THREE.SphereGeometry(spec.core * 1.012, 96, 64),
+        cloudMaterial(skin.cloud, variant === "orb" ? 0.22 : 0.25),
       );
       cloudMesh.rotation.z = coreMesh.rotation.z;
       system.add(cloudMesh);
     }
-    if (variant === "orb") addRingBands(system, spec.core * 1.16, spec.core * 1.38, accent, 5, 0.095);
-    if (variant === "stack") addRingBands(system, spec.core * 1.22, spec.core * 1.44, accent, 4, 0.09);
+  }
+  const ringConfig: [number, number, number] | null =
+    variant === "orb" ? [1.15, 1.68, 0.52] :
+    variant === "dish" ? [1.48, 2.3, 0.62] :
+    variant === "bloom" ? [1.6, 2.7, 0.58] :
+    variant === "stack" ? [1.2, 1.82, 0.6] :
+    null;
+  if (ringConfig) {
+    const disc = ringDisc(spec.core * ringConfig[0], spec.core * ringConfig[1], accent, ringConfig[2], variant.length * 1.3);
+    system.add(disc.mesh);
+    ringShaders.push(disc.mat);
+  }
+  let moonRig: THREE.Group | null = null;
+  let moonMesh: THREE.Mesh | null = null;
+  if (variant === "orb" || variant === "dish" || variant === "bloom") {
+    const factor = variant === "orb" ? 1.13 : 1.34;
+    const moonSkin = createPlanetSkin(variant === "orb" ? "mint" : variant === "dish" ? "indigo" : "rose", 811 + variant.length, true);
+    moonRig = new THREE.Group();
+    moonRig.rotation.set(0.36, 0, variant === "bloom" ? -0.2 : 0.16);
+    moonMesh = new THREE.Mesh(new THREE.SphereGeometry(spec.core * 0.07, 32, 24), planetMaterial(moonSkin));
+    moonMesh.position.set(spec.core * factor, 0, 0);
+    const moonHalo = sprite(glow, BONE, 0.22, spec.core * 0.07 * 6);
+    moonHalo.position.copy(moonMesh.position);
+    moonRig.add(moonMesh, moonHalo);
+    system.add(moonRig);
   }
   if (spec.hole) {
     hole = holeBody(spec.core * 1.5, glow, accent);
@@ -1975,7 +2021,7 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
 
     const color = i === 0 && !spec.star ? BONE : [accent, BONE, VIOLET, MINT, AMBER, 0x7b86c9][i % 6];
     const mat = planetMaterial(bodySkinsList[i % bodySkinsList.length]);
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(spec.body, 32, 24), mat);
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(spec.body, 40, 28), mat);
     mesh.position.copy(pos);
     mesh.rotation.z = 0.15 + (i % 4) * 0.12;
     const halo = sprite(glow, color, 0.4, spec.body * 6);
@@ -2086,6 +2132,11 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
       });
       if (coreMesh) coreMesh.rotation.y = time * 0.055;
       if (cloudMesh) cloudMesh.rotation.y = -time * 0.034;
+      ringShaders.forEach((mat) => { mat.uniforms.uTime.value = time; });
+      if (moonRig && moonMesh) {
+        moonRig.rotation.y = time * 0.26;
+        moonMesh.rotation.y = time * 0.46;
+      }
       if (sun) {
         sun.core.rotation.y = time * 0.045;
         sun.halo.scale.setScalar(spec.core * (7.2 + Math.sin(time * 1.2) * 0.3));
@@ -2265,19 +2316,20 @@ function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
   base.position.y = -1.95;
   root.add(base);
 
+  const driftRings: THREE.ShaderMaterial[] = [];
   const leftSkin = createPlanetSkin("rose", 311);
   const rightSkin = createPlanetSkin("indigo", 419);
   const planets = [-1.45, 1.45].map((x, index) => {
     const skin = index === 0 ? leftSkin : rightSkin;
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.92, 96, 64), planetMaterial(skin));
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.92, 128, 80), planetMaterial(skin));
     mesh.position.set(x, 0.2, 0);
     mesh.rotation.z = index === 0 ? 0.18 : -0.24;
-    const shell = rimShell(0.94, accent, 2.3);
+    const shell = rimShell(0.94, accent, 2.2);
     shell.position.copy(mesh.position);
     const cloud = skin.cloud
       ? new THREE.Mesh(
-          new THREE.SphereGeometry(0.93, 72, 48),
-          cloudMaterial(skin.cloud, index === 0 ? 0.28 : 0.32),
+          new THREE.SphereGeometry(0.93, 96, 64),
+          cloudMaterial(skin.cloud, index === 0 ? 0.3 : 0.34),
         )
       : null;
     if (cloud) {
@@ -2291,16 +2343,10 @@ function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
     if (index === 1) {
       const ringGroup = new THREE.Group();
       ringGroup.position.set(x, 0.2, 0);
-      ringGroup.rotation.set(-Math.PI / 2 + 0.42, 0, 0.32);
-      const tones = [accent, BONE, accent, VIOLET];
-      for (let r = 0; r < 4; r += 1) {
-        const inner = 1.14 + r * 0.09;
-        const band = new THREE.Mesh(
-          new THREE.RingGeometry(inner, inner + 0.055, 128),
-          basic(tones[r], 0.16 - r * 0.028),
-        );
-        ringGroup.add(band);
-      }
+      ringGroup.rotation.set(0.42, 0, 0.32);
+      const ringConfig = ringDisc(1.14, 1.6, accent, 0.72, 7.3);
+      ringGroup.add(ringConfig.mesh);
+      driftRings.push(ringConfig.mat);
       root.add(ringGroup);
     }
     return { mesh, cloud };
@@ -2368,6 +2414,7 @@ function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
         mesh.rotation.y = time * (index === 0 ? 0.16 : -0.12);
         if (cloud) cloud.rotation.y = time * (index === 0 ? -0.1 : 0.07);
       });
+      driftRings.forEach((mat) => { mat.uniforms.uTime.value = time; });
       moonOrbit.rotation.y = time * 0.32;
       moon.rotation.y = time * 0.5;
       const added = Math.max(0, Math.min(7, state.count));
@@ -2850,10 +2897,7 @@ export function Figure3D({
       return;
     }
 
-    renderer.setClearColor(0x08090b, 1);
-    // Keep the full-bleed instrument smooth on laptops and phones: cap the
-    // backing store a little lower on small/slow devices instead of shading
-    // 1.5x pixels and a 1.2x bloom chain per frame.
+    renderer.setClearColor(0x000000, 0);
     const lowPower =
       window.matchMedia("(max-width: 900px)").matches ||
       (navigator.hardwareConcurrency ?? 8) <= 4;
@@ -2861,8 +2905,7 @@ export function Figure3D({
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x08090b);
-    scene.fog = new THREE.FogExp2(0x08090b, 0.012);
+    scene.fog = new THREE.FogExp2(0x03080e, 0.007);
     const preset = { ...CAMERA[variant], ...(mode === "planets" ? PLANET_CAMERA[variant] : {}) };
     const camera = new THREE.PerspectiveCamera(preset.fov, 1, 0.1, 100);
     camera.position.set(...preset.position);

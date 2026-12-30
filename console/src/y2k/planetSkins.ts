@@ -149,6 +149,7 @@ function blob(
 }
 
 function paintWorld(ctx: CanvasRenderingContext2D, width: number, height: number, pal: Palette, rand: () => number) {
+  const k = width / 512;
   const base = ctx.createLinearGradient(0, 0, 0, height);
   base.addColorStop(0, mix(pal.deep, "#ffffff", 0.16));
   base.addColorStop(0.16, pal.mid);
@@ -159,7 +160,7 @@ function paintWorld(ctx: CanvasRenderingContext2D, width: number, height: number
   ctx.fillRect(0, 0, width, height);
 
   // ocean depth variation
-  for (let i = 0; i < 46; i += 1) {
+  for (let i = 0; i < Math.round(46 * k); i += 1) {
     wrapEllipse(
       ctx, width, rand() * width, rand() * height,
       18 + rand() * 62, 10 + rand() * 34, rand() * Math.PI,
@@ -168,7 +169,7 @@ function paintWorld(ctx: CanvasRenderingContext2D, width: number, height: number
   }
 
   // continents / islands
-  const clusters = 22 + Math.floor(rand() * 10);
+  const clusters = Math.round((22 + Math.floor(rand() * 10)) * k);
   for (let c = 0; c < clusters; c += 1) {
     const cx = rand() * width;
     const cy = height * (0.2 + rand() * 0.6);
@@ -196,7 +197,7 @@ function paintWorld(ctx: CanvasRenderingContext2D, width: number, height: number
   }
 
   // highland ridges / bioluminescent veins
-  for (let i = 0; i < 32; i += 1) {
+  for (let i = 0; i < Math.round(32 * k); i += 1) {
     const startX = rand() * width;
     const startY = height * (0.16 + rand() * 0.68);
     const length = 30 + rand() * 110;
@@ -223,7 +224,7 @@ function paintWorld(ctx: CanvasRenderingContext2D, width: number, height: number
   }
 
   // craters and mottling
-  for (let i = 0; i < 170; i += 1) {
+  for (let i = 0; i < Math.round(170 * k); i += 1) {
     const x = rand() * width;
     const y = rand() * height;
     const r = 1 + rand() * 7;
@@ -235,6 +236,7 @@ function paintWorld(ctx: CanvasRenderingContext2D, width: number, height: number
 }
 
 function paintGas(ctx: CanvasRenderingContext2D, width: number, height: number, pal: Palette, rand: () => number) {
+  const k = width / 512;
   const phase = rand() * 6;
   for (let y = 0; y < height; y += 1) {
     const lat = y / height;
@@ -250,7 +252,7 @@ function paintGas(ctx: CanvasRenderingContext2D, width: number, height: number, 
   }
 
   // turbulent bands
-  for (let i = 0; i < 42; i += 1) {
+  for (let i = 0; i < Math.round(42 * k); i += 1) {
     const y = height * (0.08 + rand() * 0.84);
     const amplitude = 2 + rand() * 7;
     const freq = 1 + Math.floor(rand() * 3);
@@ -267,7 +269,7 @@ function paintGas(ctx: CanvasRenderingContext2D, width: number, height: number, 
   }
 
   // storms / ovals
-  for (let i = 0; i < 22; i += 1) {
+  for (let i = 0; i < Math.round(22 * k); i += 1) {
     const x = rand() * width;
     const y = height * (0.18 + rand() * 0.64);
     const rx = 12 + rand() * 52;
@@ -288,12 +290,13 @@ function paintGas(ctx: CanvasRenderingContext2D, width: number, height: number, 
   }
 
   // fine flecks
-  for (let i = 0; i < 520; i += 1) {
+  for (let i = 0; i < Math.round(520 * k); i += 1) {
     wrapEllipse(ctx, width, rand() * width, rand() * height, 1 + rand() * 3, 0.7 + rand() * 1.2, 0, rgba(i % 2 ? pal.pale : pal.deep, 0.1));
   }
 }
 
 function paintLava(ctx: CanvasRenderingContext2D, width: number, height: number, pal: Palette, rand: () => number) {
+  const k = width / 512;
   const base = ctx.createLinearGradient(0, 0, 0, height);
   base.addColorStop(0, mix(pal.deep, pal.mid, 0.45));
   base.addColorStop(0.22, pal.mid);
@@ -311,7 +314,7 @@ function paintLava(ctx: CanvasRenderingContext2D, width: number, height: number,
   }
 
   // dark basalt plates
-  for (let i = 0; i < 46; i += 1) {
+  for (let i = 0; i < Math.round(46 * k); i += 1) {
     blob(
       ctx, width, rand, rand() * width, rand() * height,
       12 + rand() * 34, rgba(pal.deep, 0.34 + rand() * 0.3), 1.7,
@@ -319,7 +322,7 @@ function paintLava(ctx: CanvasRenderingContext2D, width: number, height: number,
   }
 
   // glowing fissures
-  for (let i = 0; i < 64; i += 1) {
+  for (let i = 0; i < Math.round(64 * k); i += 1) {
     const startX = rand() * width;
     const startY = height * (0.12 + rand() * 0.76);
     const steps = 6 + Math.floor(rand() * 8);
@@ -346,7 +349,7 @@ function paintLava(ctx: CanvasRenderingContext2D, width: number, height: number,
     }
   }
 
-  for (let i = 0; i < 80; i += 1) {
+  for (let i = 0; i < Math.round(80 * k); i += 1) {
     wrapEllipse(
       ctx, width, rand() * width, rand() * height,
       1 + rand() * 4, 1 + rand() * 3, rand() * Math.PI, rgba(pal.pale, 0.12 + rand() * 0.25),
@@ -363,6 +366,7 @@ function paintLava(ctx: CanvasRenderingContext2D, width: number, height: number,
 }
 
 function paintClouds(width: number, height: number, pal: Palette, rand: () => number) {
+  const k = width / 512;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -371,7 +375,7 @@ function paintClouds(width: number, height: number, pal: Palette, rand: () => nu
   ctx.clearRect(0, 0, width, height);
 
   // broad wisps
-  for (let i = 0; i < 34; i += 1) {
+  for (let i = 0; i < Math.round(34 * k); i += 1) {
     const y = height * (0.12 + rand() * 0.76);
     const x = rand() * width;
     const len = 40 + rand() * 130;
@@ -392,7 +396,7 @@ function paintClouds(width: number, height: number, pal: Palette, rand: () => nu
   }
 
   // storm curls
-  for (let i = 0; i < 20; i += 1) {
+  for (let i = 0; i < Math.round(20 * k); i += 1) {
     const cx = rand() * width;
     const cy = height * (0.2 + rand() * 0.6);
     const rx = 8 + rand() * 26;
@@ -403,7 +407,7 @@ function paintClouds(width: number, height: number, pal: Palette, rand: () => nu
   }
 
   // fine cloud dust
-  for (let i = 0; i < 260; i += 1) {
+  for (let i = 0; i < Math.round(260 * k); i += 1) {
     wrapEllipse(ctx, width, rand() * width, rand() * height, 1 + rand() * 5, 0.7 + rand() * 2, 0, rgba(pal.cloud, 0.08 + rand() * 0.12));
   }
   return textureFrom(canvas);
@@ -418,8 +422,8 @@ export function createPlanetSkin(kind: SkinKind, seed: number, small = false): P
   if (cached) return cached;
   const pal = PALETTES[kind];
   const rand = rng(seed);
-  const width = small ? 256 : 512;
-  const height = small ? 128 : 256;
+  const width = small ? 512 : 1024;
+  const height = small ? 256 : 512;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
@@ -487,8 +491,9 @@ const STAR_PALETTES: Record<StarKind, { base: string; dark: string; light: strin
 
 export function starTexture(kind: StarKind): THREE.CanvasTexture {
   const pal = STAR_PALETTES[kind];
-  const width = 512;
-  const height = 256;
+  const width = 1024;
+  const height = 512;
+  const k = width / 512;
   const rand = rng(kind === "amber" ? 71 : kind === "violet" ? 137 : 211);
   const canvas = document.createElement("canvas");
   canvas.width = width;
@@ -499,7 +504,7 @@ export function starTexture(kind: StarKind): THREE.CanvasTexture {
     ctx.fillRect(0, 0, width, height);
 
     // convection cells
-    for (let i = 0; i < 620; i += 1) {
+    for (let i = 0; i < Math.round(620 * k); i += 1) {
       const x = rand() * width;
       const y = rand() * height;
       const r = 5 + rand() * 24;
@@ -521,7 +526,7 @@ export function starTexture(kind: StarKind): THREE.CanvasTexture {
     }
 
     // swirling plasma filaments
-    for (let i = 0; i < 54; i += 1) {
+    for (let i = 0; i < Math.round(54 * k); i += 1) {
       const x = rand() * width;
       const y = height * (0.08 + rand() * 0.84);
       const len = 20 + rand() * 80;
@@ -539,7 +544,7 @@ export function starTexture(kind: StarKind): THREE.CanvasTexture {
     }
 
     // sunspots
-    for (let i = 0; i < 11; i += 1) {
+    for (let i = 0; i < Math.round(11 * k); i += 1) {
       const x = rand() * width;
       const y = height * (0.24 + rand() * 0.52);
       const r = 3 + rand() * 8;
@@ -548,7 +553,7 @@ export function starTexture(kind: StarKind): THREE.CanvasTexture {
     }
 
     // fine granulation
-    for (let i = 0; i < 1200; i += 1) {
+    for (let i = 0; i < Math.round(1200 * k); i += 1) {
       wrapEllipse(
         ctx, width, rand() * width, rand() * height,
         0.8 + rand() * 2, 0.8 + rand() * 1.6, 0, rgba(i % 2 ? pal.light : pal.dark, 0.12 + rand() * 0.16),

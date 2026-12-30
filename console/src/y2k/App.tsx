@@ -155,6 +155,34 @@ export function App() {
   const [shortcuts, setShortcuts] = useState(false);
   const [note, setNote] = useState("");
   const timer = useRef<number | undefined>(undefined);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const scrollLock = useRef(0);
+
+  const scrollStageTo = (target: "top" | "bay") => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    scrollLock.current = performance.now() + 850;
+    const reduce = !motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+    if (window.matchMedia("(max-width: 900px)").matches) {
+      const bay = stage.querySelector<HTMLElement>(".view-body");
+      if (target === "bay" && bay) {
+        window.scrollTo({ top: bay.getBoundingClientRect().top + window.scrollY - 64, behavior });
+      } else {
+        window.scrollTo({ top: 0, behavior });
+      }
+      return;
+    }
+    if (target === "bay") {
+      const bay = stage.querySelector<HTMLElement>(".view-body");
+      if (bay) {
+        const top = bay.getBoundingClientRect().top - stage.getBoundingClientRect().top + stage.scrollTop;
+        stage.scrollTo({ top, behavior });
+      }
+    } else {
+      stage.scrollTo({ top: 0, behavior });
+    }
+  };
 
   const notify = (message: string) => {
     setNote(message);
@@ -171,6 +199,7 @@ export function App() {
     if (window.location.hash !== `#/${next}`) {
       window.history.pushState(null, "", `#/${next}`);
     }
+    stageRef.current?.scrollTo({ top: 0 });
     window.scrollTo(0, 0);
   };
 
@@ -186,6 +215,7 @@ export function App() {
       setFocusMode(false);
       setTour(false);
     }
+    scrollStageTo(resolved ? "bay" : "top");
   };
 
   const toggleFocus = () => {
@@ -197,6 +227,7 @@ export function App() {
       setPalette(false);
       setShortcuts(false);
       setCaseOpen(false);
+      scrollStageTo("top");
     }
     notify(next ? "Focus mode on · F to exit" : "Cockpit restored");
   };
@@ -211,6 +242,7 @@ export function App() {
       setCaseOpen(false);
       setShortcuts(false);
       setFocusMode(false);
+      scrollStageTo("top");
       notify("Orbit tour started · every 9s");
     } else {
       notify("Orbit tour stopped");
@@ -281,6 +313,24 @@ export function App() {
       /* ignore */
     }
   }, [motion]);
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return;
+    const onScroll = () => {
+      if (window.matchMedia("(max-width: 900px)").matches) return;
+      if (performance.now() < scrollLock.current) return;
+      const bay = stage.querySelector<HTMLElement>(".view-body");
+      if (!bay) return;
+      const bayTop =
+        bay.getBoundingClientRect().top - stage.getBoundingClientRect().top + stage.scrollTop;
+      const inBay = stage.scrollTop > Math.min(bayTop * 0.55, stage.clientHeight * 0.5);
+      setConsoleOpen((value) => (value === inBay ? value : inBay));
+    };
+    stage.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+    return () => stage.removeEventListener("scroll", onScroll);
+  }, [view]);
 
   // Orbit tour: advance to the next sector while the user lets it fly.
   useEffect(() => {
@@ -452,6 +502,7 @@ export function App() {
     if (window.location.hash !== next) {
       window.history.pushState(null, "", next);
     }
+    stageRef.current?.scrollTo({ top: 0 });
     window.scrollTo(0, 0);
   };
 
@@ -555,7 +606,7 @@ export function App() {
         <span className="hud-scan" />
       </div>
 
-      <div className="cockpit-stage">
+      <div className="cockpit-stage" ref={stageRef}>
         <main id="main" key={view} className="view-wrap">
           <ViewBoundary key={view} onReset={() => navigate("overview")}>
             {view === "overview" ? <Overview navigate={navigate} pickAccount={pickAccount} motion={motion} /> : null}
@@ -687,7 +738,7 @@ export function App() {
             aria-expanded={consoleOpen}
             aria-keyshortcuts="B"
           >
-            <span>{consoleOpen ? "Collapse bay" : "Instrument bay"}</span>
+            <span>{consoleOpen ? "Back to top" : "View contents"}</span>
             <Icon name={consoleOpen ? "collapse" : "expand"} size={15} />
           </button>
         </div>

@@ -21,9 +21,16 @@ control), added thematic dashboard figures (RouteFigure, DriftFigure, interactiv
 PipelineFigure, CoverageFigure gauge + bars, SignalFigure waveform, Overview
 severity spectrum) and panel grid depth, upgraded the brand icon to a ringed-planet
 orbital reticle (SVG + rendered PNG icons + fresh OG capture), and trimmed unused CSS.
-Verified: audit 27/27, logic 19/19, Lighthouse accessibility/best-practices/SEO 100,
-budget CSS 136.9 kB / JS 3550.2 kB (main 2921.3 + Figure3D 628.9) / fonts 136.5 kB.
-Current system reference: [`DESIGN.md`](DESIGN.md).
+Verified: audit 27/27, logic 19/19, Lighthouse accessibility/best-practices/SEO 100.
+Pass 5 fixed content discoverability (hero + data consoles scroll inside the cockpit
+frame, with chrome and View contents / Back to top), rebuilt the case file as a
+professional sans/Syne report with a square-bordered analyst layout (no serif
+italics), tightened the typography hierarchy (serif only in hero display; Syne /
+Space Grotesk / mono in all data surfaces), made the WebGL canvas transparent over a
+richer layered nebula/starfield field, added a gap-banded shader ring disc around
+five worlds, 1024×512 skins, 128-segment cores, dual atmosphere shells, extra moons
+and a refreshed OG capture. Final budget: CSS 137.5 kB / JS 3553.7 kB (Figure3D
+631.0) / fonts 136.5 kB. Current system reference: [`DESIGN.md`](DESIGN.md).
 **Date:** 2026-12-30
 **Baseline:** `eae3fcc` (live cool Turning Point build) with the 3D figure builders and identity graph from `3866934` kept as the starting point.
 **Working branch (when approved):** `rebuild/nocturne`

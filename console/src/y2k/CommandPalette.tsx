@@ -78,8 +78,8 @@ export function CommandPalette({
     ...[
       {
         id: "bay",
-        label: bayOpen ? "Collapse instrument bay" : "Open instrument bay",
-        meta: "Console sheet for the current sector · shortcut B",
+        label: bayOpen ? "Back to top" : "View contents",
+        meta: "Scroll to the data consoles below the hero · shortcut B",
         icon: "expand" as IconName,
         run: onToggleBay,
       },
