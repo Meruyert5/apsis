@@ -8,7 +8,6 @@ import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
 import {
   beamTexture,
   bodySkins,
-  cloudMaterial,
   createPlanetSkin,
   planetMaterial,
   starTexture as starSurfaceTexture,
@@ -1836,6 +1835,159 @@ function holeBody(radius: number, glow: THREE.Texture, accent: number) {
   return { group, disk, diskMats, diskShader, halo, horizon, photon, photonCyan, lens };
 }
 
+const PLANET_VERTEX = `
+  varying vec3 vObj;
+  varying vec3 vN;
+  varying vec3 vP;
+  void main() {
+    vObj = normalize(position);
+    vN = normalize(normalMatrix * normal);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vP = mv.xyz;
+    gl_Position = projectionMatrix * mv;
+  }
+`;
+
+const PLANET_FRAGMENT = `
+  uniform float uTime;
+  uniform int uStyle;
+  uniform vec3 cDeep;
+  uniform vec3 cMid;
+  uniform vec3 cLight;
+  uniform vec3 cPale;
+  uniform vec3 uAccent;
+  uniform vec3 uLight;
+  varying vec3 vObj;
+  varying vec3 vN;
+  varying vec3 vP;
+
+  float hash(vec3 p) {
+    p = fract(p * 0.3183099 + 0.1);
+    p *= 17.0;
+    return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  }
+  float noise(vec3 x) {
+    vec3 i = floor(x);
+    vec3 f = fract(x);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
+      mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y),
+      f.z
+    );
+  }
+  float fbm(vec3 p) {
+    float sum = 0.0;
+    float amp = 0.5;
+    for (int i = 0; i < 5; i++) {
+      sum += amp * noise(p);
+      p = p * 2.04 + vec3(1.7, 9.2, 3.1);
+      amp *= 0.5;
+    }
+    return sum;
+  }
+
+  void main() {
+    vec3 p = normalize(vObj);
+    vec3 N = normalize(vN);
+    vec3 L = normalize(uLight);
+    vec3 V = normalize(-vP);
+    float ndl = max(dot(N, L), 0.0);
+    float diffuse = pow(ndl, 1.08);
+    float wrap = clamp((dot(N, L) + 0.25) / 1.25, 0.0, 1.0);
+    float rim = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+    vec3 surf = vec3(0.0);
+    float spec = 0.0;
+    float glowMask = 0.0;
+
+    if (uStyle == 0) {
+      vec3 q = p * 2.55;
+      float cont = fbm(q + vec3(0.0, 0.0, 1.3));
+      float detail = fbm(q * 3.6 + vec3(4.0, 1.0, 2.0));
+      float landMask = smoothstep(0.49, 0.56, cont + detail * 0.16);
+      float coast = smoothstep(0.42, 0.55, cont + detail * 0.2);
+      vec3 ocean = mix(cDeep, cMid, smoothstep(0.24, 0.58, cont + detail * 0.22));
+      ocean = mix(ocean, cLight, coast * 0.22 * (1.0 - landMask));
+      vec3 terrain = mix(cMid * 0.86, cLight, smoothstep(0.36, 0.78, detail));
+      terrain = mix(terrain, cPale * 0.7, smoothstep(0.66, 0.92, fbm(q * 5.2 + vec3(2.0))) * 0.4);
+      surf = mix(ocean, terrain, landMask);
+      float ice = smoothstep(0.9, 0.995, abs(p.y) + (fbm(p * 5.2) - 0.5) * 0.1);
+      surf = mix(surf, cPale * 0.82, ice * 0.55);
+      spec = (1.0 - landMask) * (1.0 - ice) * 0.45;
+      vec3 cq = p * vec3(3.0, 5.6, 3.0) + vec3(uTime * 0.007, 0.0, uTime * 0.003);
+      float cl = fbm(cq + fbm(cq * 1.7) * 0.6);
+      float cloud = smoothstep(0.6, 0.82, cl) * 0.46;
+      surf = mix(surf, cPale * 0.88, cloud);
+      spec *= (1.0 - cloud);
+    } else if (uStyle == 1) {
+      vec3 q = p * vec3(2.1, 6.2, 2.1);
+      float warp = fbm(q + vec3(0.0, uTime * 0.004, 0.0)) - 0.5;
+      float fine = fbm(q * 3.2 + vec3(2.1, 0.7, 4.3));
+      float bandCoord = p.y * 12.5 + warp * 4.0 + fine * 1.5;
+      float bands = 0.5 + 0.5 * sin(bandCoord * 2.1);
+      float fineBands = 0.5 + 0.5 * sin(bandCoord * 7.2 + warp * 5.0);
+      vec3 col = mix(cDeep, cMid, smoothstep(0.12, 0.7, bands));
+      col = mix(col, cLight, smoothstep(0.5, 0.96, bands) * 0.55);
+      col = mix(col, cPale, smoothstep(0.62, 0.94, fineBands) * 0.16);
+      float storm = smoothstep(0.62, 0.8, fbm(vec3(p.x * 4.2 + uTime * 0.006, p.y * 8.6, p.z * 4.2))) * smoothstep(0.45, 0.75, bands);
+      col = mix(col, cPale, storm * 0.2);
+      float polar = smoothstep(0.72, 0.97, abs(p.y));
+      col = mix(col, cDeep * 0.9, polar * 0.6);
+      surf = col;
+      spec = 0.02;
+    } else {
+      vec3 q = p * 3.2;
+      float n = fbm(q + vec3(0.0, uTime * 0.004, 0.0));
+      float n2 = fbm(q * 2.4 + vec3(3.2, 1.7, 5.5));
+      float ridge = 1.0 - abs(2.0 * (n * 0.65 + n2 * 0.35) - 1.0);
+      vec3 rock = mix(cDeep, cMid, smoothstep(0.3, 0.78, n2));
+      float crack = smoothstep(0.74, 0.92, pow(ridge, 2.4) + n * 0.12);
+      surf = mix(rock, cLight, crack * 0.85);
+      glowMask = smoothstep(0.68, 0.94, ridge) * 0.55 + crack * 0.45;
+    }
+
+    vec3 color = surf * (0.06 + diffuse * 0.84 + wrap * 0.08);
+    color += cDeep * 0.2 * (1.0 - ndl);
+    color += uAccent * rim * 0.17;
+    if (uStyle == 2) color += cPale * glowMask * (0.22 + diffuse * 0.7);
+    vec3 H = normalize(L + V);
+    color += vec3(0.8) * pow(max(dot(N, H), 0.0), 42.0) * spec;
+    color = color / (1.0 + max(color - vec3(0.5), 0.0) * 0.85);
+    gl_FragColor = vec4(color, 1.0);
+  }
+`;
+
+function planetShaderMaterial(
+  style: 0 | 1 | 2,
+  deep: string,
+  mid: string,
+  light: string,
+  pale: string,
+  accent: number,
+) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uStyle: { value: style },
+      cDeep: { value: new THREE.Color(deep) },
+      cMid: { value: new THREE.Color(mid) },
+      cLight: { value: new THREE.Color(light) },
+      cPale: { value: new THREE.Color(pale) },
+      uAccent: { value: new THREE.Color(accent) },
+      uLight: { value: new THREE.Vector3(-0.42, 0.52, 0.74).normalize() },
+    },
+    vertexShader: PLANET_VERTEX,
+    fragmentShader: PLANET_FRAGMENT,
+  });
+}
+
+function orreryPlanetMaterial(variant: Exclude<FigureVariant, "drift" | "horizon">, accent: number) {
+  if (variant === "dish") return planetShaderMaterial(1, "#031b19", "#0c4a43", "#3fbf99", "#cdf2e3", accent);
+  if (variant === "bloom") return planetShaderMaterial(1, "#120a30", "#32218c", "#8068e0", "#ddd2ff", accent);
+  if (variant === "stack") return planetShaderMaterial(2, "#160604", "#4b1a09", "#e8762c", "#ffe0a8", accent);
+  return planetShaderMaterial(0, "#020f1e", "#0b3f60", "#2f9ea6", "#b9e2ec", accent);
+}
+
 function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow: THREE.Texture, accent: number): Built {
   const spec = ORRERY[variant];
   const root = new THREE.Group();
@@ -1860,7 +2012,7 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
   const ringShaders: THREE.ShaderMaterial[] = [];
 
   let coreMesh: THREE.Mesh | null = null;
-  let cloudMesh: THREE.Mesh | null = null;
+  let coreShader: THREE.ShaderMaterial | null = null;
   let sun: ReturnType<typeof sunBody> | null = null;
   let hole: ReturnType<typeof holeBody> | null = null;
   let pulsar: THREE.Group | null = null;
@@ -1944,25 +2096,13 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
     sun = sunBody(spec.core, glow, accent, variant);
     system.add(sun.group);
   } else {
-    const skinKind =
-      variant === "dish" ? "mint" : variant === "bloom" ? "violet" : variant === "stack" ? "amber" : "terran";
-    const skin = createPlanetSkin(skinKind, 29 + variant.length * 17);
-    const coreMat = planetMaterial(skin);
-    coreMesh = new THREE.Mesh(new THREE.SphereGeometry(spec.core, 128, 80), coreMat);
+    coreShader = orreryPlanetMaterial(variant, accent);
+    coreMesh = new THREE.Mesh(new THREE.SphereGeometry(spec.core, 160, 100), coreShader);
     coreMesh.rotation.z = variant === "stack" ? -0.12 : 0.16;
-    const rim = rimShell(spec.core * 1.018, accent, 2.15);
-    const rimOuter = rimShell(spec.core * 1.07, accent, 3.4);
-    (rimOuter.material as THREE.ShaderMaterial).uniforms.uColor.value.multiplyScalar(0.5);
-    const aura = sprite(glow, accent, 0.11, spec.core * 5.4);
-    system.add(coreMesh, rim, rimOuter, aura);
-    if (skin.cloud) {
-      cloudMesh = new THREE.Mesh(
-        new THREE.SphereGeometry(spec.core * 1.012, 96, 64),
-        cloudMaterial(skin.cloud, variant === "orb" ? 0.22 : 0.25),
-      );
-      cloudMesh.rotation.z = coreMesh.rotation.z;
-      system.add(cloudMesh);
-    }
+    const rim = rimShell(spec.core * 1.012, accent, 2.6);
+    (rim.material as THREE.ShaderMaterial).uniforms.uColor.value.multiplyScalar(0.85);
+    const aura = sprite(glow, accent, 0.1, spec.core * 5.2);
+    system.add(coreMesh, rim, aura);
   }
   const ringConfig: [number, number, number] | null =
     variant === "orb" ? [1.15, 1.68, 0.52] :
@@ -2131,7 +2271,7 @@ function buildOrrery(variant: Exclude<FigureVariant, "drift" | "horizon">, glow:
         mat.opacity = (spec.stack ? 0.16 : 0.1) + Math.sin(time * 0.8 + index) * 0.035;
       });
       if (coreMesh) coreMesh.rotation.y = time * 0.055;
-      if (cloudMesh) cloudMesh.rotation.y = -time * 0.034;
+      if (coreShader) coreShader.uniforms.uTime.value = time;
       ringShaders.forEach((mat) => { mat.uniforms.uTime.value = time; });
       if (moonRig && moonMesh) {
         moonRig.rotation.y = time * 0.26;
@@ -2317,26 +2457,17 @@ function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
   root.add(base);
 
   const driftRings: THREE.ShaderMaterial[] = [];
-  const leftSkin = createPlanetSkin("rose", 311);
-  const rightSkin = createPlanetSkin("indigo", 419);
+  const driftShaders = [
+    planetShaderMaterial(0, "#1d071b", "#64204f", "#d47aa8", "#ffe1ee", accent),
+    planetShaderMaterial(1, "#050a2c", "#1d2a72", "#6f8ef0", "#d3deff", accent),
+  ];
   const planets = [-1.45, 1.45].map((x, index) => {
-    const skin = index === 0 ? leftSkin : rightSkin;
-    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.92, 128, 80), planetMaterial(skin));
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.92, 160, 100), driftShaders[index]);
     mesh.position.set(x, 0.2, 0);
     mesh.rotation.z = index === 0 ? 0.18 : -0.24;
-    const shell = rimShell(0.94, accent, 2.2);
+    const shell = rimShell(0.934, accent, 2.6);
+    (shell.material as THREE.ShaderMaterial).uniforms.uColor.value.multiplyScalar(0.85);
     shell.position.copy(mesh.position);
-    const cloud = skin.cloud
-      ? new THREE.Mesh(
-          new THREE.SphereGeometry(0.93, 96, 64),
-          cloudMaterial(skin.cloud, index === 0 ? 0.3 : 0.34),
-        )
-      : null;
-    if (cloud) {
-      cloud.position.copy(mesh.position);
-      cloud.rotation.z = mesh.rotation.z;
-      root.add(cloud);
-    }
     const orbit = orbitTorus(1.64, index === 0 ? accent : BONE, 0.085, 0.006);
     orbit.position.set(x, 0.2, 0);
     root.add(mesh, shell, orbit);
@@ -2349,7 +2480,7 @@ function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
       driftRings.push(ringConfig.mat);
       root.add(ringGroup);
     }
-    return { mesh, cloud };
+    return mesh;
   });
 
   const moonOrbit = new THREE.Group();
@@ -2388,7 +2519,7 @@ function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
   const links: THREE.Line[] = [];
   points.forEach((pos) => {
     planets.forEach((planet) => {
-      const link = line([pos.clone(), planet.mesh.position.clone()], accent, 0.16);
+      const link = line([pos.clone(), planet.position.clone()], accent, 0.16);
       root.add(link);
       links.push(link);
     });
@@ -2410,10 +2541,10 @@ function buildDriftPlanets(glow: THREE.Texture, accent: number): Built {
   return {
     root,
     update: (time, state) => {
-      planets.forEach(({ mesh, cloud }, index) => {
-        mesh.rotation.y = time * (index === 0 ? 0.16 : -0.12);
-        if (cloud) cloud.rotation.y = time * (index === 0 ? -0.1 : 0.07);
+      planets.forEach((mesh, index) => {
+        mesh.rotation.y = time * (index === 0 ? 0.1 : -0.07);
       });
+      driftShaders.forEach((shader) => { shader.uniforms.uTime.value = time; });
       driftRings.forEach((mat) => { mat.uniforms.uTime.value = time; });
       moonOrbit.rotation.y = time * 0.32;
       moon.rotation.y = time * 0.5;
@@ -3012,7 +3143,7 @@ export function Figure3D({
       canvas.style.cursor = "grab";
     };
     const onWheel = (event: WheelEvent) => {
-      if (pausedRef.current) return;
+      if (pausedRef.current || !(event.ctrlKey || event.metaKey)) return;
       event.preventDefault();
       zoom = Math.min(1.3, Math.max(0.82, zoom + event.deltaY * 0.0006));
     };
@@ -3146,10 +3277,10 @@ export function Figure3D({
         <button type="button" onClick={() => resetRef.current()} aria-label="Reset view">Reset</button>
       </div>
       <p className="fig-hint" aria-hidden="true">
-        {onPick ? "Click a body / drag / scroll" : "Drag / scroll"}
+        {onPick ? "Click a body / drag / Ctrl-scroll zoom" : "Drag / Ctrl-scroll zoom"}
       </p>
       <span className="sr-only">
-        {label}. Drag to orbit the instrument, scroll to zoom, double-click to reset. A static diagram appears if WebGL is unavailable.
+        {label}. Drag to orbit the instrument, hold Ctrl or Command while scrolling to zoom, double-click to reset. A static diagram appears if WebGL is unavailable.
       </span>
     </div>
   );

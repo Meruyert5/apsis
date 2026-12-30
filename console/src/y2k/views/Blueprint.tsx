@@ -106,7 +106,7 @@ export function Blueprint({
       <div className="view-body">
       <div className="blueprint-top">
         <div className="blueprint-left">
-          <Panel title="Pipeline" meta={`${stage + 1} / ${pipeline.length}`} glow>
+          <Panel title="Analysis pipeline" meta={`${stage + 1} / ${pipeline.length}`} glow>
           <PipelineFigure stages={pipeline} active={stage} onPick={setStage} />
           <div className="stage-detail">
             <span>{active.unit}</span>
@@ -115,7 +115,7 @@ export function Blueprint({
           </div>
           </Panel>
 
-          <Panel title="Architecture" meta="Apsis → Penumbra">
+          <Panel title="System architecture" meta="Apsis → Penumbra">
         <div className="arch-flow">
           {ARCH.map((item, index) => (
             <div key={item.label} className="arch-item">
@@ -133,7 +133,7 @@ export function Blueprint({
         </p>
       </Panel>
 
-          <Panel title="Engine additions" meta="completed">
+          <Panel title="Platform capabilities" meta="completed">
             <ul className="engine-list">
               <li><b>CloudTrail overlay</b><span>Observed edges, first/last seen, route coverage; `scan`, `export` and `overlay`.</span></li>
               <li><b>Live IAM import</b><span>`GetAccountAuthorizationDetails` via the AWS CLI or a saved dump, converted to a fixture.</span></li>
@@ -145,7 +145,7 @@ export function Blueprint({
           </Panel>
         </div>
 
-        <Panel title="Release state" meta={generatedLabel}>
+        <Panel title="Release status" meta={generatedLabel}>
           <div className="release-state">
             <span className="release-mark"><Icon name="check" size={20} /></span>
             <div><b>Live — published to GitHub Pages</b><p>The repository is public, <code>main</code> is pushed, and the pages workflow deploys the console on every push. The engine, eight views, the full-screen case file and the Penumbra handoff are complete.</p></div>

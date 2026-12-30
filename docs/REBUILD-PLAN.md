@@ -29,8 +29,31 @@ italics), tightened the typography hierarchy (serif only in hero display; Syne /
 Space Grotesk / mono in all data surfaces), made the WebGL canvas transparent over a
 richer layered nebula/starfield field, added a gap-banded shader ring disc around
 five worlds, 1024×512 skins, 128-segment cores, dual atmosphere shells, extra moons
-and a refreshed OG capture. Final budget: CSS 137.5 kB / JS 3553.7 kB (Figure3D
-631.0) / fonts 136.5 kB. Current system reference: [`DESIGN.md`](DESIGN.md).
+and a refreshed OG capture. Pass 5 budget: CSS 137.5 kB / JS 3553.7 kB (Figure3D
+631.0) / fonts 136.5 kB.
+Pass 6 fixed the actual wheel-scroll blocker (a later `overflow:hidden` / `height:100%`
+cascade overrode the scrolling stage, `view-wrap` and `act-view`, which also hid the
+console footer under the bay): the desktop stage now truly scrolls on plain wheel while
+Ctrl/⌘-wheel zooms the 3D scene, the hero carries a Scroll to explore cue and 2px
+progress rail, the awkward View contents deck button is gone, and a console chrome bar
+(`Data console / 0n`) plus a full console footer (Previous sector / Back to hero / Next
+sector) frame the content. Panel naming was rewritten to plain analyst labels (Account
+matrix, Critical accounts, Observed route, Top escalation techniques, Attestation 01,
+Recorded runs, Replay terminal, Verb distribution, Operator notes, Analysis pipeline,
+System architecture, Platform capabilities, Release status, Comparison detail), panels
+now carry per-section colour tones (`--tone-b/--tone-c` + explicit grid assignments)
+with matching rails, headers, brackets and hover glow, and existing figures were made
+interactive: a wide FleetOrbitMap (64 bodies on four tilted orbits with live readout
+and click-through), clickable/keyboard RouteFigure hops, and focusable CoverageFigure
+bars. Planets moved from texture-only skins to animated GLSL shaders (terran continents,
+shelves, ice, clouds and ocean specular; warped gas-giant bands and storms; crust and
+glowing fissures) with exposure roll-off, Fresnel shells and 160×100 spheres, rings
+stay shader discs; the CSS field gained drifting aurora ribbons, breathing orbital arcs
+and stronger star/nebula layering, and the top bar/deck were restyled with outlined
+chips and larger marks. Pass 6 verified budget: CSS 146.1 kB / 150 kB ceiling, JS
+3566.4 kB (Figure3D 635.6) / 3800 kB, fonts 136.5 kB / 180 kB; audit 27/27, logic 19/19,
+Lighthouse accessibility/best-practices/SEO 100. Current system reference:
+[`DESIGN.md`](DESIGN.md).
 **Date:** 2026-12-30
 **Baseline:** `eae3fcc` (live cool Turning Point build) with the 3D figure builders and identity graph from `3866934` kept as the starting point.
 **Working branch (when approved):** `rebuild/nocturne`

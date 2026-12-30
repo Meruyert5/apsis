@@ -12,6 +12,7 @@ import {
 } from "../model";
 import type { ViewId } from "../model";
 import { FigurePanel, Icon, Panel } from "../ui";
+import { FleetOrbitMap } from "../figures";
 
 const NOTES = [
   { value: String(snapshot.accounts), label: "accounts" },
@@ -133,9 +134,18 @@ export function Overview({
             </p>
           </header>
 
+          <Panel
+            title="Fleet orbits"
+            meta={`${snapshot.accounts} accounts / 4 rings`}
+            actions={<span className="mini-note">click a body to trace its route</span>}
+            className="overview-orbits"
+          >
+            <FleetOrbitMap accounts={fleet} onPick={pickAccount} />
+          </Panel>
+
           <div className="overview-ledger">
             <Panel
-              title="Fleet matrix"
+              title="Account matrix"
               meta={`${snapshot.accounts} accounts / one cell each`}
               actions={
                 <span className={`mini-note matrix-readout ${focusRow ? "is-live" : ""}`.trim()} aria-live="polite">
@@ -171,7 +181,7 @@ export function Overview({
 
             <aside className="obs-slip obs-slip--matrix" aria-label="Observation slip">
               <div className="slip-top">
-                <span>Observation 01</span>
+                <span>Attestation 01</span>
                 <em>Read-only</em>
               </div>
               <b className="slip-title">Nothing written.<br />Every route closed.</b>
@@ -198,7 +208,7 @@ export function Overview({
 
           <div className="overview-intel">
             <Panel
-              title="Priority contacts"
+              title="Critical accounts"
               meta={`${severityCounts.critical} critical`}
               actions={<span className="mini-note">open route</span>}
             >
@@ -218,7 +228,7 @@ export function Overview({
             </Panel>
 
             <Panel
-              title="Observed walk"
+              title="Observed route"
               meta={`${showcaseRoute.hops} hops / observed`}
               actions={<span className="mini-note">acct-01</span>}
             >
@@ -263,7 +273,7 @@ export function Overview({
             </Panel>
 
             <Panel
-              title="Top primitives"
+              title="Top escalation techniques"
               meta={`${techniqueCount} in registry`}
               actions={<span className="mini-note">by edges</span>}
             >

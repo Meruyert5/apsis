@@ -7,8 +7,9 @@ import { join } from "node:path";
 const DIST = join(process.cwd(), "dist");
 const BUDGET = {
   js: 3_800_000,
-  // Quiet-instrument base plus the fitted identity graph and its full-screen dialog.
-  css: 140_000,
+  // Quiet-instrument base plus the fitted identity graph, full-screen dialog,
+  // scrollable console chrome, per-section panel tones and the orbit/field layers.
+  css: 150_000,
   fonts: 180_000,
 };
 

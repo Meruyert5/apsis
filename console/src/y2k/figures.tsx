@@ -1,9 +1,152 @@
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { CSSProperties } from "react";
 
 const MONO = "var(--font-mono)";
 const DISPLAY = "var(--font-display)";
 const DATA = "var(--font-ui)";
+
+/* ------------------------------------------------------------------ fleet orbit map */
+
+export function FleetOrbitMap({
+  accounts,
+  onPick,
+}: {
+  accounts: { key: string; short: string; title: string; routes: number; identities: number; cut: number; severity: string; region: string }[];
+  onPick: (key: string) => void;
+}) {
+  const [hover, setHover] = useState<string | null>(null);
+  const cx = 590;
+  const cy = 196;
+  const rings = [
+    { rx: 140, ry: 44, count: 8, stroke: "var(--act)" },
+    { rx: 250, ry: 76, count: 14, stroke: "var(--act-2)" },
+    { rx: 370, ry: 104, count: 18, stroke: "var(--tone-b)" },
+    { rx: 500, ry: 130, count: 24, stroke: "var(--tone-c)" },
+  ];
+  const positions: { account: (typeof accounts)[number]; x: number; y: number }[] = [];
+  accounts.forEach((account, index) => {
+    let ringIndex = 0;
+    let cursor = index;
+    for (let r = 0; r < rings.length; r += 1) {
+      if (cursor < rings[r].count) {
+        ringIndex = r;
+        break;
+      }
+      cursor -= rings[r].count;
+      ringIndex = r;
+    }
+    const ring = rings[ringIndex];
+    const angle = (cursor / ring.count) * Math.PI * 2 + ringIndex * 0.55 + (index % 3) * 0.08;
+    const px = Math.cos(angle) * ring.rx;
+    const py = Math.sin(angle) * ring.ry;
+    const tilt = (-7 * Math.PI) / 180;
+    positions.push({
+      account,
+      x: cx + px * Math.cos(tilt) - py * Math.sin(tilt),
+      y: cy + px * Math.sin(tilt) + py * Math.cos(tilt),
+    });
+  });
+  const hovered = hover ? accounts.find((account) => account.key === hover) : null;
+  const severities = ["critical", "high", "medium", "low"] as const;
+  const severityFill: Record<string, string> = {
+    critical: "var(--critical)",
+    high: "var(--high)",
+    medium: "#a995ff",
+    low: "var(--mint)",
+  };
+  return (
+    <div>
+      <div style={{ position: "relative", overflow: "hidden", borderRadius: 2, background: "radial-gradient(60% 70% at 50% 48%, rgba(8, 28, 42, .5), rgba(2, 8, 13, .55))", border: "1px solid var(--line)" }}>
+        <svg
+          viewBox="0 0 1180 400"
+          role="group"
+          aria-label="Fleet orbit map: 64 accounts arranged on four orbits. Click a body to open its route; the account matrix below lists every account as a button."
+          style={{ display: "block", width: "100%", height: "auto", maxHeight: 460 }}
+        >
+          <defs>
+            <radialGradient id="fo-core" cx="36%" cy="32%" r="72%">
+              <stop offset="0" stopColor="#ffffff" />
+              <stop offset="0.28" style={{ stopColor: "var(--act)" }} />
+              <stop offset="0.72" style={{ stopColor: "var(--act-2)" }} />
+              <stop offset="1" stopColor="#04131f" />
+            </radialGradient>
+            <radialGradient id="fo-aura" cx="50%" cy="50%" r="50%">
+              <stop offset="0" style={{ stopColor: "var(--act)" }} stopOpacity=".34" />
+              <stop offset="1" style={{ stopColor: "var(--act)" }} stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <g opacity=".45">
+            {[...Array(110)].map((_, index) => {
+              const x = (index * 271 + 31) % 1180;
+              const y = (index * 131 + 23) % 400;
+              return <circle key={index} cx={x} cy={y} r={index % 7 === 0 ? 1.6 : 0.9} fill="#cfe9f2" opacity={0.25 + (index % 5) * 0.12} />;
+            })}
+          </g>
+          <g className="fleet-orbit__spin" style={{ transformOrigin: "590px 196px" }}>
+            {rings.map((ring, index) => (
+              <g key={ring.rx} transform={`rotate(-7 ${cx} ${cy})`}>
+                <ellipse cx={cx} cy={cy} rx={ring.rx} ry={ring.ry} fill="none" style={{ stroke: ring.stroke }} strokeOpacity={index === 0 ? 0.34 : 0.22} strokeWidth={index === 0 ? 1.2 : 1} strokeDasharray={index % 2 === 0 ? undefined : "2 7"} />
+                <ellipse cx={cx} cy={cy} rx={ring.rx + 8} ry={ring.ry + 4} fill="none" style={{ stroke: ring.stroke }} strokeOpacity=".07" strokeWidth=".8" />
+              </g>
+            ))}
+            {positions.map(({ account, x, y }) => {
+              const active = account.key === hover || account.key === "acct-01";
+              const size = (account.severity === "critical" ? 5.8 : 4.6) + (account.key === hover ? 3.6 : 0);
+              return (
+                <g key={account.key} style={{ cursor: "pointer" }} onMouseEnter={() => setHover(account.key)} onMouseLeave={() => setHover((value) => (value === account.key ? null : value))} onClick={() => onPick(account.key)}>
+                  {account.key === "acct-01" ? <circle cx={x} cy={y} r="11" fill="none" style={{ stroke: "var(--act)" }} strokeOpacity=".55" strokeWidth="1" className="fleet-orbit__pulse" /> : null}
+                  {account.key === hover ? <circle cx={x} cy={y} r={size + 8} style={{ fill: severityFill[account.severity] }} fillOpacity=".18" /> : null}
+                  <circle cx={x} cy={y} r={size} style={{ fill: severityFill[account.severity] || "var(--act)" }} stroke={active ? "#fff" : "rgba(3,12,18,.85)"} strokeWidth={account.key === hover ? 1.4 : 0.9} />
+                  <title>{`${account.short} — ${account.title} · ${account.routes} routes · ${account.severity}`}</title>
+                </g>
+              );
+            })}
+          </g>
+          <circle cx={cx} cy={cy} r="86" fill="url(#fo-aura)" />
+          <circle cx={cx} cy={cy} r="36" fill="url(#fo-core)" />
+          <circle cx={cx} cy={cy} r="47" fill="none" style={{ stroke: "var(--act)" }} strokeOpacity=".4" strokeWidth="1" strokeDasharray="2 5" />
+          <text x={cx} y={cy + 4} textAnchor="middle" style={{ fontFamily: MONO, fontSize: 11, letterSpacing: ".16em", fill: "#fff", fontWeight: 600 }}>
+            {accounts.length}
+          </text>
+          <text x={cx} y={cy + 17} textAnchor="middle" style={{ fontFamily: MONO, fontSize: 7, letterSpacing: ".18em", fill: "var(--text-1)" }}>
+            ACCOUNTS
+          </text>
+          <text x="22" y="28" style={{ fontFamily: MONO, fontSize: 9, letterSpacing: ".16em", fill: "var(--text-3)" }}>
+            FLEET DISTRIBUTION / 4 ORBITS
+          </text>
+          <text x="22" y="386" style={{ fontFamily: MONO, fontSize: 9, letterSpacing: ".1em", fill: "var(--text-3)" }}>
+            INNER → OUTER · CRITICAL HIGH MEDIUM
+          </text>
+          <text x="1158" y="386" textAnchor="end" style={{ fontFamily: MONO, fontSize: 9, letterSpacing: ".1em", fill: "var(--text-3)" }}>
+            {accounts.filter((account) => account.severity === "critical").length} CRITICAL
+          </text>
+        </svg>
+      </div>
+      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: "8px 14px", marginTop: 12 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 14px", fontFamily: MONO, fontSize: 8.5, letterSpacing: ".1em", textTransform: "uppercase", color: "var(--text-3)" }}>
+          {severities.map((severity) => (
+            <span key={severity} style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+              <i style={{ width: 7, height: 7, borderRadius: "50%", background: severityFill[severity] }} />{severity}
+            </span>
+          ))}
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
+            <i style={{ width: 9, height: 9, borderRadius: "50%", border: "1px solid var(--act)" }} />observed walk
+          </span>
+        </div>
+        <div aria-live="polite" style={{ display: "flex", alignItems: "center", gap: 8, minHeight: 24, fontFamily: MONO, fontSize: 9.5, letterSpacing: ".05em", color: hovered ? "var(--text-1)" : "var(--text-3)" }}>
+          {hovered ? (
+            <>
+              <b style={{ color: "var(--act)", fontWeight: 500 }}>{hovered.short}</b>
+              <span>{hovered.title} · {hovered.region} · {hovered.routes} routes · {hovered.identities} identities</span>
+            </>
+          ) : (
+            <span>Hover a body for details · click to open its route</span>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /* ------------------------------------------------------------------ route schematic */
 
@@ -12,12 +155,15 @@ export function RouteFigure({
   active,
   cut,
   observed,
+  onPick,
 }: {
   labels: string[];
   active: number;
   cut: boolean;
   observed: boolean[];
+  onPick?: (index: number) => void;
 }) {
+  const [hover, setHover] = useState<number | null>(null);
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const width = 760;
   const height = 172;
@@ -156,12 +302,27 @@ export function RouteFigure({
             fill: state === "next" ? "var(--text-2)" : "var(--text-1)",
           };
           return (
-            <g key={`${point.label}-${index}`}>
+            <g
+              key={`${point.label}-${index}`}
+              role={onPick ? "button" : undefined}
+              tabIndex={onPick ? 0 : undefined}
+              aria-label={onPick ? `Inspect hop ${index + 1}: ${point.label}` : undefined}
+              style={{ cursor: onPick ? "pointer" : undefined, outline: "none" }}
+              onMouseEnter={() => setHover(index)}
+              onMouseLeave={() => setHover((value) => (value === index ? null : value))}
+              onClick={() => onPick?.(index)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  onPick?.(index);
+                }
+              }}
+            >
               {index === upto ? (
                 <circle className="route-fig__pulse" cx={point.x} cy={point.y} r="21" fill="none" style={{ stroke: accent }} strokeWidth="1.2" />
               ) : null}
-              <circle cx={point.x} cy={point.y} r="19" fill="none" style={{ stroke: "var(--line-2)" }} strokeWidth="1" strokeDasharray="2 4" />
-              <circle cx={point.x} cy={point.y} r="10" fill={`url(#${uid}-core)`} opacity={state === "next" ? 0.5 : 1} />
+              <circle cx={point.x} cy={point.y} r={hover === index ? 24 : 19} fill="none" style={{ stroke: hover === index ? "var(--text-1)" : "var(--line-2)" }} strokeWidth="1" strokeDasharray={hover === index ? undefined : "2 4"} />
+              <circle cx={point.x} cy={point.y} r={hover === index ? 12 : 10} fill={`url(#${uid}-core)`} opacity={state === "next" ? 0.5 : 1} />
               <text x={point.x} y={point.y - 25} textAnchor="middle" className="route-fig__label" style={{ fontFamily: MONO, fontSize: 8.5, letterSpacing: ".1em", fill: "var(--text-3)" }}>
                 {String(index + 1).padStart(2, "0")}
               </text>
@@ -333,10 +494,12 @@ export function CoverageFigure({
   covered,
   total,
   rows,
+  onPick,
 }: {
   covered: number;
   total: number;
   rows: { id: string; name: string; edges: number; accounts: number }[];
+  onPick?: (id: string) => void;
 }) {
   const ratio = Math.max(0, Math.min(1, total ? covered / total : 0));
   const radius = 34;
@@ -371,20 +534,28 @@ export function CoverageFigure({
         <b style={{ fontFamily: DISPLAY, fontWeight: 700, fontSize: 17, lineHeight: 1.15, letterSpacing: "-.015em", color: "var(--text-1)" }}>{covered} / {total} account-primitive cells</b>
         <em style={{ fontStyle: "normal", fontFamily: MONO, fontSize: 8, letterSpacing: ".08em", textTransform: "uppercase", color: "var(--text-3)" }}>{rows.length} primitives · {accounts} account contacts</em>
       </div>
-      <div className="cov-fig__bars" aria-hidden="true" style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 56, padding: "4px 2px 2px", borderBottom: "1px solid var(--line-2)" }}>
+      <div className="cov-fig__bars" style={{ display: "flex", alignItems: "flex-end", gap: 3, height: 56, padding: "4px 2px 2px", borderBottom: "1px solid var(--line-2)" }}>
         {rows.map((row, index) => (
-          <i
+          <button
             key={row.id}
-            style={{
-              flex: "1 1 0",
-              minWidth: 2,
-              height: `${Math.max(10, (row.edges / max) * 100)}%`,
-              borderRadius: "1px 1px 0 0",
-              background: "linear-gradient(180deg, var(--act), color-mix(in srgb, var(--act-2) 86%, transparent))",
-              transformOrigin: "bottom",
-              animation: `cov-bar .7s var(--ease-out) ${index * 34}ms both`,
-            }}
-          />
+            type="button"
+            aria-label={`${row.name}: ${row.edges} edges across ${row.accounts} accounts`}
+            title={`${row.name} — ${row.edges} edges / ${row.accounts} accounts`}
+            onClick={() => onPick?.(row.id)}
+            style={{ flex: "1 1 0", minWidth: 2, height: "100%", display: "flex", alignItems: "flex-end", padding: 0, background: "none" }}
+          >
+            <span
+              style={{
+                display: "block",
+                width: "100%",
+                height: `${Math.max(10, (row.edges / max) * 100)}%`,
+                borderRadius: "1px 1px 0 0",
+                background: "linear-gradient(180deg, var(--act), color-mix(in srgb, var(--act-2) 86%, transparent))",
+                transformOrigin: "bottom",
+                animation: `cov-bar .7s var(--ease-out) ${index * 34}ms both`,
+              }}
+            />
+          </button>
         ))}
       </div>
     </div>

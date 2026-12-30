@@ -234,7 +234,7 @@ export function Drift({
             </div>
           </Panel>
 
-          <Panel title="Snapshot" meta="route-aware">
+          <Panel title="Comparison detail" meta="route-aware">
             <div className="route-meta">
               <div><span>Before</span><b>{summary.beforeTitle}</b></div>
               <div><span>After</span><b>{summary.afterTitle}</b></div>

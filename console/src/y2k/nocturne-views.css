@@ -4,14 +4,30 @@
 
 /* ------------------------------------------------------------------ panels */
 .panel {
+  --tone: var(--act);
   position: relative;
   min-width: 0;
-  border: 1px solid var(--line);
+  border: 1px solid color-mix(in srgb, var(--tone) 24%, var(--line));
   border-radius: 3px;
-  background: linear-gradient(180deg, rgba(9, 25, 37, .88), rgba(4, 13, 21, .94));
+  background:
+    radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--tone) 13%, transparent), transparent 60%),
+    linear-gradient(180deg, rgba(9, 25, 37, .94), rgba(4, 13, 21, .97));
   box-shadow: 0 26px 54px -36px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .05);
   overflow: hidden;
   clip-path: polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px));
+  transition: border-color .28s ease, box-shadow .28s ease;
+}
+.panel::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--tone), color-mix(in srgb, var(--tone) 20%, transparent) 42%, transparent 72%);
+  opacity: .75;
 }
 .panel::after {
   content: "";
@@ -20,32 +36,46 @@
   top: 0;
   width: 18px;
   height: 18px;
-  border-left: 2px solid color-mix(in srgb, var(--act) 70%, transparent);
-  border-top: 2px solid color-mix(in srgb, var(--act) 70%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--tone) 78%, transparent);
+  border-top: 2px solid color-mix(in srgb, var(--tone) 78%, transparent);
   pointer-events: none;
   z-index: 2;
 }
-.panel.is-glow { border-color: color-mix(in srgb, var(--act) 46%, var(--line)); box-shadow: 0 26px 54px -36px rgba(0, 0, 0, .9), 0 0 44px -26px var(--act); }
+.panel:hover {
+  border-color: color-mix(in srgb, var(--tone) 48%, var(--line-2));
+  box-shadow: 0 28px 58px -36px rgba(0, 0, 0, .95), 0 0 46px -26px var(--tone), inset 0 1px 0 rgba(255, 255, 255, .07);
+}
+.panel.is-glow { border-color: color-mix(in srgb, var(--tone) 46%, var(--line)); box-shadow: 0 26px 54px -36px rgba(0, 0, 0, .9), 0 0 44px -26px var(--tone); }
 .panel-head {
+  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 14px;
-  padding: 12px 18px;
-  border-bottom: 1px solid color-mix(in srgb, var(--act) 20%, var(--line));
-  background: linear-gradient(90deg, color-mix(in srgb, var(--act) 11%, transparent), transparent 68%);
+  gap: 6px 12px;
+  padding: 13px 18px;
+  border-bottom: 1px solid color-mix(in srgb, var(--tone) 25%, var(--line));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tone) 16%, transparent), color-mix(in srgb, var(--tone) 4%, transparent) 46%, transparent 78%);
   color: var(--text-1);
+}
+.panel-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 56px;
+  height: 1px;
+  background: var(--tone);
+  box-shadow: 0 0 10px var(--tone);
 }
 .panel-head h2 {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-family: var(--font-mono);
+  gap: 8px;
+  font-family: var(--font-ui);
   font-weight: 600;
-  font-size: 10px;
-  line-height: 1.2;
-  letter-spacing: .18em;
-  text-transform: uppercase;
+  font-size: 12.5px;
+  line-height: 1.25;
+  letter-spacing: .01em;
   color: var(--text-1);
 }
 .panel-head h2::before {
@@ -53,20 +83,31 @@
   width: 6px;
   height: 6px;
   transform: rotate(45deg);
-  background: var(--act);
-  box-shadow: 0 0 10px var(--act);
+  background: var(--tone);
+  box-shadow: 0 0 10px var(--tone);
   flex: none;
+  transition: box-shadow .28s ease, transform .28s ease;
 }
+.panel:hover .panel-head h2::before { transform: rotate(135deg); box-shadow: 0 0 16px var(--tone); }
 .panel-meta {
   font-family: var(--font-mono);
-  font-size: 8.5px;
-  letter-spacing: .14em;
+  font-size: 9px;
+  letter-spacing: .12em;
   text-transform: uppercase;
   color: var(--text-3);
 }
 .panel-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
 .panel-actions .mini-note { color: var(--text-3); }
-.panel-body { padding: 20px 18px 22px; min-width: 0; background: rgba(4, 12, 19, .35); }
+.panel-body {
+  padding: 20px 18px 22px;
+  min-width: 0;
+  background-color: rgba(4, 12, 19, .38);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--tone) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--tone) 5%, transparent) 1px, transparent 1px),
+    radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--tone) 6%, transparent), transparent 55%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
 .panel-body > p { font-size: 14px; line-height: 1.65; color: var(--text-2); }
 .panel-body > p + p { margin-top: 10px; }
 .panel-body code {
@@ -383,8 +424,16 @@ select option { background: #0b1224; color: var(--text-1); }
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(46% 28% at 72% 4%, color-mix(in srgb, var(--act) 22%, transparent), transparent 68%),
-    linear-gradient(180deg, color-mix(in srgb, var(--act) 5%, transparent), transparent 22%);
+    radial-gradient(circle at 86% 4%, color-mix(in srgb, var(--act) 20%, transparent), transparent 32%),
+    radial-gradient(circle at 8% 38%, color-mix(in srgb, var(--tone-b) 10%, transparent), transparent 30%),
+    repeating-radial-gradient(circle at 86% 4%, transparent 0 128px, color-mix(in srgb, var(--act) 8%, transparent) 129px 130px, transparent 131px 256px),
+    radial-gradient(1.4px 1.4px at 18% 16%, color-mix(in srgb, var(--act) 65%, transparent) 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 28%, color-mix(in srgb, var(--tone-b) 70%, transparent) 50%, transparent 51%),
+    linear-gradient(180deg, color-mix(in srgb, var(--act) 5%, transparent), transparent 20%);
+  background-size: auto, auto, auto, 260px 260px, 340px 340px, auto;
+  opacity: .9;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .55) 42%, transparent 78%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0, 0, 0, .55) 42%, transparent 78%);
 }
 .view-body > * { width: 100%; max-width: 1440px; margin-left: auto !important; margin-right: auto !important; flex: none; }
 .view-body > * { margin: 0 !important; }
@@ -1241,7 +1290,12 @@ select option { background: #0b1224; color: var(--text-1); }
   gap: clamp(22px, 3vw, 40px);
   align-items: start;
   padding: 0;
+  margin-top: 20px;
 }
+.overview-orbits .panel-body { padding-bottom: 14px; }
+.fleet-orbit__spin { transform-box: view-box; animation: fleet-orbit-spin 180s linear infinite; }
+.fleet-orbit__pulse { transform-box: fill-box; transform-origin: center; animation: route-ping 2.8s ease-out infinite; }
+@keyframes fleet-orbit-spin { to { transform: rotate(360deg); } }
 .overview-ledger .panel { min-width: 0; }
 
 .fleet-matrix { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 7px; }
@@ -1332,17 +1386,40 @@ select option { background: #0b1224; color: var(--text-1); }
 .view-body .horizon-row .figure-foot { font-size: 9px; }
 
 /* ============================================================================
-   ORBITAL COCKPIT — depth, motion + overview intelligence layer
+   ORBITAL COCKPIT - depth, motion + overview intelligence layer
    ========================================================================== */
-.panel {
-  transition: border-color .28s ease, box-shadow .28s ease, transform .28s var(--ease-out);
-}
-.panel:hover {
-  border-color: color-mix(in srgb, var(--act) 32%, var(--line-2));
-  box-shadow: 0 28px 58px -36px rgba(0, 0, 0, .95), 0 0 44px -30px var(--act), inset 0 1px 0 rgba(255, 255, 255, .06);
-}
-.panel-head h2::before { transition: box-shadow .28s ease, transform .28s ease; }
-.panel:hover .panel-head h2::before { transform: rotate(135deg); box-shadow: 0 0 16px var(--act); }
+/* per-section colour coding: panels never all share one tone */
+.view-body .panel:nth-of-type(3n + 1) { --tone: var(--act); }
+.view-body .panel:nth-of-type(3n + 2) { --tone: var(--tone-b); }
+.view-body .panel:nth-of-type(3n) { --tone: var(--tone-c); }
+.overview-intel > .panel:nth-child(1) { --tone: var(--critical); }
+.overview-intel > .panel:nth-child(2) { --tone: var(--act); }
+.overview-intel > .panel:nth-child(3) { --tone: var(--tone-c); }
+.survey-top > .panel:nth-child(1) { --tone: var(--act); }
+.survey-top > .panel:nth-child(2) { --tone: var(--tone-b); }
+.drift-stage > .panel:nth-of-type(1) { --tone: var(--act); }
+.drift-stage > .panel:nth-of-type(2) { --tone: var(--tone-b); }
+.drift-side > .panel:nth-of-type(1) { --tone: var(--act); }
+.drift-side > .panel:nth-of-type(2) { --tone: var(--tone-b); }
+.drift-side > .panel:nth-of-type(3) { --tone: var(--tone-c); }
+.commands-layout > .panel { --tone: var(--act); }
+.terminal-stack > .panel:nth-of-type(1) { --tone: var(--tone-b); }
+.commands-lower > .panel:nth-of-type(1) { --tone: var(--tone-b); }
+.commands-lower > .panel:nth-of-type(2) { --tone: var(--tone-c); }
+.path-stage > .panel { --tone: var(--act); }
+.path-detail > .panel:nth-of-type(1) { --tone: var(--tone-b); }
+.path-detail > .panel:nth-of-type(2) { --tone: var(--tone-c); }
+.route-ledger-panel { --tone: var(--tone-c) !important; }
+.atlas-workbench .graph-panel { --tone: var(--act); }
+.atlas-inspector > .panel:nth-of-type(1) { --tone: var(--tone-b); }
+.atlas-inspector > .panel:nth-of-type(2) { --tone: var(--tone-c); }
+.blueprint-left > .panel:nth-of-type(1) { --tone: var(--act); }
+.blueprint-left > .panel:nth-of-type(2) { --tone: var(--tone-b); }
+.blueprint-left > .panel:nth-of-type(3) { --tone: var(--tone-c); }
+.blueprint-top > .panel { --tone: var(--tone-b); }
+.horizon-row > .panel { --tone: var(--tone-c); }
+.blueprint-lower > .panel:nth-of-type(1) { --tone: var(--act); }
+.blueprint-lower > .panel:nth-of-type(2) { --tone: var(--tone-b); }
 
 /* instrument bay content arrives in a short stagger */
 .console-open .view-body > * { animation: bay-in .55s var(--ease-out) both; }
@@ -1508,12 +1585,6 @@ select option { background: #0b1224; color: var(--text-1); }
 /* ============================================================================
    ORBITAL COCKPIT — dashboard figures, spectra + depth
    ========================================================================== */
-.panel { background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--act) 8%, transparent), transparent 60%), linear-gradient(180deg, rgba(9, 25, 37, .93), rgba(4, 13, 21, .97)); }
-.panel-body {
-  background-color: rgba(4, 12, 19, .35);
-  background-image: linear-gradient(color-mix(in srgb, var(--act) 4.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--act) 4.5%, transparent) 1px, transparent 1px), radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--act) 4%, transparent), transparent 55%);
-  background-size: 28px 28px, 28px 28px, 100% 100%;
-}
 .slip-spectrum { display: flex; gap: 2px; height: 5px; margin-top: 11px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, .06); }
 .slip-spectrum i { display: block; min-width: 3px; border-radius: 999px; }
 .slip-spectrum-key { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 7px; font: 7.5px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
@@ -1523,7 +1594,7 @@ select option { background: #0b1224; color: var(--text-1); }
 .route-fig__pulse { animation: route-node-pulse 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
 .route-fig__flow { animation: route-flow 1.8s linear infinite; }
 .drift-fig__orb { position: relative; margin: 11px 0 7px; border-radius: 50%; }
-.cov-fig__bars i { flex: 1 1 0; min-width: 2px; border-radius: 1px 1px 0 0; background: linear-gradient(180deg, var(--act), color-mix(in srgb, var(--act-2) 86%, transparent)); transform-origin: bottom; }
+.cov-fig__bars button:hover span, .cov-fig__bars button:focus-visible span { filter: brightness(1.35); }
 @keyframes route-flow { to { stroke-dashoffset: -42; } }
 @keyframes route-ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
 @keyframes route-node-pulse { 0% { transform: scale(.8); opacity: .75; } 100% { transform: scale(1.7); opacity: 0; } }

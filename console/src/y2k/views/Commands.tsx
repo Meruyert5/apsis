@@ -142,7 +142,7 @@ export function Commands({
       <div className="view-body">
       <div className="commands-layout">
         <Panel
-          title="Run library"
+          title="Recorded runs"
           meta={`${filtered.length} of ${commands.length}`}
           className="command-library"
         >
@@ -204,7 +204,7 @@ export function Commands({
 
         <div className="terminal-stack">
           <Panel
-            title="Terminal"
+            title="Replay terminal"
             meta={current ? `${current.verb} / ${current.format}` : "recorded"}
             className="terminal-panel"
             actions={
@@ -237,7 +237,7 @@ export function Commands({
           </Panel>
 
           <div className="commands-lower">
-            <Panel title="Verb mix" meta="recorded runs">
+            <Panel title="Verb distribution" meta="recorded runs">
               <div className="verb-bars">
                 {commandVerbs.map((item) => (
                   <div key={item}>
@@ -248,7 +248,7 @@ export function Commands({
                 ))}
               </div>
             </Panel>
-            <Panel title="Run notes" meta="read-only">
+            <Panel title="Operator notes" meta="read-only">
               <ul className="note-list">
                 <li>Output is captured from the shipped fixtures with apsis 0.2.0.</li>
                 <li>No AWS client runs in the console. The terminal cannot mutate an account.</li>

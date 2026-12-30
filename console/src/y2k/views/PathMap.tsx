@@ -287,6 +287,7 @@ export function PathMap({
               active={active}
               cut={cut}
               observed={route.steps.map((step) => Boolean(step.observed))}
+              onPick={jumpTo}
             />
             <div className={`route-chain ${cut ? "is-cut" : ""}`.trim()}>
               {labels.map((label, index) => (

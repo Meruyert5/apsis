@@ -78,7 +78,7 @@ export function CommandPalette({
     ...[
       {
         id: "bay",
-        label: bayOpen ? "Back to top" : "View contents",
+        label: bayOpen ? "Back to hero" : "Jump to console",
         meta: "Scroll to the data consoles below the hero · shortcut B",
         icon: "expand" as IconName,
         run: onToggleBay,

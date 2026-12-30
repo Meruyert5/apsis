@@ -149,6 +149,7 @@ export function Extensions({
             covered={coveredCells}
             total={totalCells}
             rows={techniqueRows.map((row) => ({ id: row.id, name: row.name, edges: row.edges, accounts: row.accounts }))}
+            onPick={setTechniqueId}
           />
           <div className="table-toolbar">
             <div className="field">

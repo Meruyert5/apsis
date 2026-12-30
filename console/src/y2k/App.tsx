@@ -156,6 +156,7 @@ export function App() {
   const [note, setNote] = useState("");
   const timer = useRef<number | undefined>(undefined);
   const stageRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLElement>(null);
   const scrollLock = useRef(0);
 
   const scrollStageTo = (target: "top" | "bay") => {
@@ -318,6 +319,8 @@ export function App() {
     const stage = stageRef.current;
     if (!stage) return;
     const onScroll = () => {
+      const ratio = Math.max(0, Math.min(1, stage.scrollTop / Math.max(1, stage.scrollHeight - stage.clientHeight)));
+      if (progressRef.current) progressRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
       if (window.matchMedia("(max-width: 900px)").matches) return;
       if (performance.now() < scrollLock.current) return;
       const bay = stage.querySelector<HTMLElement>(".view-body");
@@ -507,6 +510,9 @@ export function App() {
   };
 
   const current = modules.find((module) => module.id === view) ?? modules[0];
+  const currentIndex = modules.findIndex((module) => module.id === view);
+  const prevSector = modules[(currentIndex - 1 + modules.length) % modules.length];
+  const nextSector = modules[(currentIndex + 1) % modules.length];
 
   return (
     <div
@@ -517,6 +523,10 @@ export function App() {
         <span className="c-nebula c-nebula--a" />
         <span className="c-nebula c-nebula--b" />
         <span className="c-nebula c-nebula--c" />
+        <span className="c-aurora c-aurora--a" />
+        <span className="c-aurora c-aurora--b" />
+        <span className="c-orbit c-orbit--a" />
+        <span className="c-orbit c-orbit--b" />
         <span className="c-stars" />
         <span className="c-stars c-stars--far" />
         <span className="c-grid" />
@@ -526,6 +536,7 @@ export function App() {
       </div>
 
       <a className="skip" href="#main">Skip to workbench</a>
+      <span className="scroll-progress" aria-hidden="true"><i ref={progressRef} /></span>
 
       <header className="hud-top">
         <button type="button" className="hud-brand" onClick={() => navigate("overview")} aria-label="Apsis — overview">
@@ -642,25 +653,46 @@ export function App() {
             ) : null}
             {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
           </ViewBoundary>
+
+          <nav className="console-footer" aria-label="Sector navigation">
+            <button type="button" className="console-step console-step--prev" onClick={() => navigate(prevSector.id as ViewId)}>
+              <Icon name="arrow" size={16} />
+              <span><em>Previous sector</em><b>{prevSector.index} · {prevSector.label}</b></span>
+            </button>
+            <button type="button" className="console-top" onClick={() => toggleBay(false)}>
+              <Icon name="arrow" size={14} />Back to hero
+            </button>
+            <button type="button" className="console-step console-step--next" onClick={() => navigate(nextSector.id as ViewId)}>
+              <span><em>Next sector</em><b>{nextSector.index} · {nextSector.label}</b></span>
+              <Icon name="arrow" size={16} />
+            </button>
+          </nav>
         </main>
 
         <div className={`console-chrome ${consoleOpen ? "is-open" : ""}`} aria-hidden={!consoleOpen}>
           <div className="console-chrome__title">
-            <span>Instrument bay / {current.index}</span>
+            <span>Data console / {current.index}</span>
             <b>{current.label}</b>
           </div>
           <div className="console-chrome__meta">
             <span>{snapshot.accounts} accounts · {snapshot.routes} routes · {snapshot.cut} cut edges · 0 writes</span>
             <button
               type="button"
-              className="console-close"
+              className="console-close console-back"
               onClick={() => toggleBay(false)}
               tabIndex={consoleOpen ? 0 : -1}
             >
-              <Icon name="close" size={15} />Close bay
+              <Icon name="arrow" size={14} />Back to hero
             </button>
           </div>
         </div>
+
+        {!consoleOpen && !focusMode ? (
+          <button type="button" className="scroll-cue" onClick={() => toggleBay(true)} aria-label="Scroll to the data console">
+            <span>Scroll to explore</span>
+            <i aria-hidden="true" />
+          </button>
+        ) : null}
       </div>
 
       <footer className="hud-deck">
@@ -730,16 +762,6 @@ export function App() {
             onClick={() => setShortcuts(true)}
           >
             <Icon name="keys" size={15} />
-          </button>
-          <button
-            type="button"
-            className={`deck-console ${consoleOpen ? "is-active" : ""}`}
-            onClick={() => toggleBay()}
-            aria-expanded={consoleOpen}
-            aria-keyshortcuts="B"
-          >
-            <span>{consoleOpen ? "Back to top" : "View contents"}</span>
-            <Icon name={consoleOpen ? "collapse" : "expand"} size={15} />
           </button>
         </div>
       </footer>
