@@ -150,8 +150,11 @@ export function Survey({
           />
           <div className="act-copy act-copy--statement">
             <p className="act-kicker"><span>Act 02</span> Fleet posture</p>
-            <h1 id="survey-title" className="act-title act-title--statement">
-              Read the fleet like a <em>system.</em>
+            <h1 id="survey-title" className="hero-mix">
+              <span className="hero-mix__line">
+                <span className="mix-serif">Read the fleet</span> <em className="mix-italic">like a</em>
+              </span>
+              <span className="hero-mix__line hero-mix__line--caps"><b>system.</b></span>
             </h1>
             <p className="lede">
               Sixty-four synthetic accounts, one permission model. Rank the exposure, inspect the
@@ -189,6 +192,7 @@ export function Survey({
         </div>
       </section>
 
+      <div className="paper-zone">
       <div className="view-body">
       <div className="survey-top">
         <Panel title="Exposure ranking" meta="routes per account" actions={<span className="mini-note">click to open</span>}>
@@ -394,6 +398,7 @@ export function Survey({
         </div>
       </Panel>
       </div>
+    </div>
     </div>
   );
 }

@@ -112,8 +112,9 @@ export function Commands({
           />
           <div className="act-copy act-copy--statement">
             <p className="act-kicker"><span>Act 06</span> Recorded runs</p>
-            <h1 id="commands-title" className="act-title act-title--statement">
-              Recorded runs. <em>Replayable.</em>
+            <h1 id="commands-title" className="hero-mix">
+              <span className="hero-mix__line"><span className="mix-serif">Recorded runs.</span></span>
+              <span className="hero-mix__line hero-mix__line--caps"><b>replayable.</b></span>
             </h1>
             <p className="lede">
               {commands.length} captured CLI invocations, the exact arguments and the output they
@@ -136,6 +137,7 @@ export function Commands({
         </div>
       </section>
 
+      <div className="paper-zone">
       <div className="view-body">
       <div className="commands-layout">
         <Panel
@@ -255,6 +257,7 @@ export function Commands({
         </div>
       </div>
       </div>
+    </div>
     </div>
   );
 }

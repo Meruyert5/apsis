@@ -45,8 +45,9 @@ export function Drift({
           />
           <div className="act-copy act-copy--statement">
             <p className="act-kicker"><span>Act 05</span> Snapshot comparison</p>
-            <h1 id="drift-title" className="act-title act-title--statement">
-              See what changed. Then <em>close it.</em>
+            <h1 id="drift-title" className="hero-mix">
+              <span className="hero-mix__line"><span className="mix-serif">See what changed.</span></span>
+              <span className="hero-mix__line hero-mix__line--caps">then <b>close it.</b></span>
             </h1>
             <p className="lede">
               A route-aware diff of two snapshots. New escalation edges and new walks are called
@@ -128,6 +129,7 @@ export function Drift({
         </div>
       </section>
 
+      <div className="paper-zone">
       <div className="view-body">
       <div className="drift-layout">
         <section className="drift-stage">
@@ -237,6 +239,7 @@ export function Drift({
         </aside>
       </div>
       </div>
+    </div>
     </div>
   );
 }

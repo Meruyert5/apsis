@@ -192,8 +192,9 @@ export function PathMap({
           />
           <div className="act-copy act-copy--statement">
             <p className="act-kicker"><span>Act 03</span> Escalation</p>
-            <h1 id="path-title" className="act-title act-title--statement">
-              Step the route. Then <em>close it.</em>
+            <h1 id="path-title" className="hero-mix">
+              <span className="hero-mix__line"><span className="mix-serif">Step the route.</span></span>
+              <span className="hero-mix__line hero-mix__line--caps">then <b>close it.</b></span>
             </h1>
             <p className="lede">
               A live chart of one escalation. Every hop carries its IAM action, technique and
@@ -213,6 +214,7 @@ export function PathMap({
         </div>
       </section>
 
+      <div className="paper-zone">
       <div className="view-body">
       <div className="path-layout">
         <div className="path-toolbar">
@@ -378,6 +380,7 @@ export function PathMap({
         </div>
       </Panel>
       </div>
+    </div>
     </div>
   );
 }

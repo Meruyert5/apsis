@@ -276,8 +276,9 @@ export function Atlas({
           />
           <div className="act-copy act-copy--statement">
             <p className="act-kicker"><span>Act 04</span> Accounts + identities</p>
-            <h1 id="atlas-title" className="act-title act-title--statement">
-              Every identity in its <em>orbit.</em>
+            <h1 id="atlas-title" className="hero-mix">
+              <span className="hero-mix__line"><span className="mix-serif">Every identity</span></span>
+              <span className="hero-mix__line hero-mix__line--caps">in its <b>orbit.</b></span>
             </h1>
             <p className="lede">
               {fleet.length} accounts, {bundle.stats.identities} identities in focus and{" "}
@@ -296,6 +297,7 @@ export function Atlas({
         </div>
       </section>
 
+      <div className="paper-zone">
       <div className="view-body">
       <div className="account-strip-wrap">
         <span className="strip-label">Accounts / select focus</span>
@@ -589,6 +591,7 @@ export function Atlas({
         </div>
       </div>
       </div>
+    </div>
     </div>
   );
 }

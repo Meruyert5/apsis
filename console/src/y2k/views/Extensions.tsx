@@ -104,8 +104,9 @@ export function Extensions({
           />
           <div className="act-copy act-copy--statement">
             <p className="act-kicker"><span>Act 07</span> Registry + contracts</p>
-            <h1 id="extensions-title" className="act-title act-title--statement">
-              Everything the engine <em>knows.</em>
+            <h1 id="extensions-title" className="hero-mix">
+              <span className="hero-mix__line"><span className="mix-serif">Everything the engine</span></span>
+              <span className="hero-mix__line hero-mix__line--caps"><b>knows.</b></span>
             </h1>
             <p className="lede">
               Eighteen escalation primitives, a 16 × 18 coverage field, the evidence contract and the
@@ -128,6 +129,7 @@ export function Extensions({
         </div>
       </section>
 
+      <div className="paper-zone">
       <div className="view-body">
       <Tabs
         items={[
@@ -332,6 +334,7 @@ export function Extensions({
         </div>
       ) : null}
       </div>
+    </div>
     </div>
   );
 }

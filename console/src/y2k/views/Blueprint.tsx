@@ -76,8 +76,9 @@ export function Blueprint({
           />
           <div className="act-copy act-copy--statement">
             <p className="act-kicker"><span>Act 08</span> Whole system</p>
-            <h1 id="blueprint-title" className="act-title act-title--statement">
-              The whole plan, <em>one page.</em>
+            <h1 id="blueprint-title" className="hero-mix">
+              <span className="hero-mix__line"><span className="mix-serif">The whole plan,</span></span>
+              <span className="hero-mix__line hero-mix__line--caps"><b>one page.</b></span>
             </h1>
             <p className="lede">
               Five pipeline stages, eight dashboard views, one evidence contract. This is the
@@ -100,6 +101,7 @@ export function Blueprint({
         </div>
       </section>
 
+      <div className="paper-zone">
       <div className="view-body">
       <div className="blueprint-top">
         <div className="blueprint-left">
@@ -312,6 +314,7 @@ export function Blueprint({
         </div>
       </Panel>
       </div>
+    </div>
     </div>
   );
 }

@@ -444,3 +444,44 @@ export function Donut({
 export function Barcode({ vertical = false }: { vertical?: boolean }) {
   return <span className={`barcode ${vertical ? "vertical" : ""}`} aria-hidden="true" />;
 }
+
+export function RunTicket({
+  label,
+  code,
+  rows,
+  note,
+  stamp,
+  className = "",
+}: {
+  label: string;
+  code: string;
+  rows: { k: string; v: string }[];
+  note?: string;
+  stamp?: string;
+  className?: string;
+}) {
+  return (
+    <aside className={`run-ticket ${className}`.trim()} aria-label={`${label} ticket`}>
+      <header className="run-ticket__head">
+        <span>{label}</span>
+        <em>{code}</em>
+      </header>
+      {stamp ? <span className="run-ticket__stamp">{stamp}</span> : null}
+      <dl className="run-ticket__rows">
+        {rows.map((row) => (
+          <div key={row.k}>
+            <dt>{row.k}</dt>
+            <dd>{row.v}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="run-ticket__barcode">
+        <Barcode />
+      </div>
+      <footer className="run-ticket__foot">
+        <span>{note ?? "Read-only / no writes"}</span>
+        <span>Apsis 0.2.0</span>
+      </footer>
+    </aside>
+  );
+}
