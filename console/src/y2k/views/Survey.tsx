@@ -129,7 +129,7 @@ export function Survey({
 
   return (
     <div className="act-view act-view--survey">
-      <section className="act act--survey" aria-labelledby="survey-title">
+      <section className="act act--survey act--strip" aria-labelledby="survey-title">
         <div className="act-stage">
           <ul className="act-notes" aria-hidden="true">
             <li><b>{criticalAccounts}</b><span>critical</span></li>
@@ -169,24 +169,24 @@ export function Survey({
               </button>
             </div>
           </div>
-        </div>
-      </section>
 
-      <section className="kpi-grid six" aria-label="Survey figures">
-        {[
-          { label: "Accounts", value: snapshot.accounts, foot: "in the survey", tone: "" },
-          { label: "Identities", value: snapshot.identities, foot: "across the fleet", tone: "" },
-          { label: "Routes", value: snapshot.routes, foot: "to administrator", tone: "" },
-          { label: "Critical", value: criticalAccounts, foot: "of 64 accounts", tone: "blue" },
-          { label: "Average", value: averageRoutes, foot: "routes per account", tone: "" },
-          { label: "Cut", value: snapshot.cut, foot: "edges / minimum", tone: "accent" },
-        ].map((item, index) => (
-          <article key={item.label} className={`kpi ${item.tone}`.trim()} style={{ "--i": index } as CSSProperties}>
-            <span className="kpi-label">{item.label}</span>
-            <b className="kpi-value"><Count value={item.value} motion={motion} /></b>
-            <span className="kpi-foot">{item.foot}</span>
-          </article>
-        ))}
+          <section className="kpi-grid six" aria-label="Survey figures">
+            {[
+              { label: "Accounts", value: snapshot.accounts, foot: "in the survey", tone: "" },
+              { label: "Identities", value: snapshot.identities, foot: "across the fleet", tone: "" },
+              { label: "Routes", value: snapshot.routes, foot: "to administrator", tone: "" },
+              { label: "Critical", value: criticalAccounts, foot: "of 64 accounts", tone: "blue" },
+              { label: "Average", value: averageRoutes, foot: "routes per account", tone: "" },
+              { label: "Cut", value: snapshot.cut, foot: "edges / minimum", tone: "accent" },
+            ].map((item, index) => (
+              <article key={item.label} className={`kpi ${item.tone}`.trim()} style={{ "--i": index } as CSSProperties}>
+              <span className="kpi-label">{item.label}</span>
+              <b className="kpi-value"><Count value={item.value} motion={motion} /></b>
+              <span className="kpi-foot">{item.foot}</span>
+            </article>
+          ))}
+          </section>
+        </div>
       </section>
 
       <div className="view-body">

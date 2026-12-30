@@ -5,7 +5,7 @@ import { EffectComposer } from "three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from "three/examples/jsm/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/examples/jsm/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/examples/jsm/postprocessing/OutputPass.js";
-import { buildNocturneOrb } from "./Figure3DNocturne";
+import { buildIlluminatedOrb } from "./Figure3DOrb";
 
 export type FigureVariant =
   | "orb"
@@ -34,26 +34,26 @@ interface Built {
   pickables?: THREE.Object3D[];
 }
 
-const BLUE = 0x7fb8ff;
-const WHITE = 0xeef3fb;
+const BLUE = 0x78b8ff;
+const WHITE = 0xf4f0e6;
 
-/* Nocturne spectral accents — one per act, shared by rim lights, orbits and wire passes. */
+/* Aperture spectral accents — one per act, shared by rim lights, orbits and wire passes. */
 const VARIANT_ACCENT: Record<FigureVariant, number> = {
-  orb: 0x6fe3e1,
-  dish: 0x7fe3be,
-  ascent: 0x7fb8ff,
-  atlas: 0xa99bff,
-  drift: 0xe3a6ff,
-  prism: 0xe2b47c,
-  bloom: 0xb5e48c,
-  stack: 0xc9d6ff,
+  orb: 0x7de8d8,
+  dish: 0x86e8bd,
+  ascent: 0x78b8ff,
+  atlas: 0x9c8cff,
+  drift: 0xe2a6ff,
+  prism: 0xf0b56f,
+  bloom: 0xc6e88c,
+  stack: 0xcfd9ff,
   horizon: 0xff9a6b,
 };
 
-const BONE = 0xeef3fb;
-const MINT = 0x7fe3be;
-const AMBER = 0xff8a5c;
-const VIOLET = 0xa99bff;
+const BONE = 0xf4f0e6;
+const MINT = 0x86e8bd;
+const AMBER = 0xff825c;
+const VIOLET = 0x9c8cff;
 
 /**
  * The wire pass is tinted to the view accent: `base` for structure, `pale` for
@@ -1535,7 +1535,7 @@ const PLANET_CAMERA: Record<FigureVariant, Partial<{
   auto: number;
   span: number;
 }>> = {
-  orb: { position: [0, 1.1, 11.6], look: [0, 0.05, 0], span: 4.3 },
+  orb: { position: [0, 1.15, 10.6], look: [0, 0.05, 0], span: 3.95 },
   dish: { position: [0, 1.9, 9.4], look: [0, 0.1, 0] },
   ascent: { position: [0, 1.2, 9.6], look: [0, 0, 0], span: 3.4 },
   atlas: { position: [0, 2.8, 7.2], look: [0, 0.1, 0], span: 3.3 },
@@ -2541,7 +2541,7 @@ function Fallback({ variant }: { variant: FigureVariant }) {
 
 /* ---------------------------------------------------------------- camera */
 const CAMERA: Record<FigureVariant, { position: [number, number, number]; look: [number, number, number]; fov: number; auto: number; span: number }> = {
-  orb: { position: [0, 1.1, 11.6], look: [0, 0.05, 0], fov: 40, auto: 0, span: 4.3 },
+  orb: { position: [0, 1.15, 10.6], look: [0, 0.05, 0], fov: 40, auto: 0, span: 3.95 },
   dish: { position: [0, 1.8, 8.2], look: [0, 0.55, 0], fov: 40, auto: 0.0004, span: 2.9 },
   ascent: { position: [0, 0.45, 9.0], look: [0, 0.05, 0], fov: 40, auto: 0.0005, span: 2.9 },
   atlas: { position: [0, 3.1, 6.2], look: [0, 0.1, 0], fov: 42, auto: 0.0005, span: 3.55 },
@@ -2651,10 +2651,10 @@ export function Figure3D({
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(1, 1),
       nocturneOrb
-        ? 0.24
-        : variant === "ascent" ? (mode === "planets" ? 0.34 : 0.22) : variant === "atlas" ? 0.26 : mode === "planets" ? 0.28 : 0.26,
+        ? 0.3
+        : variant === "ascent" ? (mode === "planets" ? 0.32 : 0.22) : variant === "atlas" ? 0.24 : mode === "planets" ? 0.26 : 0.24,
       0.44,
-      nocturneOrb ? 0.46 : 0.46,
+      nocturneOrb ? 0.42 : 0.48,
     );
     composer.addPass(bloom);
     composer.addPass(new OutputPass());
@@ -2664,7 +2664,7 @@ export function Figure3D({
     const accent = VARIANT_ACCENT[variant];
     let built: Built;
     if (mode === "planets") {
-      if (variant === "orb") built = buildNocturneOrb(glow, star, accent) as unknown as Built;
+      if (variant === "orb") built = buildIlluminatedOrb(glow, star, accent) as unknown as Built;
       else if (variant === "drift") built = buildDriftPlanets(glow, accent);
       else if (variant === "horizon") built = buildHorizon(glow, "planets", accent);
       else built = buildOrrery(variant, glow, accent);
@@ -2858,8 +2858,14 @@ export function Figure3D({
         const mesh = object as THREE.Mesh;
         if (mesh.geometry) mesh.geometry.dispose();
         const material = mesh.material as THREE.Material | THREE.Material[] | undefined;
-        if (Array.isArray(material)) material.forEach((item) => item.dispose());
-        else material?.dispose();
+        const disposeMat = (item: THREE.Material) => {
+          const lit = item as THREE.MeshStandardMaterial;
+          lit.map?.dispose?.();
+          lit.bumpMap?.dispose?.();
+          item.dispose();
+        };
+        if (Array.isArray(material)) material.forEach(disposeMat);
+        else if (material) disposeMat(material);
       });
       glow.dispose();
       star.dispose();

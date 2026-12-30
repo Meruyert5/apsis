@@ -1,12 +1,17 @@
 # Apsis Rebuild Plan — NOCTURNE
 
-**Status:** implemented on `rebuild/nocturne` (2026-12-29). All eight views rebuilt
-from scratch on the Nocturne system: fresh stylesheet (legacy CSS deleted), new shell,
-act-stage grammar on every view, upgraded Overview orrery rendering kit, scroll
-parallax, overlays, motion/reduced-motion handling. Verified: audit 27/27, logic
-19/19, Lighthouse accessibility/best-practices/SEO 100, budget CSS 113.7 kB / JS
-3542.8 kB / fonts 115.1 kB. Current system reference: [`DESIGN.md`](DESIGN.md).
-**Date:** 2026-12-29
+**Status:** revised and implemented as **Aperture** (2026-12-30) after review:
+the Nocturne pass kept the old dashboard skeleton and replaced the baseline planets
+with a flat matte shader, which was rejected. Aperture removes the left rail and
+topbar entirely, rebuilds the shell as a floating chapter capsule + full-screen
+chapter index, switches display type to Instrument Serif (roman + italic), makes
+every hero a 100svh film stage with an overlay instrument strip, turns content panels
+into open editorial plates, and restores the illuminated/glossy planet language
+(real lights, clearcoat specular, painted clouds/storm/polar caps, bump, atmosphere
+shells, detailed rings, ticked orbits and comet trails). Verified: audit 27/27,
+logic 19/19, Lighthouse accessibility/best-practices/SEO 100, budget CSS 112.4 kB /
+JS 3546.4 kB / fonts 136.5 kB. Current system reference: [`DESIGN.md`](DESIGN.md).
+**Date:** 2026-12-30
 **Baseline:** `eae3fcc` (live cool Turning Point build) with the 3D figure builders and identity graph from `3866934` kept as the starting point.
 **Working branch (when approved):** `rebuild/nocturne`
 

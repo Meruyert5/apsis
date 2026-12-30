@@ -17,7 +17,7 @@ import { Overview } from "./views/Overview";
 import { PathMap } from "./views/PathMap";
 import { CaseDrawer } from "./views/CaseDrawer";
 import { Survey } from "./views/Survey";
-import { Barcode, Icon } from "./ui";
+import { Icon } from "./ui";
 import type { IconName } from "./ui";
 
 const VIEW_IDS = new Set(modules.map((module) => module.id));
@@ -53,7 +53,7 @@ export function App() {
     }
     return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
-  const [rail, setRail] = useState(false);
+  const [indexOpen, setIndexOpen] = useState(false);
   const [palette, setPalette] = useState(false);
   const [note, setNote] = useState("");
   const timer = useRef<number | undefined>(undefined);
@@ -65,7 +65,8 @@ export function App() {
       if (nextAccount) setAccountKey(nextAccount);
       setCaseOpen(readCaseParam());
     };
-    window.addEventListener("hashchange", onHash);    window.addEventListener("popstate", onHash);
+    window.addEventListener("hashchange", onHash);
+    window.addEventListener("popstate", onHash);
     return () => {
       window.removeEventListener("hashchange", onHash);
       window.removeEventListener("popstate", onHash);
@@ -93,7 +94,7 @@ export function App() {
       }
       if (event.key === "Escape") {
         setPalette(false);
-        setRail(false);
+        setIndexOpen(false);
         setCaseOpen(false);
       }
     };
@@ -142,7 +143,7 @@ export function App() {
 
   const navigate = (next: ViewId) => {
     setView(next);
-    setRail(false);
+    setIndexOpen(false);
     setCaseOpen(false);
     if (window.location.hash !== `#/${next}`) {
       window.history.pushState(null, "", `#/${next}`);
@@ -192,110 +193,122 @@ export function App() {
 
       <a className="skip" href="#main">Skip to workbench</a>
 
-      <aside className={`rail ${rail ? "is-open" : ""}`} aria-label="Primary">
-        <div className="rail-head">
-          <div className="brand">
-            <span className="brand-mark" aria-hidden="true">
-              <img src="./favicon.svg" alt="" width={28} height={28} />
+      <header className="masthead">
+        <div className="masthead-inner">
+          <button type="button" className="mast-brand" onClick={() => navigate("overview")} aria-label="Apsis — overview">
+            <span className="mast-mark" aria-hidden="true">
+              <img src="./favicon.svg" alt="" width={22} height={22} />
             </span>
-            <div>
-              <b>Apsis</b>
-              <span>Cloud identity workbench</span>
-            </div>
-          </div>
-          <button type="button" className="rail-close" onClick={() => setRail(false)} aria-label="Close navigation">
-            <Icon name="close" />
+            <span className="mast-word">Apsis</span>
           </button>
-        </div>
 
-        <p className="rail-caption">Workbench</p>
-        <nav className="rail-nav" aria-label="Views">
-          {modules.map((module) => (
-            <button
-              key={module.id}
-              type="button"
-              className={module.id === view ? "is-active" : undefined}
-              aria-current={module.id === view ? "page" : undefined}
-              onClick={() => navigate(module.id as ViewId)}
-            >
-              <span>{module.index}</span>
-              <Icon name={module.id as IconName} size={16} />
-              <b>{module.label}</b>
+          <nav className="mast-nav" aria-label="Views">
+            {modules.map((module) => (
+              <button
+                key={module.id}
+                type="button"
+                className={module.id === view ? "is-active" : undefined}
+                aria-current={module.id === view ? "page" : undefined}
+                onClick={() => navigate(module.id as ViewId)}
+              >
+                <span>{module.index}</span>
+                {module.label}
+              </button>
+            ))}
+          </nav>
+
+          <div className="mast-actions">
+            <button type="button" className="mast-search" onClick={() => setPalette(true)} aria-label="Search or jump">
+              <Icon name="search" size={15} />
+              <span>Search</span>
+              <kbd>⌘K</kbd>
             </button>
-          ))}
-        </nav>
-
-        <div className="obs-slip rail-note">
-          <div className="slip-top">
-            <span>Snapshot</span>
-            <em>Read-only</em>
+            <button type="button" className="mast-case" onClick={openCase} aria-label="Open case file reports">
+              <Icon name="reports" size={15} />
+              <span>Case file</span>
+            </button>
+            <button
+              type="button"
+              className={`mast-motion ${motion ? "is-on" : ""}`}
+              aria-pressed={motion}
+              aria-label={motion ? "Pause motion" : "Enable motion"}
+              onClick={() => {
+                const next = !motion;
+                setMotion(next);
+                notify(next ? "Motion on" : "Motion paused");
+              }}
+            >
+              <i />
+              <span>Motion</span>
+            </button>
+            <span className="mast-avatar" aria-hidden="true">MO</span>
+            <button
+              type="button"
+              className="mast-index"
+              onClick={() => setIndexOpen(true)}
+              aria-label="Open chapter index"
+              aria-expanded={indexOpen}
+            >
+              <Icon name="menu" size={16} />
+              <span>Index</span>
+            </button>
           </div>
-          <b className="slip-title">{generatedLabel.split(" / ")[0]}</b>
-          <span className="slip-meta">{generatedLabel.split(" / ")[1]} / 0 writes</span>
-          <p>The workbench never writes to an account.</p>
-          <span className="slip-stamp">Verified</span>
         </div>
+      </header>
 
-        <div className="rail-foot">
-          <div className="rail-metrics">
-            <div><b>{snapshot.accounts}</b><span>accounts</span></div>
-            <div><b>{snapshot.identities.toLocaleString("en-US")}</b><span>identities</span></div>
-          </div>
-          <Barcode />
-          <div className="rail-foot-row">
-            <span>Synthetic fleet</span>
-            <span>Apsis 0.2.0</span>
+      {indexOpen ? (
+        <div className="chapters" role="dialog" aria-modal="true" aria-label="Chapter index">
+          <button type="button" className="chapters-scrim" aria-label="Close chapter index" onClick={() => setIndexOpen(false)} />
+          <div className="chapters-inner">
+            <div className="chapters-head">
+              <span>Apsis — eight acts / one cut</span>
+              <button type="button" className="chapters-close" onClick={() => setIndexOpen(false)} aria-label="Close chapter index">
+                <Icon name="close" size={18} />
+              </button>
+            </div>
+            <nav className="chapters-list" aria-label="Chapters">
+              {modules.map((module) => (
+                <button
+                  key={module.id}
+                  type="button"
+                  className={module.id === view ? "is-active" : undefined}
+                  aria-current={module.id === view ? "page" : undefined}
+                  onClick={() => {
+                    setIndexOpen(false);
+                    navigate(module.id as ViewId);
+                  }}
+                >
+                  <span className="chapters-num">{module.index}</span>
+                  <span className="chapters-name">{module.label}</span>
+                  <span className="chapters-detail">{module.detail}</span>
+                  <Icon name="arrow" size={20} />
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setIndexOpen(false);
+                  openCase();
+                }}
+              >
+                <span className="chapters-num">✦</span>
+                <span className="chapters-name">Case file</span>
+                <span className="chapters-detail">Reports, citations, triage, timeline, cut simulator</span>
+                <Icon name="arrow" size={20} />
+              </button>
+            </nav>
+            <footer className="chapters-foot">
+              <span>{snapshot.accounts} accounts</span>
+              <span>{snapshot.identities.toLocaleString("en-US")} identities</span>
+              <span>{snapshot.routes} routes</span>
+              <span>{snapshot.cut} cut edges</span>
+              <span>0 writes</span>
+            </footer>
           </div>
         </div>
-      </aside>
-
-      {rail ? (
-        <button type="button" className="rail-scrim" onClick={() => setRail(false)} aria-label="Close navigation overlay" />
       ) : null}
 
       <div className="app-main">
-        <div className="top-stack">
-          <header className="topbar">
-            <div className="crumb">
-              <button type="button" className="rail-toggle" onClick={() => setRail(true)} aria-label="Open navigation">
-                <Icon name="menu" />
-              </button>
-              <b>Apsis</b>
-              <i aria-hidden="true">/</i>
-              <span className="crumb-index">{current.index}</span>
-              <span>{current.label}</span>
-            </div>
-
-            <button type="button" className="search-launch" onClick={() => setPalette(true)}>
-              <Icon name="search" size={15} />
-              <span>Search or jump…</span>
-              <kbd>⌘K</kbd>
-            </button>
-
-            <div className="top-actions">
-              <button type="button" className="case-launch" onClick={openCase} aria-label="Open case file reports">
-                <Icon name="reports" size={15} />
-                <span>Case file</span>
-              </button>
-              <button
-                type="button"
-                className={`motion-toggle ${motion ? "is-on" : ""}`}
-                aria-pressed={motion}
-                aria-label={motion ? "Pause motion" : "Enable motion"}
-                onClick={() => {
-                  const next = !motion;
-                  setMotion(next);
-                  notify(next ? "Motion on" : "Motion paused");
-                }}
-              >
-                <i />
-                <span>Motion</span>
-              </button>
-              <span className="avatar" aria-hidden="true">MO</span>
-            </div>
-          </header>
-        </div>
-
         <div className="workspace">
           <main id="main" key={view} className="view-wrap">
             {view === "overview" ? <Overview navigate={navigate} pickAccount={pickAccount} motion={motion} /> : null}
@@ -331,12 +344,11 @@ export function App() {
             ) : null}
             {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
           </main>
-
         </div>
 
         <footer className="app-foot">
-          <span>Apsis / Cloud identity workbench / 2026</span>
-          <span>{snapshot.accounts} accounts · {snapshot.identities} identities · {snapshot.routes} routes · {snapshot.cut} edges · {snapshot.events.toLocaleString("en-US")} events</span>
+          <span className="foot-brand">Apsis <i>—</i> Cloud identity workbench <i>—</i> 2026</span>
+          <span>{snapshot.accounts} accounts · {snapshot.identities.toLocaleString("en-US")} identities · {snapshot.routes} routes · {snapshot.cut} edges · {snapshot.events.toLocaleString("en-US")} events</span>
           <span>Synthetic fleet · 18 primitives · no production precision claim · 0 writes</span>
         </footer>
       </div>

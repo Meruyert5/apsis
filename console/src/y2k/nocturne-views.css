@@ -6,43 +6,40 @@
 .panel {
   position: relative;
   min-width: 0;
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  background:
-    linear-gradient(180deg, color-mix(in srgb, var(--surface-1) 94%, transparent), color-mix(in srgb, var(--surface-1) 68%, var(--void)));
-  box-shadow: var(--shadow-1), inset 0 1px 0 rgba(255, 255, 255, .04);
-  overflow: clip;
+  border: 0;
+  border-top: 1px solid var(--line-2);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  overflow: visible;
 }
-.panel.is-glow {
-  border-color: color-mix(in srgb, var(--act) 28%, var(--line));
-  box-shadow: var(--shadow-1), inset 0 1px 0 color-mix(in srgb, var(--act) 22%, transparent), 0 0 50px -30px var(--act);
-}
+.panel.is-glow { border-top-color: color-mix(in srgb, var(--act) 55%, var(--line-2)); }
 .panel-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 14px;
-  padding: 18px 24px 14px;
+  align-items: baseline;
+  gap: 6px 16px;
+  padding: 20px 0 16px;
   border-bottom: 1px solid var(--line);
 }
 .panel-head h2 {
   font-family: var(--font-serif);
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
-  font-size: clamp(24px, 2vw, 30px);
+  font-size: clamp(28px, 2.6vw, 40px);
   line-height: 1;
-  letter-spacing: -.01em;
+  letter-spacing: -.015em;
   color: var(--text-1);
 }
 .panel-meta {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--text-3);
 }
 .panel-actions { display: flex; align-items: center; gap: 10px; margin-left: auto; }
-.panel-body { padding: 20px 24px 24px; min-width: 0; }
+.panel-body { padding: 24px 0 8px; min-width: 0; }
 .panel-body > p { font-size: 14px; line-height: 1.65; color: var(--text-2); }
 .panel-body > p + p { margin-top: 10px; }
 .panel-body code {
@@ -134,33 +131,34 @@
 
 .tabs {
   display: inline-flex;
-  gap: 3px;
-  margin: 20px clamp(14px, 2.6vw, 36px) 0;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: rgba(8, 13, 26, .7);
-  max-width: calc(100% - 2 * clamp(14px, 2.6vw, 36px));
+  gap: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  max-width: 100%;
   overflow-x: auto;
 }
 .tabs button {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 34px;
-  padding: 0 14px;
-  border-radius: 999px;
+  min-height: 44px;
+  padding: 10px 2px;
+  border-radius: 0;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  letter-spacing: .1em;
+  letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--text-3);
   white-space: nowrap;
-  transition: background var(--dur-hover), color var(--dur-hover);
+  transition: color var(--dur-hover);
 }
 .tabs button em { font-style: normal; font-size: 9.5px; opacity: .7; }
 .tabs button:hover { color: var(--text-1); }
-.tabs button.is-active { background: color-mix(in srgb, var(--act) 20%, transparent); color: var(--text-1); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--act) 40%, transparent); }
+.tabs button.is-active { color: var(--text-1); box-shadow: inset 0 -2px 0 var(--act); }
 
 .field {
   display: flex;
@@ -448,8 +446,11 @@ select option { background: #0b1224; color: var(--text-1); }
 .view-body {
   display: flex;
   flex-direction: column;
-  gap: 20px;
-  padding: 24px clamp(14px, 2.6vw, 36px) 0;
+  gap: clamp(40px, 5.5vw, 76px);
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: clamp(44px, 6.5vw, 96px) clamp(20px, 4vw, 64px) clamp(28px, 4vw, 48px);
   min-width: 0;
 }
 .view-body > * { margin: 0 !important; }
@@ -1006,8 +1007,8 @@ select option { background: #0b1224; color: var(--text-1); }
 
 .act--drift .drift-brief {
   position: absolute;
-  right: clamp(16px, 2.2vw, 30px);
-  top: 74px;
+  right: clamp(20px, 3.2vw, 44px);
+  top: 132px;
   z-index: 6;
   width: min(286px, 25%);
   margin: 0;

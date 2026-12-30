@@ -23,7 +23,7 @@ export function Drift({
 
   return (
     <div className="act-view act-view--drift">
-      <section className="act act--drift" aria-labelledby="drift-title">
+      <section className="act act--drift act--strip" aria-labelledby="drift-title">
         <div className="act-stage">
           <ul className="act-notes" aria-hidden="true">
             <li><b>{summary.beforeRoutes} → {summary.afterRoutes}</b><span>routes to admin</span></li>
@@ -104,28 +104,28 @@ export function Drift({
                 : "No new reachable privilege in the after snapshot."}
             </p>
           </aside>
-        </div>
-      </section>
 
-      <section className="kpi-grid four" aria-label="Drift figures">
-        {[
-          { label: "New routes", value: summary.newRoutes.length, foot: "after only", tone: "blue" },
-          { label: "New edges", value: summary.added.length, foot: "escalation", tone: "" },
-          { label: "Closed routes", value: summary.lostRoutes.length, foot: "before only", tone: "accent" },
-          { label: "Status", value: statusLabel, foot: `${summary.beforeRoutes} → ${summary.afterRoutes}`, tone: "ink", text: true },
-        ].map((item, index) => (
-          <article
-            key={item.label}
-            className={`kpi ${item.tone}`.trim()}
-            style={{ "--i": index } as CSSProperties}
-          >
-            <span className="kpi-label">{item.label}</span>
-            <b className={`kpi-value ${item.text ? "is-text" : ""}`.trim()}>
-              {item.text ? item.value : <Count value={item.value as number} motion={motion} />}
-            </b>
-            <span className="kpi-foot">{item.foot}</span>
-          </article>
-        ))}
+          <section className="kpi-grid four" aria-label="Drift figures">
+            {[
+            { label: "New routes", value: summary.newRoutes.length, foot: "after only", tone: "blue" },
+            { label: "New edges", value: summary.added.length, foot: "escalation", tone: "" },
+            { label: "Closed routes", value: summary.lostRoutes.length, foot: "before only", tone: "accent" },
+            { label: "Status", value: statusLabel, foot: `${summary.beforeRoutes} → ${summary.afterRoutes}`, tone: "ink", text: true },
+          ].map((item, index) => (
+            <article
+              key={item.label}
+              className={`kpi ${item.tone}`.trim()}
+              style={{ "--i": index } as CSSProperties}
+            >
+              <span className="kpi-label">{item.label}</span>
+              <b className={`kpi-value ${item.text ? "is-text" : ""}`.trim()}>
+                {item.text ? item.value : <Count value={item.value as number} motion={motion} />}
+              </b>
+              <span className="kpi-foot">{item.foot}</span>
+            </article>
+          ))}
+          </section>
+        </div>
       </section>
 
       <div className="view-body">
