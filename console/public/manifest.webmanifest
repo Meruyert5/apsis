@@ -4,8 +4,8 @@
   "description": "Every route reaches its apsis. A read-only AWS IAM route console.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#08090b",
-  "theme_color": "#08090b",
+  "background_color": "#03080e",
+  "theme_color": "#050d15",
   "icons": [
     {
       "src": "./icon-512.png",

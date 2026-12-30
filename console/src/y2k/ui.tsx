@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
-import type { FigureMode, FigureVariant } from "./Figure3D";
+import type { FigureVariant } from "./Figure3D";
 
 const Figure3D = lazy(() => import("./Figure3D").then((module) => ({ default: module.Figure3D })));
 
@@ -269,21 +269,6 @@ export function FigurePanel({
   className?: string;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const [mode, setMode] = useState<FigureMode>(() => {
-    try {
-      return localStorage.getItem("apsis.figure-mode") === "wireframe" ? "wireframe" : "planets";
-    } catch {
-      return "planets";
-    }
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem("apsis.figure-mode", mode);
-    } catch {
-      /* private mode: the preference simply does not persist */
-    }
-  }, [mode]);
 
   useEffect(() => {
     if (!expanded) return;
@@ -328,8 +313,6 @@ export function FigurePanel({
         <Suspense fallback={<div className="fig-loading" aria-hidden="true" />}>
           <Figure3D
             variant={variant}
-            mode={mode}
-            onMode={setMode}
             motion={motion}
             active={active}
             count={count}

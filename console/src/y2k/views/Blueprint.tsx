@@ -11,6 +11,7 @@ import {
 import type { ViewId } from "../model";
 import { scale } from "../../lib/scale";
 import { FigurePanel, Icon, Panel } from "../ui";
+import { PipelineFigure } from "../figures";
 
 const CHECKS = [
   { label: "Engine / 18 primitives", state: "ready" },
@@ -106,20 +107,7 @@ export function Blueprint({
       <div className="blueprint-top">
         <div className="blueprint-left">
           <Panel title="Pipeline" meta={`${stage + 1} / ${pipeline.length}`} glow>
-          <div className="stage-list">
-            {pipeline.map((item, index) => (
-              <button
-                key={item.id}
-                type="button"
-                className={index === stage ? "is-active" : undefined}
-                onClick={() => setStage(index)}
-              >
-                <span>{String(index + 1).padStart(2, "0")}</span>
-                <b>{item.label}</b>
-                <em>{item.value} {item.unit}</em>
-              </button>
-            ))}
-          </div>
+          <PipelineFigure stages={pipeline} active={stage} onPick={setStage} />
           <div className="stage-detail">
             <span>{active.unit}</span>
             <b>{active.value}</b>

@@ -22,8 +22,11 @@ interactions are in [`DASHBOARD.md`](DASHBOARD.md).
 | --- | --- |
 | `console/src/y2k/nocturne.css` | Core: tokens, per-view accents, deep-space field (nebula/stars/grid/grain), HUD top bar, bottom command deck, reticle/scan HUD frame, bridge layout, full-bleed 3D stage + figure overrides, hero typography, angular buttons, telemetry rails, inline KPI row, console chrome, instrument-bay sheet, expanded-figure overlay, sector index overlay, motion preferences, responsive cockpit. |
 | `console/src/y2k/nocturne-views.css` | Instrument surfaces: angular panels, controls, tables, per-view console layouts, overview fleet matrix + observation slip, overlays (command palette, case drawer, sector index content), mobile flowing bay. |
-| `console/src/y2k/Figure3D.tsx` | **Exact baseline from commit `3866934`**: illuminated orrery/dish/ascent/atlas/drift/prism/bloom/stack/horizon scenes, drag orbit, reset, planets/wire, fullscreen hooks, fallback. |
-| `console/src/y2k/App.tsx` | Shell: HUD top bar, HUD frame, cockpit stage, console chrome, bottom deck (feed, sector nav, bay toggle), sector index overlay, routing/deep links, command palette, case drawer, motion preference, pointer parallax. |
+| `console/src/y2k/Figure3D.tsx` | Original baseline from commit `3866934` with upgraded planet rendering: illuminated orrery/dish/ascent/atlas/drift/prism/bloom/stack/horizon scenes, drag orbit, scroll zoom, reset, fullscreen hooks, fallback. Wireframe mode and the mode switch are removed. |
+| `console/src/y2k/planetSkins.ts` | Cached procedural planet/star/beam canvas textures (ocean, gas, lava worlds, clouds, granulation, plasma beams) used by `Figure3D`. |
+| `console/src/y2k/figures.tsx` | Inline thematic dashboard figures: `RouteFigure` (Path escalation schematic), `DriftFigure` (before/after planet comparison), `PipelineFigure` (interactive pipeline orbit), `CoverageFigure` (radial gauge + equalizer bars), `SignalFigure` (recorded output envelope). |
+| `console/src/y2k/App.tsx` | Shell: HUD top bar, HUD frame, cockpit stage, console chrome, bottom deck (feed, sector nav, utilities, bay toggle), sector index overlay, routing/deep links, command palette, case drawer, motion preference, pointer parallax. |
+| `console/public/favicon.svg`, `icon-512.png`, `icon-32.png`, `apple-touch-icon.png`, `og-dashboard.png` | Ringed-planet orbiter mark matching the Orbital Cockpit (favicon + raster icons rendered from the SVG), plus a fresh 1200×630 OG capture of the live console. |
 | `console/public/fonts/` | Self-hosted OFL: Space Grotesk, Syne, IBM Plex Mono, Instrument Serif roman + italic. |
 
 Legacy `y2k.css` / `deck.css` remain deleted. No stylesheet is layered over legacy CSS.
@@ -121,7 +124,23 @@ re-checks real computed contrast in browser.
 ## Data consoles
 
 - Angular **panels** (`.panel`) with 16px chamfered corners, corner accent bracket,
-  header gradient in `--act`, and mono/dark surfaces; no rounded SaaS cards.
+  header gradient in `--act`, layered radial accent background in the body and a
+  subtle 28px technical grid texture; no rounded SaaS cards.
+- **Thematic dashboard figures** (not just text):
+  - **Path bay — RouteFigure:** an SVG ascent arc with orbit ellipses, observed-hop
+    pings, active pulse/halo, flowing dash progress, CUT overlay and a legend; mobile
+    hides labels while the route chain below keeps every name accessible.
+  - **Drift bay — DriftFigure:** two responsive CSS planets (rose rocky before /
+    ringed indigo after) with moons, animated flow arcs, `+added / -removed` delta,
+    serif route counts and a status chip.
+  - **Blueprint bay — PipelineFigure:** an interactive orbital pipeline — five planet
+    buttons on an elliptical orbit around an Apsis core, synced with the stage
+    detail (Ingest → Compose → Find → Sever → Prove).
+  - **Extensions bay — CoverageFigure:** radial 100% coverage gauge with 24 ticks,
+    serif cell total and an 18-bar equalizer of technique edge density.
+  - **Commands bay — SignalFigure:** a 64-bar deterministic output-envelope
+    waveform above the terminal output, unique to each recorded run.
+  - **Overview slip:** a severity spectrum bar (critical/high/medium) with legend.
 - Overview record: serif chapter heading + italic accent, **Fleet matrix** (64 cells
   coloured by severity with an observed-walk ring; hover/focus updates a live readout
   with short name, routes, identities and severity; click jumps to `#/path?account=…`)
@@ -140,9 +159,9 @@ re-checks real computed contrast in browser.
 
 ## 3D instruments
 
-`Figure3D.tsx` is still the original first baseline file from commit `3866934` in
+`Figure3D.tsx` keeps the original first baseline file from commit `3866934` in
 structure and interaction (orbit bodies, scales, route pulses, selector rings,
-Planets/Wire/Reset, drag/scroll/fullscreen), with two upgrades:
+drag/scroll/reset/fullscreen), with two upgrades:
 
 - **Procedural planet skins** (`planetSkins.ts`) painted into seeded equirectangular
   canvases and cached across scene rebuilds: ocean worlds, banded gas giants with
@@ -156,16 +175,22 @@ Planets/Wire/Reset, drag/scroll/fullscreen), with two upgrades:
   beamed plasma cones, plasma rings and three orbiting satellites, Atlas links are
   tubes with travelling light pulses, orbiting bodies are textured mini-worlds, and
   each scene gets a 3D starfield + coloured haze behind the system.
-- **Performance/robustness carries over:** lazy-loaded 658 kB chunk, DPR capped at
+- **Performance/robustness carries over:** lazy-loaded 629 kB chunk, DPR capped at
   1.25/1 on low-power or ≤900px devices, composer capped at 1.0/1.2, `performance.now`
   delta (no `THREE.Clock` warning), 30fps cap, rendering paused while the bay covers
   a hero (unless expanded), `webglcontextlost` fallback, `forceContextLoss()` cleanup
   and full texture/geometry/material disposal (cached painted textures stay reusable).
+  Wireframe mode and the Planets/Wire switch are removed; every view renders the
+  upgraded planet scene with a single Reset control.
 
 The full-bleed scene sits behind the HUD, masked on the copy edge, pointer-parallaxed
-(`--mx` / `--my`, throttled to ~20Hz), with a floating expand button top-right and the
-original Planets/Wire/Reset controls bottom-right. Wireframe mode keeps the separate
-vector-instrument pass.
+(`--mx` / `--my`, throttled to ~20Hz), with a floating expand button top-right and a
+single Reset control bottom-right.
+
+The **brand mark / icon** is a ringed cyan planet inside a dotted orbital reticle
+with corner brackets and a small moon, on a deep-space rounded tile. The same SVG
+drives the top-bar mark, favicon, PWA/apple icons (512, 180, 32 rendered from it),
+and the OG image is a fresh 1200×630 capture of the live console.
 
 ## Motion
 
@@ -199,8 +224,8 @@ vector-instrument pass.
 
 - `npm run audit` — 27/27 runs at 1440/768/390 (no overflow, no contrast failures).
 - `npm run test:logic` — 19/19.
-- `npm run budget` — CSS ≤ 140 kB (137.7 kB), JS ≤ 3800 kB (3560.4 kB; main
-  2902.0 + Figure3D 658.4), fonts ≤ 180 kB (136.5 kB).
+- `npm run budget` — CSS ≤ 140 kB (136.9 kB), JS ≤ 3800 kB (3550.2 kB; main
+  2921.3 + Figure3D 628.9), fonts ≤ 180 kB (136.5 kB).
 - `lhci autorun` — accessibility 100, best-practices 100, SEO 100 (performance is a
   non-blocking warning under SwiftShader).
 - Manual/scripted checks: deck nav, bay open/close + `B` + Esc, sector index,

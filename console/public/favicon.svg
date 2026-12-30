@@ -1,45 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Apsis">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Apsis — orbital observatory">
   <defs>
-    <radialGradient id="tile" cx="40%" cy="18%" r="96%">
-      <stop offset="0" stop-color="#11151d" />
-      <stop offset="0.58" stop-color="#0a0c11" />
-      <stop offset="1" stop-color="#06070a" />
+    <radialGradient id="tile" cx="34%" cy="22%" r="98%">
+      <stop offset="0" stop-color="#0e2a3b" />
+      <stop offset="0.55" stop-color="#06121d" />
+      <stop offset="1" stop-color="#02060b" />
     </radialGradient>
-    <linearGradient id="bone" x1="0" y1="0" x2="0.8" y2="1">
-      <stop offset="0" stop-color="#fffdf7" />
-      <stop offset="0.55" stop-color="#f2eee4" />
-      <stop offset="1" stop-color="#cfc8b9" />
+    <linearGradient id="ring" x1="7" y1="43" x2="57" y2="21" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#3f8cff" />
+      <stop offset="0.46" stop-color="#6fe7e2" />
+      <stop offset="1" stop-color="#e2ffff" />
     </linearGradient>
-    <radialGradient id="node" cx="38%" cy="32%" r="70%">
-      <stop offset="0" stop-color="#ffffff" />
-      <stop offset="0.45" stop-color="#bdf5ff" />
-      <stop offset="1" stop-color="#43c9ee" />
+    <radialGradient id="planet" cx="34%" cy="30%" r="74%">
+      <stop offset="0" stop-color="#f4ffff" />
+      <stop offset="0.22" stop-color="#a4f5f7" />
+      <stop offset="0.52" stop-color="#44c4e4" />
+      <stop offset="0.82" stop-color="#156fa9" />
+      <stop offset="1" stop-color="#06233c" />
     </radialGradient>
-    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#7ce7ff" stop-opacity=".42" />
-      <stop offset="1" stop-color="#7ce7ff" stop-opacity="0" />
+    <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0.35" stop-color="#6fe7e2" stop-opacity="0.42" />
+      <stop offset="1" stop-color="#6fe7e2" stop-opacity="0" />
     </radialGradient>
+    <clipPath id="disc">
+      <circle cx="32" cy="32" r="11.5" />
+    </clipPath>
   </defs>
 
-  <rect width="64" height="64" rx="3" fill="url(#tile)" />
-  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="2.4" fill="none" stroke="#f2eee4" stroke-opacity=".16" />
+  <rect x="1" y="1" width="62" height="62" rx="13" fill="url(#tile)" />
+  <rect x="1.6" y="1.6" width="60.8" height="60.8" rx="12.4" fill="none" stroke="#6fe7e2" stroke-opacity="0.24" />
 
-  <circle cx="32" cy="32" r="27.5" fill="none" stroke="#f2eee4" stroke-opacity=".09" stroke-width=".7" stroke-dasharray="1.4 3.2" />
-
-  <g fill="none" stroke="url(#bone)" stroke-width="2.6" stroke-linecap="square">
-    <path d="M32 11.5 15.5 50.5" />
-    <path d="M32 11.5 48.5 50.5" />
-    <path d="M23.4 37.1h5.9" />
-    <path d="M34.7 37.1h5.9" />
+  <g fill="none" stroke="#6fe7e2" stroke-width="1.3" stroke-linecap="square" opacity="0.6">
+    <path d="M5.5 11V5.5h5.5" />
+    <path d="M53 5.5h5.5V11" />
+    <path d="M58.5 53v5.5H53" />
+    <path d="M11 58.5H5.5V53" />
   </g>
 
-  <g fill="#f2eee4">
-    <circle cx="32" cy="11.5" r="2.2" />
-    <circle cx="15.5" cy="50.5" r="2.2" />
-    <circle cx="48.5" cy="50.5" r="2.2" />
+  <circle cx="32" cy="32" r="26.6" fill="none" stroke="#9bb6c1" stroke-opacity="0.34" stroke-width="0.9" stroke-dasharray="1.3 3.4" />
+  <g stroke="#9bb6c1" stroke-opacity="0.55" stroke-width="1" stroke-linecap="round">
+    <path d="M32 2.4v3" />
+    <path d="M32 58.6v3" />
+    <path d="M2.4 32h3" />
+    <path d="M58.6 32h3" />
   </g>
 
-  <circle cx="32" cy="37.1" r="8.4" fill="url(#halo)" />
-  <circle cx="32" cy="37.1" r="3.4" fill="url(#node)" stroke="#0a0c11" stroke-width="1.1" />
-  <circle cx="31" cy="36.1" r=".9" fill="#ffffff" opacity=".9" />
+  <circle cx="32" cy="32" r="20" fill="url(#aura)" />
+
+  <g transform="rotate(-24 32 32)" fill="none" stroke="url(#ring)" stroke-linecap="round">
+    <path d="M6.5 32a25.5 8.5 0 0 1 51 0" stroke-width="2.2" opacity="0.72" />
+  </g>
+
+  <circle cx="32" cy="32" r="11.5" fill="url(#planet)" />
+  <g clip-path="url(#disc)" fill="none" stroke-linecap="round">
+    <path d="M20.5 27c7.5 2.8 15 2.8 23 0" stroke="#efffff" stroke-opacity="0.52" stroke-width="1.6" />
+    <path d="M21.5 35c6.5 2.2 14.5 2.2 21 0" stroke="#0a4367" stroke-opacity="0.5" stroke-width="1.7" />
+    <path d="M24.5 39c4.5 1.5 10.5 1.5 15 0" stroke="#8deef2" stroke-opacity="0.55" stroke-width="1" />
+  </g>
+  <circle cx="32" cy="32" r="11.5" fill="none" stroke="#c9feff" stroke-opacity="0.62" stroke-width="0.8" />
+
+  <g transform="rotate(-24 32 32)" fill="none" stroke="url(#ring)" stroke-linecap="round">
+    <path d="M6.5 32a25.5 8.5 0 0 0 51 0" stroke-width="2.8" />
+  </g>
+
+  <circle cx="50" cy="14.6" r="4.4" fill="#6fe7e2" fill-opacity="0.22" />
+  <circle cx="50" cy="14.6" r="2.1" fill="#f4ffff" />
+  <circle cx="10.5" cy="49" r="1.1" fill="#6fe7e2" fill-opacity="0.8" />
+  <circle cx="54.5" cy="45" r="0.9" fill="#cfd9ff" fill-opacity="0.8" />
 </svg>

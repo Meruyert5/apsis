@@ -181,6 +181,17 @@ export function Overview({
                 events. Minimum cut: {snapshot.cut} edges. The workbench never writes back.
               </p>
               <span className="slip-meta">{datePart} · {timePart} · 0 writes</span>
+              <div className="slip-spectrum" aria-hidden="true">
+                <i style={{ flexGrow: severityCounts.critical, background: "var(--critical)" }} />
+                <i style={{ flexGrow: severityCounts.high, background: "var(--high)" }} />
+                <i style={{ flexGrow: severityCounts.medium, background: "var(--medium)" }} />
+                {severityCounts.low > 0 ? <i style={{ flexGrow: severityCounts.low, background: "var(--low)" }} /> : null}
+              </div>
+              <div className="slip-spectrum-key" aria-hidden="true">
+                <span><i style={{ background: "var(--critical)" }} />{severityCounts.critical} critical</span>
+                <span><i style={{ background: "var(--high)" }} />{severityCounts.high} high</span>
+                <span><i style={{ background: "var(--medium)" }} />{severityCounts.medium} medium</span>
+              </div>
               <span className="slip-stamp">Verified</span>
             </aside>
           </div>

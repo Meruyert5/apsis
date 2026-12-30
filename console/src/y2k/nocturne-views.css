@@ -322,7 +322,7 @@ select option { background: #0b1224; color: var(--text-1); }
 .data-table tbody td em, .data-table td { font-style: normal; }
 .ledger-table td span { display: block; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .04em; color: var(--text-3); }
 .ledger-table td b { color: var(--text-1); font-weight: 500; }
-.cell-mono { font-family: var(--font-mono); font-size: 11.5px; }
+
 .tag, .diff-tag {
   display: inline-flex;
   align-items: center;
@@ -399,21 +399,8 @@ select option { background: #0b1224; color: var(--text-1); }
 .view-body > .account-strip-wrap,
 .view-body > .horizon-row { margin: 0 !important; }
 
-.view-wrap > .survey-top,
-.view-wrap > .commands-layout,
-.view-wrap > .commands-lower,
-.view-wrap > .path-layout,
-.view-wrap > .drift-layout,
-.view-wrap > .blueprint-top,
-.view-wrap > .blueprint-lower,
-.view-wrap > .atlas-workbench,
-.view-wrap > .techniques-panel,
-.view-wrap > .account-strip-wrap,
-.view-wrap > .panel,
-.view-wrap > .horizon-row {
-  margin: 22px clamp(14px, 2.6vw, 36px) 0;
-}
-.view-wrap > .kpi-grid { margin-top: 0; }
+
+
 .kpi-grid.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 
 .survey-top { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 18px; align-items: start; }
@@ -546,8 +533,8 @@ select option { background: #0b1224; color: var(--text-1); }
 .path-toolbar label > span { color: var(--text-3); }
 .path-toolbar-meta { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
 .path-stage { display: grid; gap: 16px; min-width: 0; }
-.path-stage .figure-panel { border: 1px solid var(--line); border-radius: 22px; padding: 14px 16px 8px; background: radial-gradient(72% 72% at 54% 44%, color-mix(in srgb, var(--act) 14%, #0d2040) 0%, #07101f 58%, var(--void) 100%); box-shadow: var(--shadow-1); }
-.path-stage .figure-stage { height: 330px; min-height: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: radial-gradient(60% 60% at 52% 48%, color-mix(in srgb, var(--act) 12%, #0b1a33), #050a16 72%); }
+
+
 .path-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .control-group { display: inline-flex; gap: 6px; }
 .speed-control { display: inline-flex; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: rgba(5, 10, 22, .6); }
@@ -636,8 +623,8 @@ select option { background: #0b1224; color: var(--text-1); }
 .drift-selects label.field-label { display: inline-flex; align-items: center; }
 .drift-selects .select-wrap { display: block; }
 .drift-selects select { width: 100%; }
-.drift-stage .figure-panel { border: 1px solid var(--line); border-radius: 22px; padding: 14px 16px 8px; background: radial-gradient(72% 72% at 54% 48%, color-mix(in srgb, var(--act) 13%, #0d2040) 0%, #07101f 58%, var(--void) 100%); box-shadow: var(--shadow-1); }
-.drift-stage .figure-stage { height: 340px; min-height: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: radial-gradient(60% 60% at 52% 48%, color-mix(in srgb, var(--act) 12%, #0b1a33), #050a16 72%); }
+
+
 .drift-side { display: grid; gap: 18px; align-content: start; min-width: 0; }
 .diff-list { display: grid; gap: 6px; }
 .diff-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: rgba(5, 10, 22, .45); font-size: 12.5px; }
@@ -768,7 +755,7 @@ select option { background: #0b1224; color: var(--text-1); }
 .matrix-cell, .matrix-cell button, .matrix-row > i, .matrix-row > span.matrix-cell { display: block; aspect-ratio: 1; border-radius: 2px; background: rgba(150, 190, 255, .08); }
 .matrix-cell.is-covered, .matrix-cell[data-on="true"] { background: color-mix(in srgb, var(--act) 72%, var(--surface-2)); }
 .matrix-wrap.show-gaps .matrix-cell:not(.is-covered) { background: color-mix(in srgb, var(--critical) 60%, transparent); }
-.matrix-row-name { font-size: 12px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 .contracts-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .contract-list { display: grid; gap: 6px; }
 .contract-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 11px; background: rgba(5, 10, 22, .4); }
@@ -782,25 +769,6 @@ select option { background: #0b1224; color: var(--text-1); }
 /* blueprint */
 .blueprint-top { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 18px; align-items: start; }
 .blueprint-left { display: grid; gap: 18px; min-width: 0; }
-.stage-list { display: grid; gap: 5px; }
-.stage-list button {
-  display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 11px;
-  border: 1px solid transparent;
-  border-radius: 11px;
-  text-align: left;
-  color: var(--text-2);
-  transition: background var(--dur-hover), border-color var(--dur-hover);
-}
-.stage-list button span { font-family: var(--font-mono); font-size: 10px; color: var(--text-3); }
-.stage-list button b { font-weight: 500; color: var(--text-1); }
-.stage-list button em { font-style: normal; font-family: var(--font-mono); font-size: 10px; color: var(--text-3); text-align: right; }
-.stage-list button:hover { background: rgba(150, 190, 255, .05); }
-.stage-list button.is-active { border-color: color-mix(in srgb, var(--act) 40%, transparent); background: color-mix(in srgb, var(--act) 10%, transparent); }
-.stage-list button.is-active em { color: var(--act); }
 .stage-detail { margin-top: 14px; padding: 14px; border: 1px dashed var(--line-2); border-radius: 14px; }
 .stage-detail > span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--act); }
 .stage-detail b { display: block; margin: 4px 0; font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1; color: var(--text-1); }
@@ -839,7 +807,7 @@ select option { background: #0b1224; color: var(--text-1); }
 .blueprint-lower > .panel, .blueprint-lower > div { min-width: 0; }
 .blueprint-lower .panel + .panel { margin-top: 18px; }
 .horizon-stats + .panel, .panel + .panel { }
-.view-wrap > .panel + .panel { margin-top: 18px; }
+
 .scale-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .scale-cell { padding: 11px 12px; border: 1px solid var(--line); border-radius: 12px; background: rgba(5, 10, 22, .42); }
 .scale-cell b { display: block; font-family: var(--font-display); font-size: 20px; font-weight: 800; color: var(--text-1); }
@@ -1607,6 +1575,48 @@ select option { background: #0b1224; color: var(--text-1); }
   .toast { bottom: 24px; max-width: calc(100vw - 28px); text-align: center; }
 }
 
+/* ============================================================================
+   ORBITAL COCKPIT — dashboard figures, spectra + depth
+   ========================================================================== */
+.panel { background: radial-gradient(90% 70% at 100% 0%, color-mix(in srgb, var(--act) 8%, transparent), transparent 60%), linear-gradient(180deg, rgba(9, 25, 37, .93), rgba(4, 13, 21, .97)); }
+.panel-body {
+  background-color: rgba(4, 12, 19, .35);
+  background-image: linear-gradient(color-mix(in srgb, var(--act) 4.5%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--act) 4.5%, transparent) 1px, transparent 1px), radial-gradient(120% 80% at 100% 0%, color-mix(in srgb, var(--act) 4%, transparent), transparent 55%);
+  background-size: 28px 28px, 28px 28px, 100% 100%;
+}
+.slip-spectrum { display: flex; gap: 2px; height: 5px; margin-top: 11px; overflow: hidden; border-radius: 999px; background: rgba(255, 255, 255, .06); }
+.slip-spectrum i { display: block; min-width: 3px; border-radius: 999px; }
+.slip-spectrum-key { display: flex; flex-wrap: wrap; gap: 4px 10px; margin-top: 7px; font: 7.5px/1.4 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); }
+.slip-spectrum-key span { display: inline-flex; align-items: center; gap: 4px; }
+.slip-spectrum-key i { width: 5px; height: 5px; border-radius: 1px; }
+.route-fig__observed { animation: route-ping 2.4s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.route-fig__pulse { animation: route-node-pulse 2.2s ease-out infinite; transform-box: fill-box; transform-origin: center; }
+.route-fig__flow { animation: route-flow 1.8s linear infinite; }
+.drift-fig__orb { position: relative; margin: 11px 0 7px; border-radius: 50%; }
+.cov-fig__bars i { flex: 1 1 0; min-width: 2px; border-radius: 1px 1px 0 0; background: linear-gradient(180deg, var(--act), color-mix(in srgb, var(--act-2) 86%, transparent)); transform-origin: bottom; }
+@keyframes route-flow { to { stroke-dashoffset: -42; } }
+@keyframes route-ping { 0% { transform: scale(.6); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+@keyframes route-node-pulse { 0% { transform: scale(.8); opacity: .75; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes flow-move { to { stroke-dashoffset: -24; } }
+@keyframes drift-moon { from { transform: translate(0, 0); } to { transform: translate(-4px, 5px); } }
+@keyframes pipe-spin { from { transform: rotate(0) scale(1.12); } to { transform: rotate(360deg) scale(1.12); } }
+@keyframes cov-bar { from { transform: scaleY(.08); opacity: 0; } to { transform: scaleY(1); opacity: .92; } }
+@keyframes sig-pulse { from { opacity: .32; } to { opacity: .95; } }
+@media (max-width: 900px) {
+  .route-fig__label { display: none; }
+  .route-fig__svg { max-height: 112px !important; }
+  .drift-fig { grid-template-columns: 78px minmax(0, 1fr) 78px !important; }
+  .drift-fig__orb { width: 56px !important; height: 56px !important; }
+  .drift-fig__ring { width: 78px !important; margin-left: -39px !important; }
+  .drift-fig__orb--after .drift-fig__ring { width: 84px !important; margin-left: -42px !important; }
+  .cov-fig { grid-template-columns: 68px minmax(0, 1fr) !important; gap: 10px 12px !important; padding: 11px 12px !important; }
+  .cov-fig__gauge { width: 68px !important; height: 68px !important; }
+  .cov-fig__bars { grid-column: 1 / -1; height: 34px !important; }
+  .slip-spectrum-key { font-size: 10px; letter-spacing: .02em; }
+  .pipe-fig { height: 148px !important; }
+  .pipe-node { width: 66px !important; }
+}
+
 /* keep small labels legible on touch */
 @media (max-width: 760px) {
   .panel-head { padding: 16px 16px 12px; }
@@ -1616,13 +1626,7 @@ select option { background: #0b1224; color: var(--text-1); }
   .field input, .select-wrap select, .path-toolbar select, .drift-selects select,
   .kpi-label, .kpi-foot, .account-copy em, .account-index, .strip-label,
   .technique-card > em, .technique-stats, .contract-code, .contract-owner,
-  .stage-list button em, .arch-item em, .arch-note, .engine-list li, .check-list li, .horizon-stats span,
-  .case-tabs button, .case-report-tabs button, .palette-foot, .ghost-toggle, .icon-button,
-  .text-link, .ledger-table td span, .data-table thead th, .ledger-table thead th { font-size: 12px; letter-spacing: .03em; }
-  .view-wrap > .survey-top, .view-wrap > .commands-layout, .view-wrap > .commands-lower,
-  .view-wrap > .path-layout, .view-wrap > .drift-layout, .view-wrap > .blueprint-top,
-  .view-wrap > .blueprint-lower, .view-wrap > .atlas-workbench, .view-wrap > .techniques-panel,
-  .view-wrap > .account-strip-wrap, .view-wrap > .panel, .view-wrap > .horizon-row { margin: 16px 12px 0; }
+
   .survey-top, .commands-layout, .path-layout, .drift-layout, .blueprint-top, .blueprint-lower,
   .atlas-workbench, .horizon-row, .contracts-layout, .commands-lower { grid-template-columns: 1fr; }
   .severity-block { grid-template-columns: 108px minmax(0, 1fr); gap: 12px; }

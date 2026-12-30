@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import type { CSSProperties } from "react";
 import { driftFor, fleet, type ViewId } from "../model";
 import { Count, FigurePanel, Icon, Panel } from "../ui";
+import { DriftFigure } from "../figures";
 
 const BEFORE = "ci-cd";
 const AFTER = "ci-cd-after";
@@ -151,6 +152,16 @@ export function Drift({
               <Icon name="chevron" size={13} />
             </div>
           </div>
+
+          <Panel title="Snapshot comparison" meta={`${summary.beforeTitle} to ${summary.afterTitle}`} className="drift-figure-panel">
+            <DriftFigure
+              before={summary.beforeRoutes}
+              after={summary.afterRoutes}
+              added={summary.added.length}
+              removed={summary.removed.length}
+              status={statusLabel.toLowerCase()}
+            />
+          </Panel>
 
           <Panel title="Edge changes" meta={`${summary.added.length} added / ${summary.removed.length} removed`}>
             <div className="diff-list">

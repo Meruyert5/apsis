@@ -2790,8 +2790,6 @@ function webglAvailable(): boolean {
 
 export function Figure3D({
   variant,
-  mode = "planets",
-  onMode,
   motion = true,
   active = 0,
   count = 8,
@@ -2801,8 +2799,6 @@ export function Figure3D({
   label,
 }: {
   variant: FigureVariant;
-  mode?: FigureMode;
-  onMode?: (mode: FigureMode) => void;
   motion?: boolean;
   active?: number;
   count?: number;
@@ -2811,6 +2807,7 @@ export function Figure3D({
   onPick?: (index: number) => void;
   label: string;
 }) {
+  const mode: FigureMode = "planets";
   const hostRef = useRef<HTMLDivElement>(null);
   const stateRef = useRef<FigureState>({ active, count, cut, focus, motion });
   const pickRef = useRef(onPick);
@@ -3096,39 +3093,20 @@ export function Figure3D({
       renderer.forceContextLoss?.();
       canvas.remove();
     };
-  }, [variant, mode]);
+  }, [variant]);
 
   return (
     <div className="fig" ref={hostRef} data-variant={variant} data-mode={mode}>
       {fallback ? <Fallback variant={variant} /> : null}
       <div className="fig-controls">
-        {fallback ? (
-          <span className="fig-flat">2D</span>
-        ) : (
-          <div className="fig-modes" role="group" aria-label="Figure style">
-            <button
-              type="button"
-              aria-pressed={mode === "planets"}
-              onClick={() => onMode?.("planets")}
-            >
-              Planets
-            </button>
-            <button
-              type="button"
-              aria-pressed={mode === "wireframe"}
-              onClick={() => onMode?.("wireframe")}
-            >
-              Wire
-            </button>
-          </div>
-        )}
+        {fallback ? <span className="fig-flat">2D</span> : null}
         <button type="button" onClick={() => resetRef.current()} aria-label="Reset view">Reset</button>
       </div>
       <p className="fig-hint" aria-hidden="true">
         {onPick ? "Click a body / drag / scroll" : "Drag / scroll"}
       </p>
       <span className="sr-only">
-        {label}. Switch between the planet and wireframe instruments. A static diagram appears if WebGL is unavailable. Double-click to reset.
+        {label}. Drag to orbit the instrument, scroll to zoom, double-click to reset. A static diagram appears if WebGL is unavailable.
       </span>
     </div>
   );

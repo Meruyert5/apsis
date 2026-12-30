@@ -9,6 +9,7 @@ import {
   scenarioTitle,
 } from "../model";
 import { Chip, FigurePanel, Icon, Panel } from "../ui";
+import { SignalFigure } from "../figures";
 
 type VerbFilter = "all" | CommandRecord["verb"];
 type FormatFilter = "all" | CommandRecord["format"];
@@ -219,6 +220,7 @@ export function Commands({
                   <span className="prompt">PS&gt;</span>
                   <code>{current.command}</code>
                 </div>
+                <SignalFigure seed={`${current.key}-${current.format}-${text.length}`} verb={current.verb} format={current.format} />
                 <pre className="terminal-output" ref={preRef}>
                   {text.slice(0, typed)}
                   {typed < text.length ? <span className="cursor" aria-hidden="true" /> : null}

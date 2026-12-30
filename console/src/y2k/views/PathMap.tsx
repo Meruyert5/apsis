@@ -10,6 +10,7 @@ import {
 } from "../model";
 import type { ViewId } from "../model";
 import { Chip, FigurePanel, Icon, Panel } from "../ui";
+import { RouteFigure } from "../figures";
 
 function readPathParam(name: string): string | null {
   const query = window.location.hash.split("?")[1] ?? "";
@@ -281,6 +282,12 @@ export function PathMap({
           </div>
 
           <Panel title="Route" meta={`${labels.length} identities / ${route.hops} hops`}>
+            <RouteFigure
+              labels={labels}
+              active={active}
+              cut={cut}
+              observed={route.steps.map((step) => Boolean(step.observed))}
+            />
             <div className={`route-chain ${cut ? "is-cut" : ""}`.trim()}>
               {labels.map((label, index) => (
                 <span

@@ -10,6 +10,7 @@ import {
 } from "../model";
 import type { ViewId } from "../model";
 import { Chip, FigurePanel, Icon, Panel, Tabs } from "../ui";
+import { CoverageFigure } from "../figures";
 
 type Tab = "techniques" | "coverage" | "contracts" | "cases";
 type Category = "all" | "identity" | "compute" | "trust";
@@ -144,6 +145,11 @@ export function Extensions({
 
       {tab === "techniques" ? (
         <div className="techniques-panel">
+          <CoverageFigure
+            covered={coveredCells}
+            total={totalCells}
+            rows={techniqueRows.map((row) => ({ id: row.id, name: row.name, edges: row.edges, accounts: row.accounts }))}
+          />
           <div className="table-toolbar">
             <div className="field">
               <Icon name="search" size={14} />
