@@ -2631,7 +2631,13 @@ export function Figure3D({
     }
 
     renderer.setClearColor(0x08090b, 1);
-    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    // Keep the full-bleed instrument smooth on laptops and phones: cap the
+    // backing store a little lower on small/slow devices instead of shading
+    // 1.5x pixels and a 1.2x bloom chain per frame.
+    const lowPower =
+      window.matchMedia("(max-width: 900px)").matches ||
+      (navigator.hardwareConcurrency ?? 8) <= 4;
+    renderer.setPixelRatio(Math.min(lowPower ? 1.25 : 1.5, window.devicePixelRatio || 1));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
@@ -2643,7 +2649,7 @@ export function Figure3D({
     camera.lookAt(...preset.look);
 
     const composer = new EffectComposer(renderer);
-    composer.setPixelRatio(Math.min(1.2, window.devicePixelRatio || 1));
+    composer.setPixelRatio(Math.min(lowPower ? 1 : 1.2, window.devicePixelRatio || 1));
     composer.addPass(new RenderPass(scene, camera));
     const bloom = new UnrealBloomPass(
       new THREE.Vector2(1, 1),
@@ -2689,7 +2695,7 @@ export function Figure3D({
     let visible = true;
     let time = 0;
     let frameAccum = 0;
-    const clock = new THREE.Clock();
+    let lastFrame = performance.now();
 
     const resize = () => {
       const width = host.clientWidth || 520;
@@ -2763,13 +2769,30 @@ export function Figure3D({
     canvas.addEventListener("wheel", onWheel, { passive: false });
     canvas.addEventListener("dblclick", onDouble);
 
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      visible = false;
+      cancelAnimationFrame(raf);
+      failedRef.current = true;
+      setFallback(true);
+    };
+    canvas.addEventListener("webglcontextlost", onContextLost);
+
     const loop = () => {
       if (!visible || pausedRef.current) return;
       raf = requestAnimationFrame(loop);
-      const delta = Math.min(0.05, clock.getDelta());
+      const now = performance.now();
+      const delta = Math.min(0.05, (now - lastFrame) / 1000);
+      lastFrame = now;
+      // The bridge hero sits behind the instrument bay and the expanded
+      // figure covers the viewport; stop shading pixels nobody can see.
+      if (
+        host.closest(".app.console-open") &&
+        !host.closest(".figure-panel.is-expanded")
+      ) return;
       const state = stateRef.current;
       frameAccum += delta;
-      if (frameAccum < (state.motion ? 1 / 32 : 1 / 10)) return;
+      if (frameAccum < (state.motion ? 1 / 30 : 1 / 10)) return;
       frameAccum = 0;
       if (state.motion) time += delta;
       autoY += state.motion ? preset.auto : 0;
@@ -2820,6 +2843,7 @@ export function Figure3D({
       canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("wheel", onWheel);
       canvas.removeEventListener("dblclick", onDouble);
+      canvas.removeEventListener("webglcontextlost", onContextLost);
       scene.traverse((object) => {
         const mesh = object as THREE.Mesh;
         if (mesh.geometry) mesh.geometry.dispose();
@@ -2831,6 +2855,7 @@ export function Figure3D({
       star.dispose();
       composer.dispose();
       renderer.dispose();
+      renderer.forceContextLoss?.();
       canvas.remove();
     };
   }, [variant, mode]);

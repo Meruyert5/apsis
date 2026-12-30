@@ -1,7 +1,10 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Component, Fragment, useEffect, useRef, useState } from "react";
+import type { ReactNode } from "react";
 import { CommandPalette } from "./CommandPalette";
 import {
   commands,
+  engineLabel,
+  fleet,
   modules,
   snapshot,
   techniqueRows,
@@ -35,6 +38,29 @@ const DECK_TICKER = [
   "read-only",
 ];
 
+const SHORTCUT_GROUPS: { title: string; rows: { keys: string[]; label: string }[] }[] = [
+  {
+    title: "Move",
+    rows: [
+      { keys: ["1 – 8"], label: "Jump straight to a sector" },
+      { keys: ["S"], label: "Open the sector index" },
+      { keys: ["⌘K", "Ctrl K"], label: "Command palette — views, accounts, ids, actions" },
+      { keys: ["B"], label: "Rise or collapse the instrument bay" },
+      { keys: ["Esc"], label: "Close the top overlay or stop the tour" },
+    ],
+  },
+  {
+    title: "View",
+    rows: [
+      { keys: ["F"], label: "Focus mode — slide the cockpit chrome away" },
+      { keys: ["T"], label: "Orbit tour — auto-advance through all eight sectors" },
+      { keys: ["M"], label: "Pause or resume motion" },
+      { keys: ["C"], label: "Open the case file and reports" },
+      { keys: ["?"], label: "Toggle this keyboard map" },
+    ],
+  },
+];
+
 function readView(): ViewId {
   const raw = window.location.hash.replace(/^#\/?/, "").split("?")[0];
   return VIEW_IDS.has(raw) ? (raw as ViewId) : "overview";
@@ -48,6 +74,61 @@ function readAccountParam(): string | null {
 function readCaseParam(): boolean {
   const query = window.location.hash.split("?")[1] ?? "";
   return new URLSearchParams(query).get("case") === "1";
+}
+
+function MissionClock() {
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  const two = (value: number) => String(value).padStart(2, "0");
+  const stamp = `${two(now.getUTCHours())}:${two(now.getUTCMinutes())}:${two(now.getUTCSeconds())} UTC`;
+  return (
+    <time className="hud-clock" dateTime={now.toISOString()}>
+      <i aria-hidden="true" />
+      {stamp}
+    </time>
+  );
+}
+
+class ViewBoundary extends Component<
+  { children: ReactNode; onReset: () => void },
+  { failed: boolean }
+> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  componentDidCatch(error: unknown) {
+    console.error("Apsis instrument error", error);
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <div className="view-fault" role="alert">
+          <p className="act-eyebrow"><i aria-hidden="true" />Instrument interrupted</p>
+          <h1 className="hero-mix">
+            <span className="hero-mix__line"><span className="mix-serif">Signal lost.</span></span>
+            <span className="hero-mix__line hero-mix__line--caps">re-enter <b>orbit.</b></span>
+          </h1>
+          <p className="lede">
+            This instrument hit an unexpected error. The fleet data is untouched; return to the
+            overview to continue the read-only run.
+          </p>
+          <div className="actions">
+            <button type="button" className="btn primary" onClick={this.props.onReset}>
+              <Icon name="overview" />Return to overview
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
 }
 
 export function App() {
@@ -69,8 +150,108 @@ export function App() {
   const [consoleOpen, setConsoleOpen] = useState(false);
   const [sectorMap, setSectorMap] = useState(false);
   const [palette, setPalette] = useState(false);
+  const [focusMode, setFocusMode] = useState(false);
+  const [tour, setTour] = useState(false);
+  const [shortcuts, setShortcuts] = useState(false);
   const [note, setNote] = useState("");
   const timer = useRef<number | undefined>(undefined);
+
+  const notify = (message: string) => {
+    setNote(message);
+    if (timer.current) window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setNote(""), 2400);
+  };
+
+  const goTo = (next: ViewId) => {
+    setView(next);
+    setConsoleOpen(false);
+    setSectorMap(false);
+    setCaseOpen(false);
+    setShortcuts(false);
+    if (window.location.hash !== `#/${next}`) {
+      window.history.pushState(null, "", `#/${next}`);
+    }
+    window.scrollTo(0, 0);
+  };
+
+  const navigate = (next: ViewId) => {
+    setTour(false);
+    goTo(next);
+  };
+
+  const toggleBay = (next?: boolean) => {
+    const resolved = typeof next === "boolean" ? next : !consoleOpen;
+    setConsoleOpen(resolved);
+    if (resolved) {
+      setFocusMode(false);
+      setTour(false);
+    }
+  };
+
+  const toggleFocus = () => {
+    const next = !focusMode;
+    setFocusMode(next);
+    if (next) {
+      setConsoleOpen(false);
+      setSectorMap(false);
+      setPalette(false);
+      setShortcuts(false);
+      setCaseOpen(false);
+    }
+    notify(next ? "Focus mode on · F to exit" : "Cockpit restored");
+  };
+
+  const toggleTour = () => {
+    const next = !tour;
+    setTour(next);
+    if (next) {
+      setConsoleOpen(false);
+      setSectorMap(false);
+      setPalette(false);
+      setCaseOpen(false);
+      setShortcuts(false);
+      setFocusMode(false);
+      notify("Orbit tour started · every 9s");
+    } else {
+      notify("Orbit tour stopped");
+    }
+  };
+
+  const toggleMotion = () => {
+    const next = !motion;
+    setMotion(next);
+    notify(next ? "Motion on" : "Motion paused");
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      notify("View link copied");
+    } catch {
+      notify("Copy blocked by the browser");
+    }
+  };
+
+  const exportSnapshot = () => {
+    const payload = {
+      generated: generatedLabel,
+      engine: engineLabel,
+      snapshot,
+      fleet,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "apsis-snapshot.json";
+    document.body.append(anchor);
+    anchor.click();
+    anchor.remove();
+    URL.revokeObjectURL(url);
+    notify("Snapshot JSON exported");
+  };
 
   useEffect(() => {
     const onHash = () => {
@@ -101,28 +282,107 @@ export function App() {
     }
   }, [motion]);
 
+  // Orbit tour: advance to the next sector while the user lets it fly.
+  useEffect(() => {
+    if (!tour) return;
+    const timerId = window.setTimeout(() => {
+      const index = modules.findIndex((module) => module.id === view);
+      const next = modules[(index + 1) % modules.length];
+      goTo(next.id as ViewId);
+    }, 9000);
+    return () => window.clearTimeout(timerId);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tour, view]);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      const target = event.target as HTMLElement | null;
+      const typing =
+        !!target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+      const key = event.key.toLowerCase();
+      const mod = event.metaKey || event.ctrlKey;
+
+      if (mod && key === "k") {
         event.preventDefault();
         setPalette((value) => !value);
+        return;
       }
       if (event.key === "Escape") {
         setPalette(false);
         setSectorMap(false);
         setCaseOpen(false);
         setConsoleOpen(false);
+        setShortcuts(false);
+        setTour(false);
+        setFocusMode(false);
+        return;
+      }
+      if (typing || mod || event.altKey) return;
+      if (palette || caseOpen) return;
+      if (shortcuts) {
+        if (event.key === "?") setShortcuts(false);
+        return;
+      }
+      if (event.key === "?") {
+        event.preventDefault();
+        setShortcuts(true);
+        setSectorMap(false);
+        return;
+      }
+      if (key === "b") {
+        event.preventDefault();
+        toggleBay();
+        return;
+      }
+      if (key === "f") {
+        event.preventDefault();
+        toggleFocus();
+        return;
+      }
+      if (key === "t") {
+        event.preventDefault();
+        toggleTour();
+        return;
+      }
+      if (key === "m") {
+        event.preventDefault();
+        toggleMotion();
+        return;
+      }
+      if (key === "s") {
+        event.preventDefault();
+        setSectorMap((value) => !value);
+        return;
+      }
+      if (key === "c") {
+        event.preventDefault();
+        openCase();
+        return;
+      }
+      if (/^[1-8]$/.test(event.key)) {
+        const module = modules[Number(event.key) - 1];
+        if (module) {
+          event.preventDefault();
+          navigate(module.id as ViewId);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [palette, caseOpen, shortcuts, consoleOpen, focusMode, tour, motion, view]);
 
   useEffect(() => () => {
     if (timer.current) window.clearTimeout(timer.current);
   }, []);
 
-  // pointer parallax for the cockpit layers (CSS variables --mx/--my, -1..1)
+  // Pointer parallax for the cockpit layers (CSS variables --mx/--my, -1..1).
+  // Throttled to ~20Hz and disabled for reduced motion; the 3D canvas keeps its
+  // own smooth drag instead of doubling the per-pointer style recalc.
   useEffect(() => {
     const root = document.documentElement;
     if (!motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(max-width: 900px)").matches) {
@@ -133,8 +393,14 @@ export function App() {
     let raf = 0;
     let nx = 0;
     let ny = 0;
-    const apply = () => {
+    let last = 0;
+    const apply = (time: number) => {
       raf = 0;
+      if (time - last < 48) {
+        raf = requestAnimationFrame(apply);
+        return;
+      }
+      last = time;
       root.style.setProperty("--mx", nx.toFixed(3));
       root.style.setProperty("--my", ny.toFixed(3));
     };
@@ -151,23 +417,6 @@ export function App() {
       root.style.setProperty("--my", "0");
     };
   }, [motion]);
-
-  const notify = (message: string) => {
-    setNote(message);
-    if (timer.current) window.clearTimeout(timer.current);
-    timer.current = window.setTimeout(() => setNote(""), 2400);
-  };
-
-  const navigate = (next: ViewId) => {
-    setView(next);
-    setConsoleOpen(false);
-    setSectorMap(false);
-    setCaseOpen(false);
-    if (window.location.hash !== `#/${next}`) {
-      window.history.pushState(null, "", `#/${next}`);
-    }
-    window.scrollTo(0, 0);
-  };
 
   const openCase = () => {
     setCaseOpen(true);
@@ -193,6 +442,7 @@ export function App() {
   };
 
   const pickAccount = (key: string) => {
+    setTour(false);
     setAccount(key);
     setView("path");
     setConsoleOpen(false);
@@ -208,7 +458,10 @@ export function App() {
   const current = modules.find((module) => module.id === view) ?? modules[0];
 
   return (
-    <div className={`app cockpit ${motion ? "" : "motion-off"} ${consoleOpen ? "console-open" : ""}`} data-view={view}>
+    <div
+      className={`app cockpit ${motion ? "" : "motion-off"} ${consoleOpen ? "console-open" : ""} ${focusMode ? "focus-mode" : ""} ${tour ? "tour-on" : ""}`.trim()}
+      data-view={view}
+    >
       <div className="c-field" aria-hidden="true">
         <span className="c-nebula c-nebula--a" />
         <span className="c-nebula c-nebula--b" />
@@ -216,6 +469,8 @@ export function App() {
         <span className="c-stars" />
         <span className="c-stars c-stars--far" />
         <span className="c-grid" />
+        <span className="c-comet c-comet--a" />
+        <span className="c-comet c-comet--b" />
         <span className="c-grain" />
       </div>
 
@@ -232,20 +487,33 @@ export function App() {
           </span>
         </button>
 
-        <div className="hud-sector" aria-live="polite">
+        <div className="hud-sector">
           <span className="hud-sector-code">SEC {current.index}</span>
           <b>{current.label}</b>
           <i aria-hidden="true" />
-          <span className="hud-sector-live">Read-only · live model</span>
+          <span className="hud-sector-live">Read-only</span>
+          <MissionClock />
         </div>
 
         <div className="hud-tools">
-          <button type="button" className="hud-tool" onClick={() => setPalette(true)} aria-label="Search or jump">
+          <button
+            type="button"
+            className="hud-tool"
+            onClick={() => setPalette(true)}
+            aria-label="Search or jump"
+            aria-keyshortcuts="Meta+K Control+K"
+          >
             <Icon name="search" size={15} />
             <span>Search</span>
             <kbd>⌘K</kbd>
           </button>
-          <button type="button" className="hud-tool" onClick={openCase} aria-label="Open case file reports">
+          <button
+            type="button"
+            className="hud-tool"
+            onClick={openCase}
+            aria-label="Open case file reports"
+            aria-keyshortcuts="C"
+          >
             <Icon name="reports" size={15} />
             <span>Case file</span>
           </button>
@@ -254,16 +522,19 @@ export function App() {
             className={`hud-tool hud-motion ${motion ? "is-on" : ""}`}
             aria-pressed={motion}
             aria-label={motion ? "Pause motion" : "Enable motion"}
-            onClick={() => {
-              const next = !motion;
-              setMotion(next);
-              notify(next ? "Motion on" : "Motion paused");
-            }}
+            aria-keyshortcuts="M"
+            onClick={toggleMotion}
           >
             <i />
             <span>Motion</span>
           </button>
-          <button type="button" className="hud-tool hud-index" onClick={() => setSectorMap(true)} aria-label="Open sector index">
+          <button
+            type="button"
+            className="hud-tool hud-index"
+            onClick={() => setSectorMap(true)}
+            aria-label="Open sector index"
+            aria-keyshortcuts="S"
+          >
             <Icon name="menu" size={16} />
             <span>Sectors</span>
           </button>
@@ -286,38 +557,40 @@ export function App() {
 
       <div className="cockpit-stage">
         <main id="main" key={view} className="view-wrap">
-          {view === "overview" ? <Overview navigate={navigate} pickAccount={pickAccount} motion={motion} /> : null}
-          {view === "survey" ? <Survey navigate={navigate} pickAccount={pickAccount} motion={motion} notify={notify} /> : null}
-          {view === "path" ? (
-            <PathMap
-              account={account}
-              setAccount={setAccount}
-              motion={motion}
-              notify={notify}
-              navigate={navigate}
-            />
-          ) : null}
-          {view === "atlas" ? <Atlas account={account} setAccount={setAccount} motion={motion} navigate={navigate} /> : null}
-          {view === "drift" ? <Drift motion={motion} navigate={navigate} setAccount={setAccount} /> : null}
-          {view === "commands" ? (
-            <Commands
-              commandKey={commandKey}
-              setCommandKey={setCommandKey}
-              motion={motion}
-              notify={notify}
-            />
-          ) : null}
-          {view === "extensions" ? (
-            <Extensions
-              techniqueId={techniqueId}
-              setTechniqueId={setTechniqueId}
-              motion={motion}
-              notify={notify}
-              navigate={navigate}
-              setAccount={setAccount}
-            />
-          ) : null}
-          {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
+          <ViewBoundary key={view} onReset={() => navigate("overview")}>
+            {view === "overview" ? <Overview navigate={navigate} pickAccount={pickAccount} motion={motion} /> : null}
+            {view === "survey" ? <Survey navigate={navigate} pickAccount={pickAccount} motion={motion} notify={notify} /> : null}
+            {view === "path" ? (
+              <PathMap
+                account={account}
+                setAccount={setAccount}
+                motion={motion}
+                notify={notify}
+                navigate={navigate}
+              />
+            ) : null}
+            {view === "atlas" ? <Atlas account={account} setAccount={setAccount} motion={motion} navigate={navigate} /> : null}
+            {view === "drift" ? <Drift motion={motion} navigate={navigate} setAccount={setAccount} /> : null}
+            {view === "commands" ? (
+              <Commands
+                commandKey={commandKey}
+                setCommandKey={setCommandKey}
+                motion={motion}
+                notify={notify}
+              />
+            ) : null}
+            {view === "extensions" ? (
+              <Extensions
+                techniqueId={techniqueId}
+                setTechniqueId={setTechniqueId}
+                motion={motion}
+                notify={notify}
+                navigate={navigate}
+                setAccount={setAccount}
+              />
+            ) : null}
+            {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
+          </ViewBoundary>
         </main>
 
         <div className={`console-chrome ${consoleOpen ? "is-open" : ""}`} aria-hidden={!consoleOpen}>
@@ -330,7 +603,7 @@ export function App() {
             <button
               type="button"
               className="console-close"
-              onClick={() => setConsoleOpen(false)}
+              onClick={() => toggleBay(false)}
               tabIndex={consoleOpen ? 0 : -1}
             >
               <Icon name="close" size={15} />Close bay
@@ -365,6 +638,7 @@ export function App() {
               type="button"
               className={module.id === view ? "is-active" : undefined}
               aria-current={module.id === view ? "page" : undefined}
+              aria-label={`${module.index} ${module.label}`}
               onClick={() => navigate(module.id as ViewId)}
             >
               <span>{module.index}</span>
@@ -373,16 +647,78 @@ export function App() {
           ))}
         </nav>
 
+        <div className="deck-utils">
+          <button
+            type="button"
+            className={`deck-icon ${tour ? "is-active" : ""}`.trim()}
+            aria-label={tour ? "Stop orbit tour" : "Start orbit tour"}
+            aria-pressed={tour}
+            aria-keyshortcuts="T"
+            title="Orbit tour · T"
+            onClick={toggleTour}
+          >
+            <Icon name={tour ? "pause" : "play"} size={14} />
+          </button>
+          <button
+            type="button"
+            className={`deck-icon ${focusMode ? "is-active" : ""}`.trim()}
+            aria-label="Enter focus mode"
+            aria-pressed={focusMode}
+            aria-keyshortcuts="F"
+            title="Focus mode · F"
+            onClick={toggleFocus}
+          >
+            <Icon name="focus" size={15} />
+          </button>
+          <button
+            type="button"
+            className="deck-icon"
+            aria-label="Open keyboard shortcuts"
+            aria-keyshortcuts="?"
+            title="Keyboard map · ?"
+            onClick={() => setShortcuts(true)}
+          >
+            <Icon name="keys" size={15} />
+          </button>
+          <button
+            type="button"
+            className={`deck-console ${consoleOpen ? "is-active" : ""}`}
+            onClick={() => toggleBay()}
+            aria-expanded={consoleOpen}
+            aria-keyshortcuts="B"
+          >
+            <span>{consoleOpen ? "Collapse bay" : "Instrument bay"}</span>
+            <Icon name={consoleOpen ? "collapse" : "expand"} size={15} />
+          </button>
+        </div>
+      </footer>
+
+      {focusMode ? (
         <button
           type="button"
-          className={`deck-console ${consoleOpen ? "is-active" : ""}`}
-          onClick={() => setConsoleOpen((value) => !value)}
-          aria-expanded={consoleOpen}
+          className="focus-exit"
+          aria-label="Exit focus mode"
+          onClick={() => {
+            setFocusMode(false);
+            notify("Cockpit restored");
+          }}
         >
-          <span>{consoleOpen ? "Collapse bay" : "Instrument bay"}</span>
-          <Icon name={consoleOpen ? "collapse" : "expand"} size={15} />
+          <Icon name="focus" size={14} />
+          <span>Exit focus</span>
+          <kbd>F</kbd>
         </button>
-      </footer>
+      ) : null}
+
+      {tour ? (
+        <div className="tour-hud" role="status" aria-live="polite">
+          <span className="tour-hud__live"><i aria-hidden="true" />Orbit tour</span>
+          <b>{current.index} / {String(modules.length).padStart(2, "0")} · {current.label}</b>
+          <span className="tour-hud__bar" aria-hidden="true"><i key={view} /></span>
+          <button type="button" className="tour-hud__stop" onClick={toggleTour} aria-label="Stop orbit tour">
+            <Icon name="pause" size={12} />Stop
+          </button>
+        </div>
+      ) : null}
 
       {sectorMap ? (
         <div className="sector-map" role="dialog" aria-modal="true" aria-label="Sector index">
@@ -390,9 +726,21 @@ export function App() {
           <div className="sector-map__panel">
             <header className="sector-map__head">
               <span>Sector index / Apsis orbital observatory</span>
-              <button type="button" className="console-close" onClick={() => setSectorMap(false)}>
-                <Icon name="close" size={15} />Close
-              </button>
+              <div className="sector-map__actions">
+                <button
+                  type="button"
+                  className="console-close"
+                  onClick={() => {
+                    setSectorMap(false);
+                    setShortcuts(true);
+                  }}
+                >
+                  <Icon name="keys" size={15} />Keys
+                </button>
+                <button type="button" className="console-close" onClick={() => setSectorMap(false)}>
+                  <Icon name="close" size={15} />Close
+                </button>
+              </div>
             </header>
             <nav className="sector-map__list" aria-label="Sectors">
               {modules.map((module) => (
@@ -415,8 +763,70 @@ export function App() {
               <span>{snapshot.identities.toLocaleString("en-US")} identities</span>
               <span>{snapshot.routes} routes</span>
               <span>0 writes</span>
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => {
+                  setSectorMap(false);
+                  setTour(true);
+                  setFocusMode(false);
+                }}
+              >
+                <Icon name="play" size={12} />Auto tour
+              </button>
+              <button
+                type="button"
+                className="text-link"
+                onClick={() => {
+                  setSectorMap(false);
+                  toggleFocus();
+                }}
+              >
+                <Icon name="focus" size={12} />Focus mode
+              </button>
             </footer>
           </div>
+        </div>
+      ) : null}
+
+      {shortcuts ? (
+        <div className="keys-map" role="dialog" aria-modal="true" aria-label="Keyboard shortcuts">
+          <button
+            type="button"
+            className="sector-map__scrim"
+            aria-label="Close keyboard shortcuts"
+            onClick={() => setShortcuts(false)}
+          />
+          <section className="keys-map__panel">
+            <header className="keys-map__head">
+              <div>
+                <span>Cockpit keys / quick commands</span>
+                <b>Fly the observatory without leaving the instrument.</b>
+              </div>
+              <button type="button" className="console-close" onClick={() => setShortcuts(false)}>
+                <Icon name="close" size={15} />Close
+              </button>
+            </header>
+            <div className="keys-map__grid">
+              {SHORTCUT_GROUPS.map((group) => (
+                <div key={group.title} className="keys-map__group">
+                  <h3>{group.title}</h3>
+                  <dl>
+                    {group.rows.map((row) => (
+                      <div key={row.label}>
+                        <dt>{row.keys.map((key) => <kbd key={key}>{key}</kbd>)}</dt>
+                        <dd>{row.label}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+            <footer className="keys-map__foot">
+              <span>Shortcuts pause while you are typing in a field.</span>
+              <span><kbd>?</kbd> toggle <kbd>esc</kbd> close</span>
+            </footer>
+          </section>
         </div>
       ) : null}
 
@@ -435,6 +845,20 @@ export function App() {
         setCommandKey={setCommandKey}
         setTechniqueId={setTechniqueId}
         openCase={openCase}
+        motion={motion}
+        bayOpen={consoleOpen}
+        focusMode={focusMode}
+        tour={tour}
+        onToggleBay={() => toggleBay()}
+        onToggleFocus={toggleFocus}
+        onToggleTour={toggleTour}
+        onToggleMotion={toggleMotion}
+        onShowShortcuts={() => {
+          setPalette(false);
+          setShortcuts(true);
+        }}
+        onCopyLink={copyLink}
+        onExportSnapshot={exportSnapshot}
       />
 
       <div className={`toast ${note ? "show" : ""}`} role="status" aria-live="polite">{note}</div>

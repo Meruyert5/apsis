@@ -72,39 +72,64 @@ re-checks real computed contrast in browser.
 ## Shell & composition
 
 - **HUD top bar** (`fixed`, 58px): circular orbit mark + `APSIS / ORBITAL OBSERVATORY`,
-  center sector readout (`SEC 0n · label · read-only live model`), right tools:
-  Search (`⌘K`), Case file, Motion toggle, Sectors. On ≤900px it collapses to brand
-  + sector label + four icon tools.
+  center sector readout (`SEC 0n · label · read-only · live UTC mission clock`), right
+  tools: Search (`⌘K`), Case file (`C`), Motion (`M`), Sectors (`S`). On ≤1320px the
+  live label/dot compress away; on ≤900px it collapses to brand + sector label + four
+  icon tools. The mission clock ticks in its own isolated component so it never
+  re-renders the dashboard once per second.
 - **HUD frame** (`fixed`, between top bar and deck, pointer-events none): four corner
   brackets, concentric targeting reticle aligned to the 3D body (65% / 48%), and a
-  slow scan sweep. Hidden while the instrument bay is open.
+  slow scan sweep. Hidden while the instrument bay is open or focus mode is on.
 - **Bridge stage:** full-bleed original 3D scene (`position:absolute; inset:0`),
   left-to-right scrim over the copy column, right telemetry rail from real snapshot
   facts, and the mixed serif/caps headline, lede, angular CTA pair (`clip-path`
   chamfers), and mono meta line. Overview uses the fleet orrery in a `.plate-wrap`;
-  Survey and Drift add a 6-cell inline KPI row across the base.
+  Survey and Drift add a 6-cell inline KPI row across the base. A quiet drag/scroll
+  hint sits above the Planets/Wire/Reset controls on desktop.
 - **Bottom command deck** (`fixed`, 76px): live-feed marquee of real snapshot facts,
-  numbered eight-sector nav (`aria-current`), and the Instrument bay toggle
-  (`.deck-console`). At ≤1320px the feed hides and nav stays right-aligned.
+  numbered eight-sector nav (`aria-current`), a `.deck-utils` group — Orbit tour
+  (`T`), Focus mode (`F`), Keyboard map (`?`) — and the Instrument bay toggle
+  (`.deck-console`, `B`). Below 1040px the nav compresses to numbered pips (with full
+  `aria-label`s); below 1320px the feed hides.
+- **Focus mode:** slides the top bar upward and the deck downward while the bridge
+  stage expands to the full viewport; the reticle dims, the copy and 3D scene stay,
+  and a floating `Exit focus [F]` chip appears. Toggled by `F`, Esc or the deck icon.
+- **Orbit tour:** auto-advances through all eight sectors every 9s with the same
+  absence of motion; a `.tour-hud` chip above the deck shows `05 / 08 · sector`, a
+  9s fill bar (keyed to the view so it restarts), and Stop (`T`/Esc). Any manual
+  navigation or opening the bay stops the tour.
+- **Keyboard map overlay:** `?` opens a two-column cockpit key sheet (Move / View)
+  with keycap styling and focus-safe shortcuts; accessible from the deck icon or
+  Sectors → Keys. Shortcuts pause while typing in inputs.
 - **Instrument bay:** `.view-body` is a fixed sheet between top bar and deck
   (`transform: translateY(100%) → none` on `.console-open`, 620ms `--ease-out`),
   with a 64px console chrome bar (`Instrument bay / 0n`, label, snapshot meta,
   Close bay). Content is centered to 1440px inside 92px top padding, with an opaque
-  deep-space surface so the bridge never ghosts through. On ≤900px it becomes static
-  flow beneath the hero.
+  deep-space surface so the bridge never ghosts through; each child rises in a short
+  55ms stagger. On ≤900px it becomes static flow beneath the hero.
 - **Sector index overlay:** full-screen blurred map of all eight sectors with giant
-  Syne names, descriptions, live facts and arrow; opens from Sectors or closes on
-  Esc/scrim.
+  Syne names, descriptions, live facts and arrow; header carries Keys + Close, footer
+  carries Auto tour + Focus mode controls so mobile keeps every tool reachable.
 - **Command palette (`⌘K`)** and **Case file drawer** keep their full flows in the
-  cockpit's dark angular surface language.
+  cockpit's dark angular surface language. The palette now also exposes cockpit
+  actions: open/collapse bay, focus mode, orbit tour, motion, export snapshot JSON,
+  copy view link and keyboard shortcuts.
+- **Resilience:** every view is wrapped in a keyed error boundary (`.view-fault`) that
+  offers a return to Overview; WebGL init/context-loss falls back to the static SVG
+  diagram; the console is free of runtime errors.
 
 ## Data consoles
 
 - Angular **panels** (`.panel`) with 16px chamfered corners, corner accent bracket,
   header gradient in `--act`, and mono/dark surfaces; no rounded SaaS cards.
 - Overview record: serif chapter heading + italic accent, **Fleet matrix** (64 cells
-  coloured by severity with an observed-walk ring; click jumps to `#/path?account=…`)
+  coloured by severity with an observed-walk ring; hover/focus updates a live readout
+  with short name, routes, identities and severity; click jumps to `#/path?account=…`)
   beside the **Observation slip** (stamped VERIFIED, snapshot meta, 0 writes).
+- **Overview intelligence row** below the matrix: three real-data panels — Priority
+  contacts (22 critical → top six, click to open route), Observed walk (3-node route
+  schematic with observed edges pulsing and the CloudTrail window), Top primitives
+  (five highest-edge techniques with proportional bars, click to Extensions).
 - Survey, Path Map, Atlas, Drift, Commands, Extensions and Blueprint use their real
   data layouts inside the bay: ranking/donut, route toolbar/hops/ledger, 64-account
   rail + identity graph + inspector, snapshot diff, run library + terminal, tabbed
@@ -115,33 +140,56 @@ re-checks real computed contrast in browser.
 
 ## 3D instruments
 
-`Figure3D.tsx` is the original first baseline file from commit `3866934`, unmodified.
-Its illuminated glossy planet scenes, rim shells, dust particles, glow sprites,
-lights and orbit bodies are the showpiece of the cockpit: full-bleed behind the HUD,
-masked on the copy edge, parallaxed by pointer (`--mx` / `--my`), with a floating
-expand button top-right and original Planets/Wire/Reset controls bottom-right.
+`Figure3D.tsx` is the original first baseline file from commit `3866934`, with only
+performance/robustness changes (no visual changes): lazy-loaded as its own JS chunk,
+DPR capped at 1.25/1 on low-power or ≤900px devices, composer capped at 1.0/1.2,
+`THREE.Clock` replaced with a `performance.now()` delta (no console warning), 30fps
+cap, rendering paused while the bay covers a hero (unless the figure is expanded),
+`webglcontextlost` falls back to the static diagram, and cleanup calls
+`forceContextLoss()`. Its illuminated glossy planet scenes, rim shells, dust, glow
+sprites, lights and orbit bodies remain the showpiece: full-bleed behind the HUD,
+masked on the copy edge, pointer-parallaxed (`--mx` / `--my`, throttled to ~20Hz),
+with a floating expand button top-right and original Planets/Wire/Reset controls
+bottom-right.
 
 ## Motion
 
 - Hero lines rise in staggered `title-rise` (70ms / 180ms); lede, actions and meta
-  follow (290–400ms); view change fades 450ms.
+  follow (290–400ms); view change fades 550ms; bay children stagger in 55ms steps;
+  focus chip and tour HUD slide in 350–400ms; sector/keyboard maps fade-slide 300ms.
 - Ambient: nebula drift (64–88s), starfield drift (240–300s), HUD reticle rotation
-  (18–80s), scan sweep (13s), orbit mark (14s), deck feed marquee (68s), pointer
+  (18–80s), scan sweep (13s), orbit mark (14s), deck feed marquee (68s), two sparse
+  comets across the field (26s / 37s), hero accent gradient sway (9s), pointer
   parallax on scene/copy/stars/grid, and each baseline scene's own motion.
-- The instrument bay rises with a 620ms `--ease-out` transform; console chrome
-  slides with a 500ms ease-out; sector index fades/slides in 300ms.
-- **Motion toggle** (top bar, persisted in `localStorage` `apsis-motion`) and
-  `prefers-reduced-motion` stop ambient CSS animations, pointer parallax and scene
-  auto-orbit; figures hold their still frame; the bay still opens instantly.
+- Micro-motion: button sheen on hover, panel border/bracket glow on hover, survey
+  replay sweep (2.3s ×2) tied to `.is-scanning`, Path route-chain active/done/cut
+  states with pulsing arrow, observed-walk travel dot, matrix readout live update.
+- **Motion toggle** (top bar or `M`, persisted in `localStorage` `apsis-motion`) and
+  `prefers-reduced-motion` stop ambient CSS animations, comets, pointer parallax and
+  scene auto-orbit; figures hold their still frame; bay/toasts still open instantly.
 - Overlays use transform/opacity entrances so they never sit invisible behind a
   busy main thread.
+
+## Performance notes
+
+- Top bar/deck/console chrome are near-opaque gradients without `backdrop-filter`
+  blur now that the live WebGL canvas sits behind them; only dimmed overlays blur.
+- `Figure3D` is a separate 645 kB chunk lazy-loaded behind a calm `.fig-loading`
+  field; main bundle is 2.9 MB (mostly inlined data, unchanged).
+- Pointer parallax writes `--mx/--my` at ~20Hz instead of every pointer event;
+  `will-change: transform` is limited to the four parallax layers; the 3D loop pauses
+  when the bay covers it and force-releases its GL context on unmount.
 
 ## Verification
 
 - `npm run audit` — 27/27 runs at 1440/768/390 (no overflow, no contrast failures).
 - `npm run test:logic` — 19/19.
-- `npm run budget` — CSS ≤ 140 kB, JS ≤ 3800 kB, fonts ≤ 180 kB.
-- `lhci autorun` — accessibility 100, best-practices 100, SEO 100.
-- Manual checks: deck nav, bay open/close + Esc, sector index, command palette, case
-  file, motion/reduced-motion, figure fullscreen, identity graph fullscreen,
-  matrix→path deep link, `#/path?account=…`, `#/overview?case=1`.
+- `npm run budget` — CSS ≤ 140 kB (137.7 kB), JS ≤ 3800 kB (3547.2 kB), fonts
+  ≤ 180 kB (136.5 kB).
+- `lhci autorun` — accessibility 100, best-practices 100, SEO 100 (performance is a
+  non-blocking warning under SwiftShader).
+- Manual/scripted checks: deck nav, bay open/close + `B` + Esc, sector index,
+  command palette (incl. 7 cockpit actions), case file, motion/`M`, focus mode/`F`
+  + exit, orbit tour/`T` + 9s advance + stop, keyboard map/`?`, figure fullscreen,
+  identity graph fullscreen, matrix→path deep link, `#/path?account=…`,
+  `#/overview?case=1`.

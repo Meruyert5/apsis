@@ -1,18 +1,21 @@
 # Apsis Rebuild Plan - ORBITAL COCKPIT
 
-**Status:** rebuilt again as **Orbital Cockpit** (2026-12-30) after review rejected
-Aperture and the Penumbra-copy Field Guide. The first planets were kept exactly
-(`Figure3D.tsx` from commit `3866934`) and every earlier shell/layout treatment was
-scrapped. The interface is now a full-viewport cinematic space cockpit: live 3D scene
-behind a fixed HUD canopy (top command bar, targeting reticle, corner brackets, scan
-sweep, right telemetry rails), a bottom command deck with live feed + eight-sector nav
-+ Instrument bay toggle, and a deployable instrument bay (`.view-body`) holding all
-real data consoles in angular cockpit panels with per-view dual accents. Verified:
-audit 27/27, logic 19/19, Lighthouse accessibility/best-practices/SEO 100, budget CSS
-122.1 kB / JS 3533.7 kB / fonts 136.5 kB. Current system reference:
-[`DESIGN.md`](DESIGN.md). The research/analysis below is retained as the historical
-trail; where it describes an earlier direction (Nocturne / paper record / Field
-Guide), the implemented direction in `DESIGN.md` supersedes it.
+**Status:** refined **Orbital Cockpit** (2026-12-30, pass 2) after comparing the live
+Penumbra (editorial serif/caps, left copy, keys/palette, warm dark) and Limen (neon
+telemetry cockpit, live clock, bottom zone strip, corridor panels) sites: Apsis now
+sits in the same family while remaining deep-space teal with the original 3D planets.
+Pass 2 added a live UTC mission clock, bottom-deck Orbit tour / Focus mode / Keyboard
+map, full focus mode, keyboard map overlay, cockpit actions + snapshot export/copy
+link in the command palette, a three-panel Overview intelligence row (priority
+contacts, observed walk, top primitives), matrix hover readout, survey scan sweep,
+Path route-chain states, panel/button micro-motion, sparse comets and hero gradient
+sway. Performance/robustness: lazy-loaded Figure3D chunk, adaptive DPR, removed
+backdrop-filter blur from fixed HUD bars, 20Hz-throttled pointer parallax, 3D paused
+under the bay, `THREE.Clock` replaced (no warning), WebGL context-loss fallback,
+`forceContextLoss()` cleanup, keyed error boundary. Verified: audit 27/27, logic
+19/19, Lighthouse accessibility/best-practices/SEO 100, budget CSS 137.7 kB / JS
+3547.2 kB (main 2901.9 + Figure3D 645.3) / fonts 136.5 kB. Current system reference:
+[`DESIGN.md`](DESIGN.md).
 **Date:** 2026-12-30
 **Baseline:** `eae3fcc` (live cool Turning Point build) with the 3D figure builders and identity graph from `3866934` kept as the starting point.
 **Working branch (when approved):** `rebuild/nocturne`

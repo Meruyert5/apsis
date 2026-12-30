@@ -4,7 +4,7 @@ import { commands, fleet, modules, scenarioTitle, techniqueRows } from "./model"
 import { Icon } from "./ui";
 import type { IconName } from "./ui";
 
-type ItemKind = "view" | "account" | "command" | "technique" | "identity";
+type ItemKind = "view" | "action" | "account" | "command" | "technique" | "identity";
 
 interface Item {
   kind: ItemKind;
@@ -23,6 +23,17 @@ export function CommandPalette({
   setCommandKey,
   setTechniqueId,
   openCase,
+  motion,
+  bayOpen,
+  focusMode,
+  tour,
+  onToggleBay,
+  onToggleFocus,
+  onToggleTour,
+  onToggleMotion,
+  onShowShortcuts,
+  onCopyLink,
+  onExportSnapshot,
 }: {
   open: boolean;
   onClose: () => void;
@@ -31,6 +42,17 @@ export function CommandPalette({
   setCommandKey: (key: string) => void;
   setTechniqueId: (id: string) => void;
   openCase: () => void;
+  motion: boolean;
+  bayOpen: boolean;
+  focusMode: boolean;
+  tour: boolean;
+  onToggleBay: () => void;
+  onToggleFocus: () => void;
+  onToggleTour: () => void;
+  onToggleMotion: () => void;
+  onShowShortcuts: () => void;
+  onCopyLink: () => void;
+  onExportSnapshot: () => void;
 }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState(0);
@@ -53,6 +75,57 @@ export function CommandPalette({
       icon: "reports" as const,
       run: openCase,
     },
+    ...[
+      {
+        id: "bay",
+        label: bayOpen ? "Collapse instrument bay" : "Open instrument bay",
+        meta: "Console sheet for the current sector · shortcut B",
+        icon: "expand" as IconName,
+        run: onToggleBay,
+      },
+      {
+        id: "focus",
+        label: focusMode ? "Exit focus mode" : "Enter focus mode",
+        meta: "Slide the cockpit chrome away · shortcut F",
+        icon: "focus" as IconName,
+        run: onToggleFocus,
+      },
+      {
+        id: "tour",
+        label: tour ? "Stop orbit tour" : "Start orbit tour",
+        meta: "Auto-advance through all eight sectors · shortcut T",
+        icon: (tour ? "pause" : "play") as IconName,
+        run: onToggleTour,
+      },
+      {
+        id: "motion",
+        label: motion ? "Pause motion" : "Enable motion",
+        meta: "Pause parallax, ambient motion and scene drift · shortcut M",
+        icon: "motion" as IconName,
+        run: onToggleMotion,
+      },
+      {
+        id: "snapshot",
+        label: "Export snapshot JSON",
+        meta: "Fleet snapshot, engine label and 64-account ledger",
+        icon: "download" as IconName,
+        run: onExportSnapshot,
+      },
+      {
+        id: "link",
+        label: "Copy link to this view",
+        meta: "Deep link with the current sector and filters",
+        icon: "link" as IconName,
+        run: onCopyLink,
+      },
+      {
+        id: "keys",
+        label: "Keyboard shortcuts",
+        meta: "Every cockpit key in one map · ?",
+        icon: "keys" as IconName,
+        run: onShowShortcuts,
+      },
+    ].map((action) => ({ ...action, kind: "action" as const })),
     ...fleet.map((account) => ({
       kind: "account" as const,
       id: account.key,
@@ -101,17 +174,18 @@ export function CommandPalette({
           },
         })),
     ),
-  ], [navigate, setAccount, setCommandKey, setTechniqueId, openCase]);
+  ], [navigate, setAccount, setCommandKey, setTechniqueId, openCase, bayOpen, focusMode, tour, motion, onToggleBay, onToggleFocus, onToggleTour, onToggleMotion, onCopyLink, onExportSnapshot, onShowShortcuts]);
 
   const results = useMemo(() => {
     const term = query.trim().toLowerCase();
     if (!term) {
       return [
         ...items.filter((item) => item.kind === "view"),
+        ...items.filter((item) => item.kind === "action"),
         ...items.filter((item) => item.kind === "account").slice(0, 6),
         ...items.filter((item) => item.kind === "technique").slice(0, 5),
         ...items.filter((item) => item.kind === "command").slice(0, 5),
-      ].slice(0, 24);
+      ].slice(0, 32);
     }
     return items
       .map((item) => {

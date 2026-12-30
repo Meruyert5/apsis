@@ -281,9 +281,12 @@ export function PathMap({
           </div>
 
           <Panel title="Route" meta={`${labels.length} identities / ${route.hops} hops`}>
-            <div className="route-chain">
+            <div className={`route-chain ${cut ? "is-cut" : ""}`.trim()}>
               {labels.map((label, index) => (
-                <span key={`${label}-chain-${index}`}>
+                <span
+                  key={`${label}-chain-${index}`}
+                  className={`${index < active ? "is-done" : ""} ${index === active ? "is-active" : ""}`.trim()}
+                >
                   <b>{label}</b>
                   {index < labels.length - 1 ? <i>→</i> : null}
                 </span>

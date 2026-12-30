@@ -1,5 +1,15 @@
-import { Fragment } from "react";
-import { engineLabel, fleet, generatedLabel, snapshot } from "../model";
+import { Fragment, useState } from "react";
+import {
+  caseStudy,
+  engineLabel,
+  fleet,
+  generatedLabel,
+  severityCounts,
+  showcaseRoute,
+  snapshot,
+  techniqueCount,
+  techniqueRows,
+} from "../model";
 import type { ViewId } from "../model";
 import { FigurePanel, Icon, Panel } from "../ui";
 
@@ -22,6 +32,10 @@ const TICKER = [
   "read-only",
 ];
 
+const PRIORITY = fleet.filter((row) => row.severity === "critical").slice(0, 6);
+const TOP_PRIMITIVES = techniqueRows.slice(0, 5);
+const MAX_EDGES = Math.max(1, ...TOP_PRIMITIVES.map((row) => row.edges));
+
 export function Overview({
   navigate,
   pickAccount,
@@ -32,6 +46,8 @@ export function Overview({
   motion: boolean;
 }) {
   const [datePart, timePart] = generatedLabel.split(" / ");
+  const [hovered, setHovered] = useState<string | null>(null);
+  const focusRow = hovered ? fleet.find((row) => row.key === hovered) : null;
 
   return (
     <div className="act-view act-view--overview">
@@ -98,7 +114,7 @@ export function Overview({
               {TICKER.map((item, index) => (
                 <Fragment key={`${copy}-${index}`}>
                   <b>{item}</b>
-                  <em>✦</em>
+                  <em>◆</em>
                 </Fragment>
               ))}
             </span>
@@ -121,7 +137,13 @@ export function Overview({
             <Panel
               title="Fleet matrix"
               meta={`${snapshot.accounts} accounts / one cell each`}
-              actions={<span className="mini-note">select an account</span>}
+              actions={
+                <span className={`mini-note matrix-readout ${focusRow ? "is-live" : ""}`.trim()} aria-live="polite">
+                  {focusRow
+                    ? `${focusRow.short} · ${focusRow.routes} routes · ${focusRow.identities} identities · ${focusRow.severity}`
+                    : "select an account"}
+                </span>
+              }
             >
               <div className="fleet-matrix" role="group" aria-label="Combined fleet accounts">
                 {fleet.map((account) => (
@@ -131,6 +153,10 @@ export function Overview({
                     className={`fleet-cell ${account.severity} ${account.key === "acct-01" ? "is-observed" : ""}`.trim()}
                     aria-label={`${account.title}: ${account.routes} routes, ${account.cut} cut edges`}
                     title={`${account.title} — ${account.routes} routes / ${account.identities} identities / ${account.cut} cut`}
+                    onMouseEnter={() => setHovered(account.key)}
+                    onMouseLeave={() => setHovered((key) => (key === account.key ? null : key))}
+                    onFocus={() => setHovered(account.key)}
+                    onBlur={() => setHovered((key) => (key === account.key ? null : key))}
                     onClick={() => pickAccount(account.key)}
                   />
                 ))}
@@ -157,6 +183,100 @@ export function Overview({
               <span className="slip-meta">{datePart} · {timePart} · 0 writes</span>
               <span className="slip-stamp">Verified</span>
             </aside>
+          </div>
+
+          <div className="overview-intel">
+            <Panel
+              title="Priority contacts"
+              meta={`${severityCounts.critical} critical`}
+              actions={<span className="mini-note">open route</span>}
+            >
+              <div className="intel-list">
+                {PRIORITY.map((row, index) => (
+                  <button key={row.key} type="button" className="intel-row" onClick={() => pickAccount(row.key)}>
+                    <span className="intel-rank">{String(index + 1).padStart(2, "0")}</span>
+                    <span className="intel-copy">
+                      <b>{row.short}</b>
+                      <em>{row.region} · {row.identities} identities</em>
+                    </span>
+                    <span className="intel-tag">{row.routes} routes</span>
+                    <Icon name="arrow" size={13} />
+                  </button>
+                ))}
+              </div>
+            </Panel>
+
+            <Panel
+              title="Observed walk"
+              meta={`${showcaseRoute.hops} hops / observed`}
+              actions={<span className="mini-note">acct-01</span>}
+            >
+              <div className="obs-route" aria-label={`Observed walk: ${showcaseRoute.labels.join(" to ")}`}>
+                {showcaseRoute.labels.map((label, index) => {
+                  const outgoing = showcaseRoute.steps[index];
+                  const incoming = index > 0 ? showcaseRoute.steps[index - 1] : null;
+                  const hot = Boolean(outgoing?.observed || incoming?.observed);
+                  return (
+                    <Fragment key={`${label}-${index}`}>
+                      {index > 0 ? (
+                        <span
+                          className={`obs-link ${showcaseRoute.steps[index - 1]?.observed ? "is-observed" : ""}`}
+                          aria-hidden="true"
+                        >
+                          <i />
+                        </span>
+                      ) : null}
+                      <span className={`obs-node ${hot ? "is-hot" : ""}`.trim()}>
+                        <em>{String(index + 1).padStart(2, "0")}</em>
+                        <b>{label}</b>
+                        <small>
+                          {incoming?.observed
+                            ? "observed arrival"
+                            : outgoing?.observed
+                              ? "observed next hop"
+                              : index === showcaseRoute.labels.length - 1
+                                ? "administrator target"
+                                : "starting principal"}
+                        </small>
+                      </span>
+                    </Fragment>
+                  );
+                })}
+              </div>
+              <div className="obs-route-foot">
+                <p><b>Window.</b> {caseStudy.window}</p>
+                <button type="button" className="text-link" onClick={() => navigate("path")}>
+                  Open path map <Icon name="arrow" size={13} />
+                </button>
+              </div>
+            </Panel>
+
+            <Panel
+              title="Top primitives"
+              meta={`${techniqueCount} in registry`}
+              actions={<span className="mini-note">by edges</span>}
+            >
+              <div className="intel-bars">
+                {TOP_PRIMITIVES.map((technique) => (
+                  <button
+                    key={technique.id}
+                    type="button"
+                    className="intel-bar"
+                    onClick={() => navigate("extensions")}
+                    title={`${technique.name} — ${technique.edges} edges / ${technique.accounts} accounts`}
+                  >
+                    <span className="intel-bar-top">
+                      <b>{technique.name}</b>
+                      <em>{technique.mitre}</em>
+                    </span>
+                    <span className="intel-bar-track">
+                      <i style={{ width: `${Math.max(8, (technique.edges / MAX_EDGES) * 100)}%` }} />
+                    </span>
+                    <span className="intel-bar-val">{technique.edges} edges</span>
+                  </button>
+                ))}
+              </div>
+            </Panel>
           </div>
         </section>
       </div>

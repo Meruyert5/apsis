@@ -1,6 +1,8 @@
-import { useEffect, useId, useState } from "react";
+import { lazy, Suspense, useEffect, useId, useState } from "react";
 import type { ReactNode } from "react";
-import { Figure3D, type FigureMode, type FigureVariant } from "./Figure3D";
+import type { FigureMode, FigureVariant } from "./Figure3D";
+
+const Figure3D = lazy(() => import("./Figure3D").then((module) => ({ default: module.Figure3D })));
 
 export type IconName =
   | "overview"
@@ -30,7 +32,9 @@ export type IconName =
   | "collapse"
   | "star"
   | "shield"
-  | "chevron";
+  | "chevron"
+  | "focus"
+  | "keys";
 
 export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
   const common = {
@@ -129,6 +133,20 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number }) {
       return <svg {...common}><path d="m2.5 8 3.5 3.5 7.5-8" /></svg>;
     case "motion":
       return <svg {...common}><path d="M2 10c2-6 4 4 6-2s4-2 6-4" /><circle cx="2" cy="10" r="1" fill="currentColor" /></svg>;
+    case "focus":
+      return (
+        <svg {...common}>
+          <path d="M1.5 8S3.9 3.8 8 3.8 14.5 8 14.5 8 12.1 12.2 8 12.2 1.5 8 1.5 8Z" />
+          <circle cx="8" cy="8" r="2.2" />
+        </svg>
+      );
+    case "keys":
+      return (
+        <svg {...common}>
+          <rect x="1.8" y="3.5" width="12.4" height="9" rx="1.2" />
+          <path d="M4.5 6.4h.8M7.4 6.4h.8M10.3 6.4h.8M5 9.5h6" />
+        </svg>
+      );
     case "expand":
       return <svg {...common}><path d="M6 2H2v4M10 2h4v4M2 10v4h4M14 10v4h-4" /></svg>;
     case "collapse":
@@ -307,18 +325,20 @@ export function FigurePanel({
         </span>
       </header>
       <div className="figure-stage">
-        <Figure3D
-          variant={variant}
-          mode={mode}
-          onMode={setMode}
-          motion={motion}
-          active={active}
-          count={count}
-          cut={cut}
-          focus={focus}
-          onPick={onPick}
-          label={`${title} — ${meta}`}
-        />
+        <Suspense fallback={<div className="fig-loading" aria-hidden="true" />}>
+          <Figure3D
+            variant={variant}
+            mode={mode}
+            onMode={setMode}
+            motion={motion}
+            active={active}
+            count={count}
+            cut={cut}
+            focus={focus}
+            onPick={onPick}
+            label={`${title} — ${meta}`}
+          />
+        </Suspense>
         {badge ? <CircularBadge /> : null}
         <div className="figure-tags">
           {(tags ?? []).map((tag) => <span key={tag}>{tag}</span>)}
