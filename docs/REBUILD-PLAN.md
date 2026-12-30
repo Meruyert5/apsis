@@ -1,16 +1,18 @@
-# Apsis Rebuild Plan — NOCTURNE
+# Apsis Rebuild Plan - ORBITAL COCKPIT
 
-**Status:** rebuilt again as **Field Guide** (2026-12-30) after review of Aperture:
-the first planets were restored exactly (`Figure3D.tsx` from commit `3866934`) and
-the whole interface was rebuilt around the dark/cream *observatory that opens into a
-paper record* structure from the research (Penumbra reference screenshots + FUI /
-NASA Eyes research): fixed left Contents rail with node orbit line, folio strip,
-mixed Instrument Serif + Syne caps headlines, framed figure plates with original
-illuminated planet scenes, paper run tickets + observation slips, coral/teal paper
-chapters with giant numerals, dark-header instrument consoles on pale paper, and a
-ticker ruler. Verified: audit 27/27, logic 19/19, Lighthouse
-accessibility/best-practices/SEO 100, budget CSS 134.2 kB / JS 3532.5 kB / fonts
-136.5 kB. Current system reference: [`DESIGN.md`](DESIGN.md).
+**Status:** rebuilt again as **Orbital Cockpit** (2026-12-30) after review rejected
+Aperture and the Penumbra-copy Field Guide. The first planets were kept exactly
+(`Figure3D.tsx` from commit `3866934`) and every earlier shell/layout treatment was
+scrapped. The interface is now a full-viewport cinematic space cockpit: live 3D scene
+behind a fixed HUD canopy (top command bar, targeting reticle, corner brackets, scan
+sweep, right telemetry rails), a bottom command deck with live feed + eight-sector nav
++ Instrument bay toggle, and a deployable instrument bay (`.view-body`) holding all
+real data consoles in angular cockpit panels with per-view dual accents. Verified:
+audit 27/27, logic 19/19, Lighthouse accessibility/best-practices/SEO 100, budget CSS
+122.1 kB / JS 3533.7 kB / fonts 136.5 kB. Current system reference:
+[`DESIGN.md`](DESIGN.md). The research/analysis below is retained as the historical
+trail; where it describes an earlier direction (Nocturne / paper record / Field
+Guide), the implemented direction in `DESIGN.md` supersedes it.
 **Date:** 2026-12-30
 **Baseline:** `eae3fcc` (live cool Turning Point build) with the 3D figure builders and identity graph from `3866934` kept as the starting point.
 **Working branch (when approved):** `rebuild/nocturne`

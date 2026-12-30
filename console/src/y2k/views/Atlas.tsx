@@ -300,7 +300,7 @@ export function Atlas({
       <div className="paper-zone">
       <div className="view-body">
       <div className="account-strip-wrap">
-        <span className="strip-label">Accounts / select focus</span>
+        <span className="strip-label">Accounts / {fleet.length} focus accounts · scroll rail →</span>
         <div className="account-strip" role="tablist" aria-label="Accounts">
           {fleet.map((row, index) => (
             <button

@@ -1,7 +1,14 @@
 import { Fragment } from "react";
 import { engineLabel, fleet, generatedLabel, snapshot } from "../model";
 import type { ViewId } from "../model";
-import { FigurePanel, Icon, Panel, RunTicket } from "../ui";
+import { FigurePanel, Icon, Panel } from "../ui";
+
+const NOTES = [
+  { value: String(snapshot.accounts), label: "accounts" },
+  { value: snapshot.identities.toLocaleString("en-US"), label: "identities" },
+  { value: String(snapshot.routes), label: "routes" },
+  { value: String(snapshot.cut), label: "cut edges" },
+];
 
 const TICKER = [
   `${snapshot.accounts} accounts`,
@@ -30,6 +37,28 @@ export function Overview({
     <div className="act-view act-view--overview">
       <section className="act act--overview" aria-labelledby="overview-title">
         <div className="act-stage">
+          <ul className="act-notes" aria-hidden="true">
+            {NOTES.map((note) => (
+              <li key={note.label}>
+                <b>{note.value}</b>
+                <span>{note.label}</span>
+              </li>
+            ))}
+          </ul>
+
+          <div className="plate-wrap">
+            <FigurePanel
+              variant="orb"
+              index="FIG. 01"
+              title="Fleet orrery"
+              meta="Smooth planet / seven-node orbit"
+              tags={["64 accounts", "1,024 identities", "500,000 events"]}
+              note="Auto: seven bodies trace the orbit"
+              foot="Read-only"
+              motion={motion}
+            />
+          </div>
+
           <div className="act-copy act-copy--overview">
             <p className="act-eyebrow"><i aria-hidden="true" />Cloud identity observatory / Fleet orrery</p>
             <h1 id="overview-title" className="hero-mix">
@@ -59,33 +88,6 @@ export function Overview({
               <span>0 writes</span>
             </p>
           </div>
-
-          <div className="plate-wrap">
-            <FigurePanel
-              variant="orb"
-              index="FIG. 01"
-              title="Fleet orrery"
-              meta="Smooth planet / seven-node orbit"
-              tags={["64 accounts", "1,024 identities", "500,000 events"]}
-              note="Auto: seven bodies trace the orbit"
-              foot="Read-only"
-              motion={motion}
-            />
-            <RunTicket
-              label="Fleet ticket"
-              code="APS-001"
-              stamp="Verified"
-              note="No writes / no execution errors"
-              rows={[
-                { k: "Accounts", v: String(snapshot.accounts) },
-                { k: "Identities", v: snapshot.identities.toLocaleString("en-US") },
-                { k: "Routes", v: String(snapshot.routes) },
-                { k: "Edges cut", v: String(snapshot.cut) },
-                { k: "Events", v: snapshot.events.toLocaleString("en-US") },
-                { k: "Writes", v: String(snapshot.writes) },
-              ]}
-            />
-          </div>
         </div>
       </section>
 
@@ -104,18 +106,15 @@ export function Overview({
         </div>
       </div>
 
-      <div className="paper-zone">
+      <div className="paper-zone view-body view-body--overview">
         <section className="chapter" aria-labelledby="fleet-ledger-title">
           <header className="chapter-head">
-            <span className="chapter-num" aria-hidden="true">01</span>
-            <div className="chapter-copy">
-              <p className="chapter-kicker"><i aria-hidden="true" />Fleet record / {snapshot.accounts} accounts</p>
-              <h2 id="fleet-ledger-title">Every account, <em>one cell.</em></h2>
-              <p className="chapter-lede">
-                Each cell is one synthetic account; colour reads the scenario severity. Select a
-                cell to open its route in the path map, then close it with the minimum cut.
-              </p>
-            </div>
+            <p className="chapter-kicker"><i aria-hidden="true" />Fleet record / {snapshot.accounts} accounts</p>
+            <h2 id="fleet-ledger-title">Every account, <em>one cell.</em></h2>
+            <p className="chapter-lede">
+              Each cell is one synthetic account; colour reads the scenario severity. Select a
+              cell to open its route in the path map, then close it with the minimum cut.
+            </p>
           </header>
 
           <div className="overview-ledger">

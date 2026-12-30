@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { CommandPalette } from "./CommandPalette";
 import {
   commands,
@@ -21,6 +21,19 @@ import { Icon } from "./ui";
 import type { IconName } from "./ui";
 
 const VIEW_IDS = new Set(modules.map((module) => module.id));
+const [snapshotDate] = generatedLabel.split(" / ");
+
+const DECK_TICKER = [
+  `${snapshot.accounts} accounts`,
+  `${snapshot.identities.toLocaleString("en-US")} identities`,
+  `${snapshot.routes} routes`,
+  `${snapshot.cut} cut edges`,
+  `${snapshot.events.toLocaleString("en-US")} CloudTrail events`,
+  "0 writes",
+  `deepest route ${String(snapshot.deepest).padStart(2, "0")} hops`,
+  generatedLabel,
+  "read-only",
+];
 
 function readView(): ViewId {
   const raw = window.location.hash.replace(/^#\/?/, "").split("?")[0];
@@ -53,7 +66,8 @@ export function App() {
     }
     return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   });
-  const [rail, setRail] = useState(false);
+  const [consoleOpen, setConsoleOpen] = useState(false);
+  const [sectorMap, setSectorMap] = useState(false);
   const [palette, setPalette] = useState(false);
   const [note, setNote] = useState("");
   const timer = useRef<number | undefined>(undefined);
@@ -61,6 +75,7 @@ export function App() {
   useEffect(() => {
     const onHash = () => {
       setView(readView());
+      setConsoleOpen(false);
       const nextAccount = readAccountParam();
       if (nextAccount) setAccountKey(nextAccount);
       setCaseOpen(readCaseParam());
@@ -94,8 +109,9 @@ export function App() {
       }
       if (event.key === "Escape") {
         setPalette(false);
-        setRail(false);
+        setSectorMap(false);
         setCaseOpen(false);
+        setConsoleOpen(false);
       }
     };
     window.addEventListener("keydown", onKey);
@@ -106,34 +122,35 @@ export function App() {
     if (timer.current) window.clearTimeout(timer.current);
   }, []);
 
-  // scroll-linked stage parallax: one passive, rAF-throttled listener per view
+  // pointer parallax for the cockpit layers (CSS variables --mx/--my, -1..1)
   useEffect(() => {
-    if (!motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.documentElement.style.setProperty("--sp", "0");
+    const root = document.documentElement;
+    if (!motion || window.matchMedia("(prefers-reduced-motion: reduce)").matches || window.matchMedia("(max-width: 900px)").matches) {
+      root.style.setProperty("--mx", "0");
+      root.style.setProperty("--my", "0");
       return;
     }
     let raf = 0;
-    const update = () => {
+    let nx = 0;
+    let ny = 0;
+    const apply = () => {
       raf = 0;
-      const stage = document.querySelector(".act-stage");
-      if (!stage) return;
-      const h = stage.clientHeight || 700;
-      const p = Math.max(0, Math.min(1, window.scrollY / (h * 0.92)));
-      document.documentElement.style.setProperty("--sp", p.toFixed(3));
+      root.style.setProperty("--mx", nx.toFixed(3));
+      root.style.setProperty("--my", ny.toFixed(3));
     };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(update);
+    const onMove = (event: PointerEvent) => {
+      nx = (event.clientX / window.innerWidth - 0.5) * 2;
+      ny = (event.clientY / window.innerHeight - 0.5) * 2;
+      if (!raf) raf = requestAnimationFrame(apply);
     };
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
+    window.addEventListener("pointermove", onMove, { passive: true });
     return () => {
       cancelAnimationFrame(raf);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      document.documentElement.style.setProperty("--sp", "0");
+      window.removeEventListener("pointermove", onMove);
+      root.style.setProperty("--mx", "0");
+      root.style.setProperty("--my", "0");
     };
-  }, [view, motion]);
+  }, [motion]);
 
   const notify = (message: string) => {
     setNote(message);
@@ -143,7 +160,8 @@ export function App() {
 
   const navigate = (next: ViewId) => {
     setView(next);
-    setRail(false);
+    setConsoleOpen(false);
+    setSectorMap(false);
     setCaseOpen(false);
     if (window.location.hash !== `#/${next}`) {
       window.history.pushState(null, "", `#/${next}`);
@@ -176,163 +194,231 @@ export function App() {
 
   const pickAccount = (key: string) => {
     setAccount(key);
-    navigate("path");
+    setView("path");
+    setConsoleOpen(false);
+    setSectorMap(false);
+    setCaseOpen(false);
+    const next = `#/path?account=${encodeURIComponent(key)}`;
+    if (window.location.hash !== next) {
+      window.history.pushState(null, "", next);
+    }
+    window.scrollTo(0, 0);
   };
 
   const current = modules.find((module) => module.id === view) ?? modules[0];
-  const [datePart, timePart] = generatedLabel.split(" / ");
 
   return (
-    <div className={`app ${motion ? "" : "motion-off"}`} data-view={view}>
-      <div className="n-field" aria-hidden="true">
-        <span className="n-nebula n-nebula--a" />
-        <span className="n-nebula n-nebula--b" />
-        <span className="n-nebula n-nebula--c" />
-        <span className="n-stars" />
-        <span className="n-grain" />
+    <div className={`app cockpit ${motion ? "" : "motion-off"} ${consoleOpen ? "console-open" : ""}`} data-view={view}>
+      <div className="c-field" aria-hidden="true">
+        <span className="c-nebula c-nebula--a" />
+        <span className="c-nebula c-nebula--b" />
+        <span className="c-nebula c-nebula--c" />
+        <span className="c-stars" />
+        <span className="c-stars c-stars--far" />
+        <span className="c-grid" />
+        <span className="c-grain" />
       </div>
 
       <a className="skip" href="#main">Skip to workbench</a>
 
-      <aside className={`rail ${rail ? "is-open" : ""}`} aria-label="Contents">
-        <div className="rail-top">
-          <button type="button" className="brand" onClick={() => navigate("overview")} aria-label="Apsis — overview">
-            <span className="brand-orb" aria-hidden="true">
-              <img src="./favicon.svg" alt="" width={26} height={26} />
-            </span>
-            <span className="brand-copy">
-              <b>Apsis</b>
-              <em>Cloud identity observatory</em>
-            </span>
-          </button>
-          <button type="button" className="rail-close" onClick={() => setRail(false)} aria-label="Close contents">
-            <Icon name="close" />
-          </button>
+      <header className="hud-top">
+        <button type="button" className="hud-brand" onClick={() => navigate("overview")} aria-label="Apsis — overview">
+          <span className="hud-mark" aria-hidden="true">
+            <img src="./favicon.svg" alt="" width={22} height={22} />
+          </span>
+          <span className="hud-brand-copy">
+            <b>Apsis</b>
+            <em>Orbital observatory</em>
+          </span>
+        </button>
+
+        <div className="hud-sector" aria-live="polite">
+          <span className="hud-sector-code">SEC {current.index}</span>
+          <b>{current.label}</b>
+          <i aria-hidden="true" />
+          <span className="hud-sector-live">Read-only · live model</span>
         </div>
 
-        <p className="rail-caption">Contents</p>
-        <nav className="rail-nav" aria-label="Views">
-          {modules.map((module) => (
-            <button
-              key={module.id}
-              type="button"
-              className={module.id === view ? "is-active" : undefined}
-              aria-current={module.id === view ? "page" : undefined}
-              onClick={() => {
-                setRail(false);
-                navigate(module.id as ViewId);
-              }}
-            >
-              <span className="rail-dot" aria-hidden="true" />
-              <span className="rail-num">{module.index}</span>
-              <span className="rail-name">{module.label}</span>
-            </button>
-          ))}
-        </nav>
-
-        <div className="rail-tools">
-          <button type="button" className="rail-tool" onClick={() => { setRail(false); setPalette(true); }}>
-            <span>Commands</span>
-            <kbd>Ctrl K</kbd>
+        <div className="hud-tools">
+          <button type="button" className="hud-tool" onClick={() => setPalette(true)} aria-label="Search or jump">
+            <Icon name="search" size={15} />
+            <span>Search</span>
+            <kbd>⌘K</kbd>
+          </button>
+          <button type="button" className="hud-tool" onClick={openCase} aria-label="Open case file reports">
+            <Icon name="reports" size={15} />
+            <span>Case file</span>
           </button>
           <button
             type="button"
-            className={`rail-tool ${motion ? "is-on" : ""}`}
+            className={`hud-tool hud-motion ${motion ? "is-on" : ""}`}
             aria-pressed={motion}
+            aria-label={motion ? "Pause motion" : "Enable motion"}
             onClick={() => {
               const next = !motion;
               setMotion(next);
               notify(next ? "Motion on" : "Motion paused");
             }}
           >
+            <i />
             <span>Motion</span>
-            <kbd>{motion ? "On" : "Paused"}</kbd>
           </button>
-          <button type="button" className="rail-tool" onClick={() => { setRail(false); openCase(); }}>
-            <span>Case file</span>
-            <kbd>↗</kbd>
-          </button>
-        </div>
-
-        <div className="rail-phase">
-          <span className="phase-orb" aria-hidden="true"><i /></span>
-          <span className="phase-copy">
-            <em>Snapshot / read-only</em>
-            <b>{datePart}</b>
-            <span>{timePart} / 0 writes</span>
-          </span>
-        </div>
-
-        <div className="rail-meta">
-          <span>Apsis</span>
-          <span>Est. 2026</span>
-        </div>
-      </aside>
-
-      {rail ? (
-        <button type="button" className="rail-scrim" onClick={() => setRail(false)} aria-label="Close contents overlay" />
-      ) : null}
-
-      <div className="app-main">
-        <div className="mobile-bar">
-          <button type="button" className="mobile-menu" onClick={() => setRail(true)} aria-label="Open contents">
-            <Icon name="menu" size={18} />
-          </button>
-          <span className="mobile-brand">Apsis</span>
-          <button type="button" className="mobile-search" onClick={() => setPalette(true)} aria-label="Search or jump">
-            <Icon name="search" size={16} />
+          <button type="button" className="hud-tool hud-index" onClick={() => setSectorMap(true)} aria-label="Open sector index">
+            <Icon name="menu" size={16} />
+            <span>Sectors</span>
           </button>
         </div>
+      </header>
 
-        <div className="folio" aria-hidden="true">
-          <span className="folio-left"><i /> Apsis / Orbital field guide</span>
-          <span className="folio-mid">{current.index} — {current.label}</span>
-          <span className="folio-right">Cool run / {datePart}</span>
+      <div className="hud-frame" aria-hidden="true">
+        <span className="hud-bracket hud-bracket--tl" />
+        <span className="hud-bracket hud-bracket--tr" />
+        <span className="hud-bracket hud-bracket--bl" />
+        <span className="hud-bracket hud-bracket--br" />
+        <div className="hud-reticle">
+          <i />
+          <i />
+          <i />
+          <i />
         </div>
-
-        <div className="workspace">
-          <main id="main" key={view} className="view-wrap">
-            {view === "overview" ? <Overview navigate={navigate} pickAccount={pickAccount} motion={motion} /> : null}
-            {view === "survey" ? <Survey navigate={navigate} pickAccount={pickAccount} motion={motion} notify={notify} /> : null}
-            {view === "path" ? (
-              <PathMap
-                account={account}
-                setAccount={setAccount}
-                motion={motion}
-                notify={notify}
-                navigate={navigate}
-              />
-            ) : null}
-            {view === "atlas" ? <Atlas account={account} setAccount={setAccount} motion={motion} navigate={navigate} /> : null}
-            {view === "drift" ? <Drift motion={motion} navigate={navigate} setAccount={setAccount} /> : null}
-            {view === "commands" ? (
-              <Commands
-                commandKey={commandKey}
-                setCommandKey={setCommandKey}
-                motion={motion}
-                notify={notify}
-              />
-            ) : null}
-            {view === "extensions" ? (
-              <Extensions
-                techniqueId={techniqueId}
-                setTechniqueId={setTechniqueId}
-                motion={motion}
-                notify={notify}
-                navigate={navigate}
-                setAccount={setAccount}
-              />
-            ) : null}
-            {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
-          </main>
-        </div>
-
-        <footer className="app-foot">
-          <span className="foot-brand">Apsis <i>—</i> Orbital field guide <i>—</i> 2026</span>
-          <span>{snapshot.accounts} accounts · {snapshot.identities.toLocaleString("en-US")} identities · {snapshot.routes} routes · {snapshot.cut} edges · {snapshot.events.toLocaleString("en-US")} events</span>
-          <span>Synthetic fleet · 18 primitives · no production precision claim · 0 writes</span>
-        </footer>
+        <span className="hud-scan" />
       </div>
+
+      <div className="cockpit-stage">
+        <main id="main" key={view} className="view-wrap">
+          {view === "overview" ? <Overview navigate={navigate} pickAccount={pickAccount} motion={motion} /> : null}
+          {view === "survey" ? <Survey navigate={navigate} pickAccount={pickAccount} motion={motion} notify={notify} /> : null}
+          {view === "path" ? (
+            <PathMap
+              account={account}
+              setAccount={setAccount}
+              motion={motion}
+              notify={notify}
+              navigate={navigate}
+            />
+          ) : null}
+          {view === "atlas" ? <Atlas account={account} setAccount={setAccount} motion={motion} navigate={navigate} /> : null}
+          {view === "drift" ? <Drift motion={motion} navigate={navigate} setAccount={setAccount} /> : null}
+          {view === "commands" ? (
+            <Commands
+              commandKey={commandKey}
+              setCommandKey={setCommandKey}
+              motion={motion}
+              notify={notify}
+            />
+          ) : null}
+          {view === "extensions" ? (
+            <Extensions
+              techniqueId={techniqueId}
+              setTechniqueId={setTechniqueId}
+              motion={motion}
+              notify={notify}
+              navigate={navigate}
+              setAccount={setAccount}
+            />
+          ) : null}
+          {view === "blueprint" ? <Blueprint navigate={navigate} motion={motion} /> : null}
+        </main>
+
+        <div className={`console-chrome ${consoleOpen ? "is-open" : ""}`} aria-hidden={!consoleOpen}>
+          <div className="console-chrome__title">
+            <span>Instrument bay / {current.index}</span>
+            <b>{current.label}</b>
+          </div>
+          <div className="console-chrome__meta">
+            <span>{snapshot.accounts} accounts · {snapshot.routes} routes · {snapshot.cut} cut edges · 0 writes</span>
+            <button
+              type="button"
+              className="console-close"
+              onClick={() => setConsoleOpen(false)}
+              tabIndex={consoleOpen ? 0 : -1}
+            >
+              <Icon name="close" size={15} />Close bay
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <footer className="hud-deck">
+        <div className="deck-feed" aria-hidden="true">
+          <span className="deck-live"><i />Live feed</span>
+          <div className="deck-feed-mask">
+            <div className="deck-feed-track">
+              {[0, 1].map((copy) => (
+                <span key={copy}>
+                  {DECK_TICKER.map((item, index) => (
+                    <Fragment key={`${copy}-${index}`}>
+                      <b>{item}</b>
+                      <em>◆</em>
+                    </Fragment>
+                  ))}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <nav className="deck-nav" aria-label="Sectors">
+          {modules.map((module) => (
+            <button
+              key={module.id}
+              type="button"
+              className={module.id === view ? "is-active" : undefined}
+              aria-current={module.id === view ? "page" : undefined}
+              onClick={() => navigate(module.id as ViewId)}
+            >
+              <span>{module.index}</span>
+              <b>{module.label}</b>
+            </button>
+          ))}
+        </nav>
+
+        <button
+          type="button"
+          className={`deck-console ${consoleOpen ? "is-active" : ""}`}
+          onClick={() => setConsoleOpen((value) => !value)}
+          aria-expanded={consoleOpen}
+        >
+          <span>{consoleOpen ? "Collapse bay" : "Instrument bay"}</span>
+          <Icon name={consoleOpen ? "collapse" : "expand"} size={15} />
+        </button>
+      </footer>
+
+      {sectorMap ? (
+        <div className="sector-map" role="dialog" aria-modal="true" aria-label="Sector index">
+          <button type="button" className="sector-map__scrim" aria-label="Close sector index" onClick={() => setSectorMap(false)} />
+          <div className="sector-map__panel">
+            <header className="sector-map__head">
+              <span>Sector index / Apsis orbital observatory</span>
+              <button type="button" className="console-close" onClick={() => setSectorMap(false)}>
+                <Icon name="close" size={15} />Close
+              </button>
+            </header>
+            <nav className="sector-map__list" aria-label="Sectors">
+              {modules.map((module) => (
+                <button
+                  key={module.id}
+                  type="button"
+                  className={module.id === view ? "is-active" : undefined}
+                  aria-current={module.id === view ? "page" : undefined}
+                  onClick={() => navigate(module.id as ViewId)}
+                >
+                  <span className="sector-map__num">{module.index}</span>
+                  <span className="sector-map__name">{module.label}</span>
+                  <span className="sector-map__detail">{module.detail}</span>
+                  <Icon name="arrow" size={16} />
+                </button>
+              ))}
+            </nav>
+            <footer className="sector-map__foot">
+              <span>{snapshot.accounts} accounts</span>
+              <span>{snapshot.identities.toLocaleString("en-US")} identities</span>
+              <span>{snapshot.routes} routes</span>
+              <span>0 writes</span>
+            </footer>
+          </div>
+        </div>
+      ) : null}
 
       <CaseDrawer
         open={caseOpen}
@@ -352,6 +438,7 @@ export function App() {
       />
 
       <div className={`toast ${note ? "show" : ""}`} role="status" aria-live="polite">{note}</div>
+      <span className="sr-only">{snapshotDate}</span>
     </div>
   );
 }
